@@ -381,7 +381,14 @@ function preserved(all) {
 try {
     lease();
     const initial = state(true);
-    assert([2, 3].includes(initial.category.publications.length));
+    assert([2, 3, 4].includes(initial.category.publications.length));
+    if (initial.category.version === 4) {
+        assert.equal(
+            initial.category.public.byline,
+            "نویسنده کانتینر صرفاً آزمایشی۹۲",
+        );
+        assert.equal(initial.category.draft.byline, "نویسنده خصوصی کانتینر۹۲");
+    }
     preserved(initial);
     await login("admin");
     await editor();
@@ -440,10 +447,16 @@ try {
     assert.deepEqual(frozen.category.public, {
         ...publicOriginal,
         category: publicCategory,
+        ...(frozen.category.version === 4
+            ? { byline: "نویسنده کانتینر صرفاً آزمایشی۹۲" }
+            : {}),
     });
     assert.deepEqual(frozen.category.draft, {
         ...privateOriginal,
         category: privateCategory,
+        ...(frozen.category.version === 4
+            ? { byline: "نویسنده خصوصی کانتینر۹۲" }
+            : {}),
     });
     await goto("/journal/software-media78");
     assert.equal(
@@ -526,7 +539,7 @@ try {
                 initial.category.version === 2,
             completed_fixture_readonly_replay:
                 initial.category.fixture_complete,
-            publications: 3,
+            publications: frozen.category.publications.length,
             old_pub1_pub2_media_ciphertexts_schedule_and_private_fields_preserved: true,
             five_other_domain_snapshots_unchanged: true,
             original_expired_share_metadata_unchanged_and_current404_verified: true,

@@ -344,7 +344,7 @@ try {
     lease();
     const initial = state();
     assert(initial.media.fixture_complete);
-    assert([1, 2, 3].includes(initial.media.page.publications.length));
+    assert([1, 2, 3, 4].includes(initial.media.page.publications.length));
     const original = initial.media.page.publications[0].definition;
     assert(!Object.hasOwn(original, "tags"));
     assert.equal(
@@ -359,12 +359,21 @@ try {
     ];
     if (
         initial.tags.fixture_complete &&
-        initial.media.page.publications.length === 3
+        initial.media.page.publications.length >= 3
     ) {
         assert.equal(initial.tags.draft.category, "دسته خصوصی کانتینر۹۰");
         assert.equal(initial.tags.public.category, "دسته کانتینر آزمایشی۹۰");
         for (const candidate of candidates)
             candidate.category = initial.tags.draft.category;
+    }
+    if (initial.media.page.publications.length === 4) {
+        assert.equal(
+            initial.tags.public.byline,
+            "نویسنده کانتینر صرفاً آزمایشی۹۲",
+        );
+        assert.equal(initial.tags.draft.byline, "نویسنده خصوصی کانتینر۹۲");
+        for (const candidate of candidates)
+            candidate.byline = initial.tags.draft.byline;
     }
     assert(
         candidates.some(
@@ -404,6 +413,9 @@ try {
     assert.deepEqual(frozen.tags.draft, {
         ...privateOriginal,
         tags: [privateTag],
+        ...(frozen.tags.draft.byline
+            ? { byline: frozen.tags.draft.byline }
+            : {}),
         ...(frozen.tags.draft.category
             ? { category: frozen.tags.draft.category }
             : {}),
@@ -411,6 +423,9 @@ try {
     assert.deepEqual(frozen.tags.public, {
         ...original,
         tags: publicTags,
+        ...(frozen.tags.public.byline
+            ? { byline: frozen.tags.public.byline }
+            : {}),
         ...(frozen.tags.public.category
             ? { category: frozen.tags.public.category }
             : {}),
