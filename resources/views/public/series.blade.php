@@ -1,0 +1,5 @@
+@extends('public.layout')
+@section('content')
+<article><header class="public-heading"><a href="{{ route('public.series-index', absolute: false) }}" class="text-link">مجموعه‌های مطالعه ←</a><h1>{{ $definition['title'] }}</h1><p class="public-lead">{{ $definition['excerpt'] }}</p></header><div class="public-prose glass">@include('public.content-body', ['definition' => $definition])</div></article>
+<section class="consultation-section"><h2>به ترتیب بخوانید</h2><ol class="public-series-list">@foreach($items as $item)<li class="glass public-series-item" data-public-series-item><span class="public-tag">{{ \App\Services\PublicFormatting::number($item['position']) }}</span>@if($article = $item['article'])<h3><a href="{{ $article->publicPath() }}">{{ $article->currentPublication->definition['title'] }}</a></h3><p>{{ $article->currentPublication->definition['excerpt'] }}</p>@include('public.article-byline', ['definition' => $article->currentPublication->definition])<a href="{{ $article->publicPath() }}" class="text-link">خواندن مقاله ←</a>@else<p class="muted" data-series-unavailable>این مقاله فعلاً در دسترس نیست.</p>@endif</li>@endforeach</ol></section>
+@endsection

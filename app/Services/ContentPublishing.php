@@ -43,14 +43,15 @@ class ContentPublishing
         $category = app(ContentCategories::class)->normalize($input['category'] ?? null);
         $byline = app(ContentBylines::class)->normalize($input['byline'] ?? null);
         $authorSlug = app(ContentAuthors::class)->slug($input['author_slug'] ?? null);
+        $articleSlugs = app(ContentSeries::class)->normalize($input['article_slugs'] ?? null);
 
-        return [...['title' => trim($valid['title']), 'excerpt' => trim($valid['excerpt']), 'body' => trim($valid['body']), 'meta_description' => trim($valid['meta_description'] ?? '')], ...($document ? ['document' => $document] : []), ...($tags ? ['tags' => $tags] : []), ...($category !== null ? ['category' => $category] : []), ...($byline !== null ? ['byline' => $byline] : []), ...($authorSlug !== null ? ['author_slug' => $authorSlug] : [])];
+        return [...['title' => trim($valid['title']), 'excerpt' => trim($valid['excerpt']), 'body' => trim($valid['body']), 'meta_description' => trim($valid['meta_description'] ?? '')], ...($document ? ['document' => $document] : []), ...($tags ? ['tags' => $tags] : []), ...($category !== null ? ['category' => $category] : []), ...($byline !== null ? ['byline' => $byline] : []), ...($authorSlug !== null ? ['author_slug' => $authorSlug] : []), ...($articleSlugs !== [] ? ['article_slugs' => $articleSlugs] : [])];
     }
 
     public function create(User $actor, string $kind, string $slug, array $definition): ContentPage
     {
         $this->admin($actor);
-        Validator::make(['kind' => $kind, 'slug' => $slug], ['kind' => 'required|in:home,page,article,author', 'slug' => 'required|string|min:3|max:80|regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D'])->validate();
+        Validator::make(['kind' => $kind, 'slug' => $slug], ['kind' => 'required|in:home,page,article,author,series', 'slug' => 'required|string|min:3|max:80|regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D'])->validate();
         if (($kind === 'home') !== ($slug === 'home')) {
             $this->fail('صفحه اصلی باید نوع home و نشانی home داشته باشد؛ این نشانی برای انواع دیگر رزرو است.');
         }
@@ -59,6 +60,7 @@ class ContentPublishing
             return DB::transaction(function () use ($actor, $kind, $slug, $definition) {
                 $this->lockAdmin($actor);
                 app(ContentAuthors::class)->validateReference($kind, $definition, false);
+                app(ContentSeries::class)->validateReferences($kind, $definition, false);
                 app(ContentMediaLibrary::class)->validateDocument($definition, false);
                 $page = ContentPage::create(['created_by' => $actor->id, 'kind' => $kind, 'slug' => $slug, 'draft' => $definition]);
                 $this->audit($actor, $page, 'created');
@@ -92,6 +94,7 @@ class ContentPublishing
         DB::transaction(function () use ($actor, $page, $revision, $definition) {
             $page = $this->locked($actor, $page, $revision);
             app(ContentAuthors::class)->validateReference($page->kind, $definition, false);
+            app(ContentSeries::class)->validateReferences($page->kind, $definition, false);
             app(ContentMediaLibrary::class)->validateDocument($definition, false);
             $this->cancelPending($actor, $page, 'draft_changed');
             $page->update(['draft' => $definition, 'revision' => $page->revision + 1]);
@@ -105,6 +108,7 @@ class ContentPublishing
             $page = $this->locked($actor, $page, $revision);
             $definition = $this->definition($page->draft);
             app(ContentAuthors::class)->validateReference($page->kind, $definition, true);
+            app(ContentSeries::class)->validateReferences($page->kind, $definition, true);
             app(ContentMediaLibrary::class)->validateDocument($definition, true);
             if ($page->currentPublication?->content_hash === $this->hash($definition)) {
                 $this->fail('این محتوا قبلاً منتشر شده است؛ برای نمایش دوباره، وضعیت نمایش را تغییر دهید.');
@@ -124,6 +128,7 @@ class ContentPublishing
             }
             if ($available) {
                 app(ContentAuthors::class)->validateReference($page->kind, $page->currentPublication->definition, true);
+                app(ContentSeries::class)->validateReferences($page->kind, $page->currentPublication->definition, true);
                 app(ContentMediaLibrary::class)->validateDocument($page->currentPublication->definition, true);
             }
             $this->cancelPending($actor, $page, 'visibility_changed');
@@ -147,7 +152,7 @@ class ContentPublishing
     public function publicDefinition(ContentPage $page): ?array
     {
         try {
-            if (! in_array($page->kind, ['home', 'page', 'article', 'author'], true) || strlen($page->slug) < 3 || strlen($page->slug) > 80 || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $page->slug)) {
+            if (! in_array($page->kind, ['home', 'page', 'article', 'author', 'series'], true) || strlen($page->slug) < 3 || strlen($page->slug) > 80 || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $page->slug)) {
                 return null;
             }
             $publication = $page->currentPublication;
@@ -167,6 +172,7 @@ class ContentPublishing
             app(ContentCategories::class)->normalize($definition['category'] ?? null);
             app(ContentBylines::class)->normalize($definition['byline'] ?? null);
             app(ContentAuthors::class)->metadata($page->kind, $definition);
+            app(ContentSeries::class)->metadata($page->kind, $definition, true);
 
             return $definition;
         } catch (\Throwable) {
@@ -202,6 +208,7 @@ class ContentPublishing
             $page = $this->locked($actor, $page, $revision);
             $definition = $this->definition($page->draft);
             app(ContentAuthors::class)->validateReference($page->kind, $definition, true);
+            app(ContentSeries::class)->validateReferences($page->kind, $definition, true);
             app(ContentMediaLibrary::class)->validateDocument($definition, true);
             $hash = $this->hash($definition);
             if ($page->currentPublication?->content_hash === $hash) {
@@ -252,6 +259,7 @@ class ContentPublishing
                 try {
                     $definition = $this->definition($schedule->definition);
                     app(ContentAuthors::class)->validateReference($page->kind, $definition, true);
+                    app(ContentSeries::class)->validateReferences($page->kind, $definition, true);
                     app(ContentMediaLibrary::class)->validateDocument($definition, true);
                     if ($page->currentPublication?->content_hash === $this->hash($definition)) {
                         $reason = 'already_published';

@@ -9,6 +9,8 @@ import ContentDocumentEditor from "../Components/ContentDocumentEditor.vue";
 import ContentRedirects from "../Components/ContentRedirects.vue";
 import ContentCategory from "../Components/ContentCategory.vue";
 import ContentByline from "../Components/ContentByline.vue";
+import ContentSeriesEditor from "../Components/ContentSeriesEditor.vue";
+import ContentSeriesPreview from "../Components/ContentSeriesPreview.vue";
 import ContentAuthorReference from "../Components/ContentAuthorReference.vue";
 import ContentTagsEditor from "../Components/ContentTagsEditor.vue";
 import ContentTagsPreview from "../Components/ContentTagsPreview.vue";
@@ -174,6 +176,15 @@ function toggle() {
                     متن ساده نمایش داده می‌شود؛ کد HTML اجرا نمی‌شود. بین بندها
                     یک خط خالی بگذارید.
                 </p>
+                <ContentSeriesEditor
+                    v-if="page.kind === 'series'"
+                    v-model="draft.definition.article_slugs"
+                    :disabled="busy"
+                />
+                <ContentSeriesPreview
+                    v-if="page.kind === 'series'"
+                    :slugs="draft.definition.article_slugs"
+                />
                 <ContentByline
                     v-if="page.kind === 'article'"
                     v-model="draft.definition.byline"
@@ -370,6 +381,7 @@ function toggle() {
                     نسخه عمومی حاصل: {{ fa(item.publication_number) }}
                 </p>
                 <h4>{{ item.definition.title }}</h4>
+                <ContentSeriesPreview :slugs="item.definition.article_slugs" />
                 <ContentByline :model-value="item.definition.byline" />
                 <ContentAuthorReference
                     :model-value="item.definition.author_slug"
@@ -404,6 +416,9 @@ function toggle() {
                 </summary>
                 <h3>{{ publication.definition.title }}</h3>
                 <p>{{ publication.definition.excerpt }}</p>
+                <ContentSeriesPreview
+                    :slugs="publication.definition.article_slugs"
+                />
                 <ContentByline :model-value="publication.definition.byline" />
                 <ContentAuthorReference
                     :model-value="publication.definition.author_slug"

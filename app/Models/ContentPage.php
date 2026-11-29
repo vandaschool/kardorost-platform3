@@ -51,6 +51,7 @@ class ContentPage extends Model
             'home' => '/',
             'article' => '/journal/'.$this->slug,
             'author' => '/authors/'.$this->slug,
+            'series' => '/series/'.$this->slug,
             default => '/pages/'.$this->slug,
         };
     }
