@@ -58,6 +58,8 @@ Route::get('/mentors', [PublicSiteController::class, 'mentors'])->name('public.m
 Route::get('/mentors/{slug}', [PublicSiteController::class, 'mentor'])->whereUuid('slug')->name('public.mentor');
 Route::get('/catalog', [PublicSiteController::class, 'catalog'])->name('public.catalog');
 Route::get('/catalog/{slug}', [PublicSiteController::class, 'course'])->name('public.course');
+Route::get('/series', [PublicSiteController::class, 'seriesIndex'])->name('public.series-index');
+Route::get('/series/{slug}', [PublicSiteController::class, 'series'])->name('public.series');
 Route::get('/authors', [PublicSiteController::class, 'authors'])->name('public.authors');
 Route::get('/authors/{slug}', [PublicSiteController::class, 'author'])->name('public.author');
 Route::get('/journal', [PublicSiteController::class, 'journal'])->name('public.journal');

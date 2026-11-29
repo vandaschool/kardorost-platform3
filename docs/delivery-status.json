@@ -1,5 +1,5 @@
 {
-  "phase": "public-author-catalogue-production-image-and-independent-recovery-acceptance",
+  "phase": "versioned-ordered-public-article-series",
   "completed": [
     "phone-verification",
     "password-login",
@@ -452,7 +452,8 @@
     "optional-versioned-public-article-byline",
     "public-article-byline-production-acceptance",
     "curated-public-author-catalogue-and-optional-frozen-article-reference",
-    "public-author-catalogue-production-acceptance"
+    "public-author-catalogue-production-acceptance",
+    "explicit-versioned-ordered-article-series"
   ],
   "tests": {
     "postgresql": {
@@ -739,6 +740,36 @@
       "six_services_healthy": true,
       "all17_cold_pairs_losslessly_packed_and_actual_same_ID_load_roundtrips": true,
       "post_resume_live_final_proof_passed": true
+    },
+    "public_article_series": {
+      "related_postgresql_run": {
+        "passed": 260,
+        "assertions": 1837
+      },
+      "related_sqlite_run": {
+        "passed": 251,
+        "assertions": 1792
+      },
+      "final_series_file_both_databases": {
+        "passed": 33,
+        "assertions": 249
+      },
+      "new_concurrency_postgresql": {
+        "passed": 5,
+        "assertions": 27,
+        "included_in_related_postgresql_run": true
+      },
+      "distinct_combined_postgresql": {
+        "passed": 261,
+        "assertions": 1844
+      },
+      "distinct_combined_sqlite": {
+        "passed": 252,
+        "assertions": 1799
+      },
+      "native_browser_positive_workflow": true,
+      "completed_fixture_readonly_replay": true,
+      "no_financial_learning_reward_or_credential_rows": true
     }
   },
   "browser_qa": true,
@@ -1127,7 +1158,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase94_verified42groups_11snapshots_6healthy_ready_PR_merge_then95_ordered_article_series",
+    "current_work": "phase95_native_series_verified_ready_PR_merge_then96_actual_image_recovery",
     "next_groups": [
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -1274,8 +1305,10 @@
   "container_current_production_images_published": false,
   "implicit_action_rate_budgets_isolated": true,
   "implicit_action_rate_budgets_scope": "throttle_alias_numeric_or_unnamed_limits_without_explicit_prefix_normalized_route_template_and_declared_methods_no_query_or_record_id_variation_original_framework_identity_counts_durations_storage_named_limiters_and_explicit_shared_prefix_unchanged",
-  "container_acceptance_matches_current_application_code": true,
-  "container_acceptance_pending_changes": [],
+  "container_acceptance_matches_current_application_code": false,
+  "container_acceptance_pending_changes": [
+    "phase95_ordered_article_series_and_shared_valid_public_content_directory"
+  ],
   "persian_error_recovery_pages_complete": true,
   "persian_error_recovery_pages_scope": "403/404/405/419/429/500/503 HTML private no-store noindex no-referrer, minimal Inertia props without session/database shares, standalone inline CSS with no asset dependency, Retry-After/Allow/rate headers and HEAD preserved; API/JSON/validation/redirect/debug5xx contracts unchanged; fixed GET recovery without replay, history or reload",
   "consultation_management_current_authorization_complete": true,
@@ -1307,9 +1340,9 @@
   "discussion_attachment_production_acceptance_scope": "Guarded four-user production/debug-false image:27 refusal cases +3 specific validation guards, 90 total combined authorization refusals, opened private stream bytes and encrypted bound metadata, idempotent upload, current student/staff roles/eligibility/assignment, hidden content, byte/cipher substitution, active owner withdrawal after role loss, retained history/bytes, precise owned temporary-file cleanup after outer rollback; actual persistent software-only UI fixture with1active and1withdrawn PDF, exact cipher/consent/hash/enrollment/revision-history equality on independent restore, no financial rows changed and no republishing; four browser groups across pre-backup and restored workers stopped/running all12 pass",
   "public_rich_text_editor_scope": "typed_document_v1_heading_h2_h3_paragraph_bold_italic_lists_quote_divider_safe_web_internal_links_text_only_paste_escaped_static_public_and_history_rendering_http_run_whitespace_preserved_no_raw_HTML_execution_immutable_legacy_and_rich_publications_schedules; approved_library_images_and_text_only_drop",
   "current_work": {
-    "completed_phase": 94,
-    "next_phase": 95,
-    "next_scope": "explicit_versioned_ordered_article_series_reading_paths_in_existing_CMS_without_learning_completion_or_official_claims",
+    "completed_phase": 95,
+    "next_phase": 96,
+    "next_scope": "actual_phase95_image_code_only_upgrade_explicit_series_positive_UI_and_independent_GPG_PG17_private_file_restore",
     "current_runtime_environment_private_path": "/tmp/kardorost-compose-restored-phase94.env",
     "restored_project": "kardorost-validation-restore-4cc63873",
     "source_environment_private_path": "/tmp/kardorost-compose-upgraded-phase94.env",
@@ -1340,14 +1373,14 @@
       92
     ],
     "cold_images_restore": "Read each phase metadata archive_format first: gzip uses gzip-decompress-to-docker-load as before; xz-stream-pack-v1 uses KARDOROST_LEASE_OWNER=current_owner python3 /workspace/work/kardorost-cold-image-packs.py load PHASE; helper validates archive and selected original tarSHA and loads exact original imageIDs. All17phase pairs retained, packaging maychange without changing raw Docker-save bytes.",
-    "native_test_postgresql": "owned55432 cleanly stopped;1866files exact archive94 verified43,609,450bytes; restore94 helper ready",
-    "node_dependencies": "all8620 entries reverified against unchanged original90archive and removed; manifest94 and restore94 helper ready",
-    "resume": "Phase94 finalproof /tmp/kardorost-phase94-final-proof.json PASSED42logicalgroups/11snapshots/old4pubs+PUB5onlyauthor_slug/privateexact/auditprefix/expiredhistory/6healthy; repeatedafterresume /tmp/kardorost-phase94-final-proof-after-resume.logpassed. FinishPRmerge94 then95orderedarticle series perblueprint. Currentenvrestored94/project4cc63873; source5d41462d upgraded94downvolumeskept,oldrestored92envstale. Appactualda483fb/PHP8.4.28/schema57/553files app2685feb5/web1814a588 full10006/2354FS/runtimeequal. Author94public1pub/privateexactdraft, media78PUB5onlyauthor_slug, old4pubs/media/schedule/finance/auditprefix5domainsandprivatearticleexact preserved; originalshareexpired404no renewal. NativeNode8620/PG1866exactarchives94+restorehelpersready;nativePG55432stopped. Prepared /tmp/kardorost-phase95-pause-workers.py requiresfinalproof94 andall6running, pauses/removesONLY3ownworkers no-v andcompares11snapshots+private; executeonlyafter94merge. Thenrestore94Node/PG exact (Nodeoriginal90tar/manifest94; PG94tar43,609,450B). PrettiermaycreateONLYempty node_modules/.cache/prettier directories; inspect+rmdironlyemptyifstrictrestoreguardstops. Next95useexistingContentPage kindseries, versionedintro plusboundedmax40ordereduniquearticle_slugs, draftcanbindexistingprivatearticles butpublish/schedule/execute/availability recheckallcurrentpublicarticles lockedinidorder BEFORE media; prohibitnonseriesreferences/chains; publicwithdrawnarticlemusthideitsprivatefields withoutrewritingserieshistory; publicindex/detail/sitemap, plainlistcontrols reorder/preview/history, zero seed/deps/schema ifexistingkindvarchar fits. No fakelearningcompletion/credentials. FullappPHPbaseline73; latestrelated93PG223/1568SQLite219/1550;PHPappunchanged94. All17oldimagepairs now3XZstream-packs222,234,740B, everyoriginaltarbyte+config/layerSHA andactualsameIDdockerloadroundtrip verified; saved1,058,711,784B. Readphase.metadata archive_format first; xz-stream-pack-v1 restore via /workspace/work/kardorost-cold-image-packs.py load PHASE withcurrentleaseowner. Eachindex andphase metadata flags roundtripverified. NO externalworkerorphancleanup executed: request_permissions returnedfile_systemnull/no reason;6knownfailedcopies754,708,480B and55unknownpaths remainuntouched. PreparedcleanupscriptNEVERexecutewithoutactualgrant. Only2ownPHPcache+11exactdigestinputcacheleaves pruned scoped12snapshots+registeredinventoriesequal; oldest s2z3rootkept. Forfuturefull6VFSstart verify>=1GiB FREEbeforecreatingworkerpaircopies toavoidfailedorphans. No globalprune/unknownorphan/volume/backup/cookie/historydeletion. all_modules/live/publicdeployment/offserverfalse; continuewithoutownerprompt.",
+    "native_test_postgresql": "owned55432 all1866archive files exact restored from94tar43,609,450bytes and running; tests useonlykardorost_test",
+    "node_dependencies": "8620 original entries exact restored from original90archive via manifest94; package-lock unchanged",
+    "resume": "Phase95 native code+tests complete pendingPRmerge: ContentSeries max40typedunique orderedslugs existingContentPage.kindseries; PublicContentDirectory extracted shared valid-only pagination authorsunchanged; UI/editor/order/preview/history/catalogue/detail/withdrawnplaceholder/currentarticlepublicationtitles/no learninggradecredentials. RelatedPG260/1837 inclnew5races27+existing4authorraces, SQLite251/1792; thenfinalSeries33/249bothafter1newarticle_republicationcase, distinctcombinedPG261/1844 SQL252/1799. Native8046 fresh4fakes prefixبررسی مجموعه صرفاً آزمایشی,3pages software-alpha95(PUB1,privatefinaltitle,available), software-beta95(PUB1), software-series95(PUB1beta-alpha,PUB2alpha-beta,1cancelledschedulebeta-alpha,privatefinaltitle/body/listbeta). Positive andcompletedreadonlyreplaypassed widths320-1440/headingbounds/zeroexternal/GETPOST4033roles;images3viewed. Finalcaption explains frozenorder/currentarticletexts; testreload wait initiallyhitnull documentElement, guardedroot/main/complete andreranfinalreadOnlypassed, initialfailurelog preserved. Pint/buildfinal/dates6/Prettier/syntax/diffpassed;fullPHPsuitebaseline73notrerun. FinishPRmerge95 then96 actualDockerimage/recoveryacceptance. Currentproduction-modefixture still94/4cc63873 envrestored94 code da483fb/schema57,3core afterguarded95workerpause11snapshots/privateequal; source5d41462d upgraded94downvolumeskept; imagecurrentapplicationcode=false. NativeNode8620/PG1866 exactlyrestored;testPG55432running. For96 captureold11+private+auditid BEFOREupgrading/probechanges, archiveNode(reuseold90tar iffullentries/lockSHA equal)+PGfresh,preupgradeGPGbackup,source3stop no-v,serialactualDockerfilebuild. Add ONLY newseries software-series96 withpublicintro+1publication orderedreferenceexistingmedia78/rich76 andprivatefinalintro/order; existing5mediapublications/byline92/author94/category90/tags/images/cancelledschedules/finance/learning/certificate/auditprefix muststayexact(no newarticlepublicationneeded). Extend sharedCMSfixtureguard toONLYexactfourthpage.kindseries withknownslug/title/creator/<=1pub, not unknownCMS. NewSERIESprobe exactpublic/privateordereddefinitions andlearning/payment/enrollment/reward/certificate hashes; all12domain snapshots plusoldprivate preservedrestore. ExistingRSSXML shouldstayexact because noarticle republished; tags/authorprobes globalcontentrows_hash legitimatelychangeswhennewseriesrowsadded, comparepostpositiveonrestore andold rows explicitly. Existingbyline/category ownarticle+alias/media/rich/photo/link/discussion/RSS likely8+ snapshots unchanged; deriveactualprojections notassume. Add15th browsergroup forseries, 45logicalsource/restored-off/restored-on. Need>=1GiB FREEbeforecreating3VFSworkerpairs (useguard) toavoidmoreorphans. All17oldimagepairs in3verifiedXZpacks222,234,740B everyrawtarbyte/config/layer andactualsameIDloadall17verified. Restoreoldimages readmetadata archive_format anduse /workspace/work/kardorost-cold-image-packs.py load PHASE(currentlease), not oldgzipcommands. Newold94pair canbecoldarchive firstgzip ifneeded thenpackwithnextknownpair; updateutilityallowedphasesonlyexplicitnewownedpairs. 6knownfailedworker copies754,708,480B +55unknowns outsideworkspace UNTОUCHED/no newgrant; preparedcleanupscriptNEVERexecutewithoutactualgrant; no globalprune/volume/backup/cookie/historydeletion. allmodules/live/publicdeployment/offserverfalse; continuewithoutownerprompt.",
     "lease_owner": "automation-20261116-resume-045432",
-    "in_progress_phase": 94,
+    "in_progress_phase": 95,
     "phase84_pr": 80,
     "phase84_merge": "a22ff27a9dbce50a72a8ad17abde4570b66e496e",
-    "runtime_services": "all6healthy actual3HBfalse-to-true and42logicalbrowsergroups; finalproof repeated afterNov29environmentpause18:20UTC",
+    "runtime_services": "phase94accepted6healthy42groups; intentionallyonly3core afterguarded95pause no-v11snapshots/privateequal",
     "native_phase85_browser_database": "/tmp/kardorost-content-tags-browser.sqlite",
     "native_phase85_browser_port": 8041,
     "phase85_pr": 81,
@@ -1394,7 +1427,11 @@
       "actual_roundtrips_in_progress": false,
       "restore_helper": "/workspace/work/kardorost-cold-image-packs.py",
       "actual17_same_image_ID_roundtrips_verified": true
-    }
+    },
+    "phase94_pr": 90,
+    "phase94_merge": "d75729df2573e0e8de6b8a1ed990dbd6f1391061",
+    "native_phase95_browser_database": "/tmp/kardorost-content-series-browser.sqlite",
+    "native_phase95_browser_port": 8046
   },
   "rich_content_production_acceptance_complete": true,
   "rich_content_production_acceptance_scope": "real387aa61_image_same_volume_upgrade_and_independent_fd526bbb_GPG_PG17_restore_exact_publications_private_draft_cancelled_schedule_definition_status_hashes_and_financial_rows_no_republishing_real_toolbar_whitespace_plain_paste_conversion_and_student403_all15_browser_groups",
@@ -1441,5 +1478,8 @@
   "public_author_catalog_production_acceptance_complete": true,
   "public_author_identity_officially_verified": false,
   "public_author_catalog_scope": "explicit_admin_CMS_author_kind_existing_versioned_content_no_auto_User_identity_no_seed_author_list_detail_literal100char_search12perpage_valid_current_snapshots_only_bounded_chunk200_memory_optional_article_author_slug3to80_requires_explicit_byline_locked_current_profile_before_media_publish_schedule_execute_visibility_no_nonarticle_chains_legacy_omission_hash_private_draft_profile_unavailable_link_hidden_frozen_credit_retained_no_RSS_author_schema",
-  "public_author_catalog_production_acceptance_scope": "actual_da483fb_PHP8.4.28_57to57_553files_explicit_author1publication_privateprofiledraft_media78PUB5onlyauthor_slug_preserveold4pubs_originalprivatearticle_media_schedule_finance_auditprefix_independent4cc63873_GPG_PG17_restore11equal_snapshots42logicalbrowsergroups115refusals7validations3realHBfalse_to_true6healthy_originalexpiredshare404_no_renewal"
+  "public_author_catalog_production_acceptance_scope": "actual_da483fb_PHP8.4.28_57to57_553files_explicit_author1publication_privateprofiledraft_media78PUB5onlyauthor_slug_preserveold4pubs_originalprivatearticle_media_schedule_finance_auditprefix_independent4cc63873_GPG_PG17_restore11equal_snapshots42logicalbrowsergroups115refusals7validations3realHBfalse_to_true6healthy_originalexpiredshare404_no_renewal",
+  "public_article_series_complete": true,
+  "public_article_series_production_acceptance_complete": false,
+  "public_article_series_scope": "existing_CMS_series_kind_rich_intro_max40_ordered_unique_internal_article_slugs_draft_existing_private_allowed_all_current_public_required_under_sorted_article_row_locks_before_media_for_publish_schedule_execution_reactivation_nonseries_chains_refused_legacy_omission_hash_frozen_intro_order_current_article_text_withdrawn_placeholder_no_private_fields_no_progress_rewards_payment_enrollment_certificate_side_effects_valid_snapshot_only_literal_search12pagination_shared_public_content_directory_no_schema_dependency_seed"
 }

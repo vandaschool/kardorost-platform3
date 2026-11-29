@@ -9,11 +9,12 @@ use App\Services\CoachProfileLinks;
 use App\Services\CoachProfilePhotos;
 use App\Services\CoachProfiles;
 use App\Services\CohortCapacity;
-use App\Services\ContentAuthors;
 use App\Services\ContentCategories;
 use App\Services\ContentPublishing;
 use App\Services\ContentRedirects;
+use App\Services\ContentSeries;
 use App\Services\ContentTags;
+use App\Services\PublicContentDirectory;
 use App\Services\PublicJournalFeed;
 use App\Services\PublicMentorDirectory;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,14 +122,14 @@ class PublicSiteController extends Controller
         return $response;
     }
 
-    public function authors(Request $request, ContentAuthors $authors): Response
+    public function authors(Request $request, PublicContentDirectory $directory): Response
     {
         $data = $request->validate(['q' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1|max:1000000']);
         $query = trim($data['q'] ?? '');
         if (! mb_check_encoding($query, 'UTF-8')) {
             throw ValidationException::withMessages(['q' => 'متن جست‌وجو معتبر نیست.']);
         }
-        $profiles = $authors->paginate($this->visible()->where('kind', 'author'), (int) ($data['page'] ?? 1), route('public.authors', absolute: false), $query !== '' ? ['q' => $query] : [], $query);
+        $profiles = $directory->paginate($this->visible()->where('kind', 'author'), (int) ($data['page'] ?? 1), route('public.authors', absolute: false), $query !== '' ? ['q' => $query] : [], $query);
         $response = $this->render('authors', 'نویسندگان کاردرست', 'معرفی نویسندگان منتشرشده در کاردرست.', [...compact('profiles', 'query'), 'noindex' => $query !== '']);
         if ($query !== '') {
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
@@ -137,15 +138,41 @@ class PublicSiteController extends Controller
         return $response;
     }
 
-    public function author(Request $request, string $slug, ContentAuthors $authors): Response
+    public function author(Request $request, string $slug, PublicContentDirectory $directory): Response
     {
         $data = $request->validate(['page' => 'nullable|integer|min:1|max:1000000']);
         $page = $this->visible()->where('kind', 'author')->where('slug', $slug)->firstOrFail();
         $definition = app(ContentPublishing::class)->publicDefinition($page);
         abort_unless($definition, 404);
-        $articles = $authors->paginate($this->visible()->where('kind', 'article')->whereHas('currentPublication', fn ($row) => $row->where('definition->author_slug', $slug)), (int) ($data['page'] ?? 1), route('public.author', ['slug' => $slug], absolute: false));
+        $articles = $directory->paginate($this->visible()->where('kind', 'article')->whereHas('currentPublication', fn ($row) => $row->where('definition->author_slug', $slug)), (int) ($data['page'] ?? 1), route('public.author', ['slug' => $slug], absolute: false));
 
         return $this->render('author', $definition['title'], $definition['meta_description'] ?: mb_substr($definition['excerpt'], 0, 160), compact('page', 'definition', 'articles'));
+    }
+
+    public function seriesIndex(Request $request, PublicContentDirectory $directory): Response
+    {
+        $data = $request->validate(['q' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1|max:1000000']);
+        $query = trim($data['q'] ?? '');
+        if (! mb_check_encoding($query, 'UTF-8')) {
+            throw ValidationException::withMessages(['q' => 'متن جست‌وجو معتبر نیست.']);
+        }
+        $series = $directory->paginate($this->visible()->where('kind', 'series'), (int) ($data['page'] ?? 1), route('public.series-index', absolute: false), $query !== '' ? ['q' => $query] : [], $query);
+        $response = $this->render('series-index', 'مجموعه‌های مطالعه', 'مجموعه‌های منتشرشدهٔ مقاله‌ها به ترتیب مطالعه.', [...compact('series', 'query'), 'noindex' => $query !== '']);
+        if ($query !== '') {
+            $response->headers->set('X-Robots-Tag', 'noindex, follow');
+        }
+
+        return $response;
+    }
+
+    public function series(string $slug, ContentSeries $service): Response
+    {
+        $page = $this->visible()->where('kind', 'series')->where('slug', $slug)->firstOrFail();
+        $definition = app(ContentPublishing::class)->publicDefinition($page);
+        abort_unless($definition, 404);
+        $items = $service->items($definition);
+
+        return $this->render('series', $definition['title'], $definition['meta_description'] ?: mb_substr($definition['excerpt'], 0, 160), compact('page', 'definition', 'items'));
     }
 
     public function journalFeed(PublicJournalFeed $feed): Response
@@ -179,7 +206,7 @@ class PublicSiteController extends Controller
 
     public function sitemap(): Response
     {
-        $paths = ['/', '/catalog', '/journal', '/authors', '/mentors', '/contact'];
+        $paths = ['/', '/catalog', '/journal', '/authors', '/series', '/mentors', '/contact'];
         foreach (app(CoachProfiles::class)->visible()->without('currentPublication')->orderBy('id')->cursor(['id', 'slug']) as $profile) {
             $paths[] = '/mentors/'.$profile->slug;
         }
