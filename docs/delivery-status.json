@@ -1158,7 +1158,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase95_native_series_verified_ready_PR_merge_then96_actual_image_recovery",
+    "current_work": "phase96_actual_images_built_upgrade_code_schema_and_115_refusals7_validations_passed_web_creation_blocked_by_disk_draft_browser_and_recovery_harness_preserved_pending_exact_eight_failed_copy_cleanup_permission",
     "next_groups": [
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -1481,5 +1481,53 @@
   "public_author_catalog_production_acceptance_scope": "actual_da483fb_PHP8.4.28_57to57_553files_explicit_author1publication_privateprofiledraft_media78PUB5onlyauthor_slug_preserveold4pubs_originalprivatearticle_media_schedule_finance_auditprefix_independent4cc63873_GPG_PG17_restore11equal_snapshots42logicalbrowsergroups115refusals7validations3realHBfalse_to_true6healthy_originalexpiredshare404_no_renewal",
   "public_article_series_complete": true,
   "public_article_series_production_acceptance_complete": false,
-  "public_article_series_scope": "existing_CMS_series_kind_rich_intro_max40_ordered_unique_internal_article_slugs_draft_existing_private_allowed_all_current_public_required_under_sorted_article_row_locks_before_media_for_publish_schedule_execution_reactivation_nonseries_chains_refused_legacy_omission_hash_frozen_intro_order_current_article_text_withdrawn_placeholder_no_private_fields_no_progress_rewards_payment_enrollment_certificate_side_effects_valid_snapshot_only_literal_search12pagination_shared_public_content_directory_no_schema_dependency_seed"
+  "public_article_series_scope": "existing_CMS_series_kind_rich_intro_max40_ordered_unique_internal_article_slugs_draft_existing_private_allowed_all_current_public_required_under_sorted_article_row_locks_before_media_for_publish_schedule_execution_reactivation_nonseries_chains_refused_legacy_omission_hash_frozen_intro_order_current_article_text_withdrawn_placeholder_no_private_fields_no_progress_rewards_payment_enrollment_certificate_side_effects_valid_snapshot_only_literal_search12pagination_shared_public_content_directory_no_schema_dependency_seed",
+  "phase96_in_progress": {
+    "complete": false,
+    "last_merged_phase": 95,
+    "last_merged_pr": 91,
+    "last_merge_commit": "b527cd715f2b22400f4a777b9abd0c3be2cc9333",
+    "application_revision_built": "b527cd715f2b22400f4a777b9abd0c3be2cc9333",
+    "application_image_id": "sha256:18622ac42357ef9fab358801b1286e4dd891b9789383dd9849263d14da081f80",
+    "web_image_id": "sha256:a8c495b60a718bbb09eb5106822957adc544c419b35d1136b9a99e48e76cb932",
+    "filesystem_and_essential_runtime_configuration_equal": true,
+    "application_filesystem_entries": 10012,
+    "web_filesystem_entries": 2354,
+    "partial_upgrade": {
+      "schema_before": 57,
+      "schema_after": 57,
+      "tracked_application_source_files_matched": 559,
+      "authorization_refusals": 115,
+      "specific_validations": 7,
+      "existing_private_credential_share_and_RSS_checked": true,
+      "failed_step": "web_container_creation_disk_full_before_browser_positive_or_new_series_rows",
+      "completed": false
+    },
+    "checks": {
+      "recovery_python": 16,
+      "operations_javascript": 6,
+      "date_javascript": 6,
+      "pint": "passed",
+      "raw_php_fixture_probe_syntax": 13,
+      "python_and_browser_script_syntax": "passed",
+      "real_series_browser": "not_run",
+      "encrypted_independent_restore": "not_run",
+      "workers_and_all_45_groups": "not_run"
+    },
+    "current_project": "kardorost-validation-restore-4cc63873",
+    "current_environment": "/tmp/kardorost-compose-upgraded-phase96.env",
+    "currently_running_services": [
+      "postgres"
+    ],
+    "all_source_volumes_preserved": true,
+    "before_upgrade_eleven_domain_private_non_CMS_audit_prefix_proof": "/tmp/kardorost-phase96-before-upgrade-proof.json",
+    "before_upgrade_encrypted_backup": "/tmp/kardorost-phase96-acceptance/before-upgrade.gpg",
+    "build_log": "/tmp/kardorost-phase96-build.log",
+    "partial_upgrade_failure_log": "/tmp/kardorost-phase96-upgrade.log",
+    "native_dependencies": "Node8620 entries retained in original phase90 archive with phase96 manifest; only .cache currently under node_modules, preserve or move verified cache before full restore. Native PostgreSQL55432 stopped,1860files exactly archived96; restore helpers in /tmp.",
+    "previous_images": "phase94 pair archived and actually docker-loaded with identical IDs; tags removed only after proof. All17 older image pairs remain in verified XZ packs.",
+    "resource_blocker": "~285MiB free after stopping/removing only failed-attempt app container; no volume or backup removed. Six exact phase94 failed worker copies plus two exact phase96 failed web copies total870699008bytes remain. request_permissions returned file_system:null with no reason; asynchronous owner permission pending. No writable mount or cleanup bypass used.",
+    "unexecuted_browser_harness": "tests/browser/container-content-series.mjs; only new software-series96,one frozen publication,one cancelled schedule and private final draft; all old five Media78 publications and eleven old domains retained",
+    "resume": "Touch same active lease. Resolve resource/permission safely; require >=600MiB for core start with retained PostgreSQL and >=1GiB additional before three workers. Resume tests/container_upgrade_acceptance.py with CONTAINER_UPGRADE_REUSE=1 and existing phase96 baseline/env and all original authorization flags. Run phase96-before-positive-proof.py, then new series browser plus14prior groups; capture12domains plus original private state; restore with CONTAINER_EXPECT_ARTICLE_SERIES=1 and all old flags into independent phase96 destination. Run15groups restored-off and15restored-on, verify exact original audit prefix and nine non-CMS tables; inspect images; document actual results, PR/merge only after real acceptance."
+  }
 }
