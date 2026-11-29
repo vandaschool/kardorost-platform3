@@ -5,6 +5,7 @@ import Pagination from "../Components/Pagination.vue";
 import { dateTime } from "../dates";
 import ContentCategory from "../Components/ContentCategory.vue";
 import ContentByline from "../Components/ContentByline.vue";
+import ContentAuthorReference from "../Components/ContentAuthorReference.vue";
 import ContentTagsEditor from "../Components/ContentTagsEditor.vue";
 const props = defineProps({ pages: Object });
 const form = useForm({
@@ -14,10 +15,12 @@ const form = useForm({
 });
 const kinds = {
     article: "مقاله مجله",
+    author: "معرفی نویسنده",
     page: "صفحه مستقل",
     home: "محتوای صفحه اصلی",
 };
 function create() {
+    if (form.kind !== "article") delete form.definition.author_slug;
     if (form.kind === "home") form.slug = "home";
     form.post("/admin/content");
 }
@@ -92,6 +95,12 @@ function create() {
                 <ContentByline
                     v-if="form.kind === 'article'"
                     v-model="form.definition.byline"
+                    editable
+                    :disabled="form.processing"
+                />
+                <ContentAuthorReference
+                    v-if="form.kind === 'article'"
+                    v-model="form.definition.author_slug"
                     editable
                     :disabled="form.processing"
                 />

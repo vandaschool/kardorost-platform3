@@ -9,6 +9,7 @@ import ContentDocumentEditor from "../Components/ContentDocumentEditor.vue";
 import ContentRedirects from "../Components/ContentRedirects.vue";
 import ContentCategory from "../Components/ContentCategory.vue";
 import ContentByline from "../Components/ContentByline.vue";
+import ContentAuthorReference from "../Components/ContentAuthorReference.vue";
 import ContentTagsEditor from "../Components/ContentTagsEditor.vue";
 import ContentTagsPreview from "../Components/ContentTagsPreview.vue";
 import { documentFromText, documentText } from "../content-document";
@@ -176,6 +177,12 @@ function toggle() {
                 <ContentByline
                     v-if="page.kind === 'article'"
                     v-model="draft.definition.byline"
+                    editable
+                    :disabled="busy"
+                />
+                <ContentAuthorReference
+                    v-if="page.kind === 'article'"
+                    v-model="draft.definition.author_slug"
                     editable
                     :disabled="busy"
                 />
@@ -364,6 +371,9 @@ function toggle() {
                 </p>
                 <h4>{{ item.definition.title }}</h4>
                 <ContentByline :model-value="item.definition.byline" />
+                <ContentAuthorReference
+                    :model-value="item.definition.author_slug"
+                />
                 <ContentCategory :model-value="item.definition.category" />
                 <ContentTagsPreview :tags="item.definition.tags" />
                 <ContentDocumentPreview
@@ -374,7 +384,10 @@ function toggle() {
             </details>
             <Pagination :page="schedules" />
         </section>
-        <ContentRedirects :page="page" :redirects="redirects" />
+        <ContentRedirects
+            v-if="['article', 'page'].includes(page.kind)"
+            :page="page"
+            :redirects="redirects" />
         <section class="glass panel-card consultation-section">
             <h2>نسخه‌های منتشرشده</h2>
             <p v-if="!publications.data.length" class="muted">
@@ -392,6 +405,9 @@ function toggle() {
                 <h3>{{ publication.definition.title }}</h3>
                 <p>{{ publication.definition.excerpt }}</p>
                 <ContentByline :model-value="publication.definition.byline" />
+                <ContentAuthorReference
+                    :model-value="publication.definition.author_slug"
+                />
                 <ContentCategory
                     :model-value="publication.definition.category"
                 />

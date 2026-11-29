@@ -50,6 +50,7 @@ class ContentPage extends Model
         return match ($this->kind) {
             'home' => '/',
             'article' => '/journal/'.$this->slug,
+            'author' => '/authors/'.$this->slug,
             default => '/pages/'.$this->slug,
         };
     }

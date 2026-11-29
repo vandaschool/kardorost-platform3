@@ -9,6 +9,7 @@ use App\Services\CoachProfileLinks;
 use App\Services\CoachProfilePhotos;
 use App\Services\CoachProfiles;
 use App\Services\CohortCapacity;
+use App\Services\ContentAuthors;
 use App\Services\ContentCategories;
 use App\Services\ContentPublishing;
 use App\Services\ContentRedirects;
@@ -120,6 +121,33 @@ class PublicSiteController extends Controller
         return $response;
     }
 
+    public function authors(Request $request, ContentAuthors $authors): Response
+    {
+        $data = $request->validate(['q' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1|max:1000000']);
+        $query = trim($data['q'] ?? '');
+        if (! mb_check_encoding($query, 'UTF-8')) {
+            throw ValidationException::withMessages(['q' => 'متن جست‌وجو معتبر نیست.']);
+        }
+        $profiles = $authors->paginate($this->visible()->where('kind', 'author'), (int) ($data['page'] ?? 1), route('public.authors', absolute: false), $query !== '' ? ['q' => $query] : [], $query);
+        $response = $this->render('authors', 'نویسندگان کاردرست', 'معرفی نویسندگان منتشرشده در کاردرست.', [...compact('profiles', 'query'), 'noindex' => $query !== '']);
+        if ($query !== '') {
+            $response->headers->set('X-Robots-Tag', 'noindex, follow');
+        }
+
+        return $response;
+    }
+
+    public function author(Request $request, string $slug, ContentAuthors $authors): Response
+    {
+        $data = $request->validate(['page' => 'nullable|integer|min:1|max:1000000']);
+        $page = $this->visible()->where('kind', 'author')->where('slug', $slug)->firstOrFail();
+        $definition = app(ContentPublishing::class)->publicDefinition($page);
+        abort_unless($definition, 404);
+        $articles = $authors->paginate($this->visible()->where('kind', 'article')->whereHas('currentPublication', fn ($row) => $row->where('definition->author_slug', $slug)), (int) ($data['page'] ?? 1), route('public.author', ['slug' => $slug], absolute: false));
+
+        return $this->render('author', $definition['title'], $definition['meta_description'] ?: mb_substr($definition['excerpt'], 0, 160), compact('page', 'definition', 'articles'));
+    }
+
     public function journalFeed(PublicJournalFeed $feed): Response
     {
         return response()->view('public.journal-feed', ['entries' => $feed->entries(), 'base' => rtrim(config('app.url'), '/')])
@@ -151,7 +179,7 @@ class PublicSiteController extends Controller
 
     public function sitemap(): Response
     {
-        $paths = ['/', '/catalog', '/journal', '/mentors', '/contact'];
+        $paths = ['/', '/catalog', '/journal', '/authors', '/mentors', '/contact'];
         foreach (app(CoachProfiles::class)->visible()->without('currentPublication')->orderBy('id')->cursor(['id', 'slug']) as $profile) {
             $paths[] = '/mentors/'.$profile->slug;
         }

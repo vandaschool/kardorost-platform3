@@ -1,5 +1,5 @@
 {
-  "phase": "article-byline-production-image-and-independent-recovery-acceptance",
+  "phase": "curated-public-author-catalogue-and-versioned-article-reference",
   "completed": [
     "phone-verification",
     "password-login",
@@ -450,7 +450,8 @@
     "optional-versioned-public-article-category",
     "public-article-category-production-acceptance",
     "optional-versioned-public-article-byline",
-    "public-article-byline-production-acceptance"
+    "public-article-byline-production-acceptance",
+    "curated-public-author-catalogue-and-optional-frozen-article-reference"
   ],
   "tests": {
     "postgresql": {
@@ -704,6 +705,23 @@
       "peer_retry_counter_reset": false,
       "six_services_healthy": true,
       "actual_heartbeats_false_to_true": true
+    },
+    "public_author_catalog": {
+      "postgresql": {
+        "passed": 223,
+        "assertions": 1568,
+        "new_reference_lock_races_included": 4
+      },
+      "sqlite": {
+        "passed": 219,
+        "assertions": 1550
+      },
+      "new_feature_cases": 29,
+      "existing_related_cases": 190,
+      "new_postgresql_concurrency_assertions": 18,
+      "native_browser_positive_changes_preserved_after_layout_failure": true,
+      "completed_fixture_readonly_replay_passed": true,
+      "new_schema_or_dependencies": false
     }
   },
   "browser_qa": true,
@@ -1014,7 +1032,8 @@
     "phase86_production_image_source10_restore_workers_off10_on10_groups_seven_exact_snapshots_new_media78_publication2_only_tags_and_private_next_draft_old_media_and_audit_prefix_preserved",
     "phase87_native8042_four_fake_users_two_articles_one_page_two_retained_aliases_actual_UI_lifecycle_private_draft_source_history_canonical_shadow_even_private_relative302_untrustedHost_query_omission_nonadmin403_zero_external_320to1440_completed_readonly_replay",
     "phase88_production_schema57_single_alias_actual_UI_lifecycle_no_republish_all7old_snapshots_unchanged8equal_on_independent_restore_11source11off11on_browsergroups_real_HB_false_to_true_sixhealthy",
-    "phase89_native8043_four_fake_users_two_articles_three_main_versions_frozen_cancelled_schedule_old_tags_pub1_pub2_preserved_private_final_category_overlength_rejected_without_write_exact_filter_plainHTML_noindex_canonical_three_nonadmin403_320to1440_heading_bounds_completed_readonly_replay"
+    "phase89_native8043_four_fake_users_two_articles_three_main_versions_frozen_cancelled_schedule_old_tags_pub1_pub2_preserved_private_final_category_overlength_rejected_without_write_exact_filter_plainHTML_noindex_canonical_three_nonadmin403_320to1440_heading_bounds_completed_readonly_replay",
+    "phase93_native8045_four_synthetic_users_empty_CMS_explicit_author1pub_article3pub_link_removed_relinked_cancelled_schedule_private_drafts_visibility_fallback_actual_UI_initial_card_overflow_fixed_completed_readonly_replay_no_reset_three_rolesGETPOST403_widths320to1440_external0"
   ],
   "consultation_payments_complete": true,
   "consultation_package_quotas_complete": true,
@@ -1050,7 +1069,10 @@
   "organization_invitation_csv_scope": "utf8_single_phone_column_up_to_100_rows",
   "organization_membership_exit_workflow_complete": true,
   "sms_provider": "melipayamak",
-  "sms_connection_modes": ["rest", "console"],
+  "sms_connection_modes": [
+    "rest",
+    "console"
+  ],
   "organization_invitation_sms_submission_complete": true,
   "sms_delivery_receipts_complete": true,
   "sms_submission_policy": "one_provider_attempt_per_invitation_revision_no_automatic_ambiguous_retries",
@@ -1059,7 +1081,10 @@
   "consultation_grant_issuance_mode": "manual_reviewed_source_or_verified_course_allocation_or_settled_package_purchase",
   "consultation_package_cancellation_policy": "before_start_full_credit_v1",
   "automatic_course_consultation_benefits_scope": "paid_personal_enrollment_new_billing_versions_only",
-  "course_benefit_activation_options": ["first_payment", "paid_in_full"],
+  "course_benefit_activation_options": [
+    "first_payment",
+    "paid_in_full"
+  ],
   "organization_consultation_benefits_complete": false,
   "course_benefit_reversal_complete": false,
   "consultation_package_purchase_scope": "standalone_full_payment_personal_purchase_zibal_or_reviewed_transfer",
@@ -1085,7 +1110,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase92_verified39groups_ready_PR_merge_then93_author_catalogue",
+    "current_work": "phase93_native_verified_ready_PR_merge_then94_actual_author_catalogue_image_recovery",
     "next_groups": [
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -1232,8 +1257,10 @@
   "container_current_production_images_published": false,
   "implicit_action_rate_budgets_isolated": true,
   "implicit_action_rate_budgets_scope": "throttle_alias_numeric_or_unnamed_limits_without_explicit_prefix_normalized_route_template_and_declared_methods_no_query_or_record_id_variation_original_framework_identity_counts_durations_storage_named_limiters_and_explicit_shared_prefix_unchanged",
-  "container_acceptance_matches_current_application_code": true,
-  "container_acceptance_pending_changes": null,
+  "container_acceptance_matches_current_application_code": false,
+  "container_acceptance_pending_changes": [
+    "phase93_curated_author_catalogue_article_reference_and_current_source_guards"
+  ],
   "persian_error_recovery_pages_complete": true,
   "persian_error_recovery_pages_scope": "403/404/405/419/429/500/503 HTML private no-store noindex no-referrer, minimal Inertia props without session/database shares, standalone inline CSS with no asset dependency, Retry-After/Allow/rate headers and HEAD preserved; API/JSON/validation/redirect/debug5xx contracts unchanged; fixed GET recovery without replay, history or reload",
   "consultation_management_current_authorization_complete": true,
@@ -1265,9 +1292,9 @@
   "discussion_attachment_production_acceptance_scope": "Guarded four-user production/debug-false image:27 refusal cases +3 specific validation guards, 90 total combined authorization refusals, opened private stream bytes and encrypted bound metadata, idempotent upload, current student/staff roles/eligibility/assignment, hidden content, byte/cipher substitution, active owner withdrawal after role loss, retained history/bytes, precise owned temporary-file cleanup after outer rollback; actual persistent software-only UI fixture with1active and1withdrawn PDF, exact cipher/consent/hash/enrollment/revision-history equality on independent restore, no financial rows changed and no republishing; four browser groups across pre-backup and restored workers stopped/running all12 pass",
   "public_rich_text_editor_scope": "typed_document_v1_heading_h2_h3_paragraph_bold_italic_lists_quote_divider_safe_web_internal_links_text_only_paste_escaped_static_public_and_history_rendering_http_run_whitespace_preserved_no_raw_HTML_execution_immutable_legacy_and_rich_publications_schedules; approved_library_images_and_text_only_drop",
   "current_work": {
-    "completed_phase": 92,
-    "next_phase": 93,
-    "next_scope": "curated_public_author_catalogue_in_existing_CMS_and_optional_article_author_page_link_without_account_identity_inference",
+    "completed_phase": 93,
+    "next_phase": 94,
+    "next_scope": "actual_phase93_application_images_same_volume_upgrade_curated_author_profile_positive_link_publication_and_independent_GPG_PG_private_file_restore",
     "current_runtime_environment_private_path": "/tmp/kardorost-compose-restored-phase92.env",
     "restored_project": "kardorost-validation-restore-5d41462d",
     "source_environment_private_path": "/tmp/kardorost-compose-upgraded-phase92.env",
@@ -1279,17 +1306,32 @@
     "retained_recovery_snapshot_private_directory": "/tmp/kardorost-retained-recovery-phase92",
     "old_image_cold_archives_private_directory": "/tmp/kardorost-retained-image-archives",
     "cold_image_phases": [
-      38, 56, 57, 60, 63, 67, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90
+      38,
+      56,
+      57,
+      60,
+      63,
+      67,
+      72,
+      74,
+      76,
+      78,
+      80,
+      82,
+      84,
+      86,
+      88,
+      90
     ],
     "cold_images_restore": "gzip_decompress_selected_phase_archive_to_docker_image_load_before_using_old_environment_or_snapshot; original IDs roundtrip verified",
-    "native_test_postgresql": "owned55432 stopped;1866files exact SHA/bytes/modes verified in /tmp/kardorost-phase92-native-test-postgres-preserved.tar.gz and manifest92; restore /tmp/kardorost-phase92-restore-native-postgres.py before next nativePHPwork",
-    "node_dependencies": "8620entries reverified against unchanged original90archive including alltarentries/hash/modes/symlinks/package-lock; original90archive reused no duplicate; nativepath removed (Prettier may recreate onlytwoemptycache dirs); manifest92/restore92helper ready",
-    "resume": "Phase92 finalproof /tmp/kardorost-phase92-final-proof.json passed39groups/10equal snapshots+originalexpiredprivatehistory/6healthy. Source13 combined12first +ONLYerrors rerun withreal58sec peerRetryAfter, defaultoff/on errorspassed. Actualcurrentapp ee32dea/schema57/549files, restored92/5d41462d. CompletePR/merge92 then93curatedpublicauthorcatalogue using existing ContentPage kindauthor (kindstring20 unique kind/slug, no newtable needed), /authors list/detail, optionalarticleauthor_slug besideexplicit frozenbyline, noaccountidentityauto/officialverification. Draftcanbindprivateauthor butpublish/schedulemustvalidatecurrentpublicauthor under lock BEFORE mediareferences; forbid nonarticle authorrefs toavoidchains/deadlocks; publicunavailableprofilehideslink whilefrozencreditremains. Preservelegacyemptykey/hash; per-kindroutes/sitemap/adminpreview/history; authoraliases remainunsupported/hideUI fornewkind. Nativeprechecks before93: /tmp/kardorost-phase93-pause-workers.py requiresfinalproof92 and6running, only3ownworkers/no-v+10snapshots/private equal; thenrestoreNode/PG from92helpers (Nodearchiveoriginal90tar,manifest92;PG1866files/new92tar). Prettieronlyemptycache dirs mayneed rmdirifstrictNodeguard stops; preserve anyunexpectedfiles. Sourceupgraded92/42aa75dd down volumeskept, oldrestored90envstale. Node8620/PG1866 nativearchived currently; testPG55432stopped. All16coldpairs/backups/volumeskept. Cache2ownPHP+6exactunusedlinkedinputdigestleaves pruned scoped after11snapshots/registeredobject equality; no globalprune/unknownorphans. Originalshareexpired404 no renew/reconsent. PHPrelatedbaseline190/1304bothDB andfull73 notrerun92.",
+    "native_test_postgresql": "owned55432 restored all1866archive files exactly and running; bothDB related suites passed93; preserve before future container disk work",
+    "node_dependencies": "all8620 original entries restored exactly from original90archive using manifest92; package-lock unchanged; retained archive and manifest",
+    "resume": "Phase92 merged PR88 main3b6e763. Phase93 implemented and native verified PG223/1568 incl4races; SQLite219/1550; Pint/build/dates6; browser8045 completedreadonlypassed after positivechanges retained from cardoverflowfailure and CSSfix. Preserve4fakes2pages author software-author93 public1pub/privatefinalname;article software-authored93 pub3 linked/unlinked/relinked,privatebyline noauthor_slug,1cancelledschedule;0moneyenrol. Screenshots3viewed. CompletePR/merge93 then94 realimageacceptance. Currentprodapp ee32dea/restored92env5d41462d3core;10old snapshots/private expired originalshare retained. Source42down volumes; all16coldpairs/backups retained. NativeNode/PG nowexactrestored and running. For94 addthird author page and onlypublicPUB5 author_slug to media78, preserveexistingpublicbyline92/publiccategory90/tags/ALT andprivatebyline92/privatecategory90/tags/ALT,old4pubs/schedules/media/finance/auditprefix. Extend strict container fixture guards toexactknown3pages andpub5 (not loosen unknown data);authorprofile1pub/privatefinaldraft,10oldprobes plusnewauthor11th. Actualimagebuild needs resourceguard nativeNode+PGarchives,preupgradeGPGbackup,source3stop no-v,serialDockerbuild and scoped proven caches only; futurePHPinputlast6leaves/compile cachesmustrebuild. No globalprune/unknownorphan/volume/backupdeletion. Originalshareexpired404 no renewal. all_modules_complete=false/live/publicdeploy/offserverfalse. Continue without ownerprompt.",
     "lease_owner": "automation-20261116-resume-045432",
-    "in_progress_phase": 92,
+    "in_progress_phase": 93,
     "phase84_pr": 80,
     "phase84_merge": "a22ff27a9dbce50a72a8ad17abde4570b66e496e",
-    "runtime_services": "all6healthy actual3HBfalse-to-true and39browsergroups passed; nativeNode/PG currently archived",
+    "runtime_services": "phase92 accepted6healthy; intentionallyonly3core app/web/postgres running after guarded93pause all10snapshots+expiredprivatehistory equal; workers removed without volumes",
     "native_phase85_browser_database": "/tmp/kardorost-content-tags-browser.sqlite",
     "native_phase85_browser_port": 8041,
     "phase85_pr": 81,
@@ -1318,7 +1360,11 @@
     "native_phase91_browser_database": "/tmp/kardorost-content-byline-browser.sqlite",
     "native_phase91_browser_port": 8044,
     "phase91_pr": 87,
-    "phase91_merge": "ee32dea1c31d5cdf2fdee49c5be044480ba24ac8"
+    "phase91_merge": "ee32dea1c31d5cdf2fdee49c5be044480ba24ac8",
+    "phase92_pr": 88,
+    "phase92_merge": "3b6e763b4499d6e9baa363531f7a13728e81998e",
+    "native_phase93_browser_database": "/tmp/kardorost-content-authors-browser.sqlite",
+    "native_phase93_browser_port": 8045
   },
   "rich_content_production_acceptance_complete": true,
   "rich_content_production_acceptance_scope": "real387aa61_image_same_volume_upgrade_and_independent_fd526bbb_GPG_PG17_restore_exact_publications_private_draft_cancelled_schedule_definition_status_hashes_and_financial_rows_no_republishing_real_toolbar_whitespace_plain_paste_conversion_and_student403_all15_browser_groups",
@@ -1359,7 +1405,10 @@
   "public_article_category_production_acceptance_scope": "actual7785a72_PHP8.4.28_same_volume57to57_546files_positivePUB3_onlyadds_category_original_media_PUB1_PUB2_schedule_privateALT_tags_finances_and_audit_prefix_retained_independent42aa75dd_GPG_PG17_restore9equal_snapshots36browsergroups115refusals7validations_real3HBfalse_to_true6healthy_original_expired_share404_no_renewal",
   "public_article_byline_complete": true,
   "public_article_byline_production_acceptance_complete": true,
-  "public_author_catalog_complete": false,
+  "public_author_catalog_complete": true,
   "public_article_byline_scope": "optional_UTF8_plain_name1to80_normalized_spaces_legacy_blank_key_omission_hash_compatibility_frozen_publication_schedule_and_private_draft_admin_explicit_not_account_identity_auto_public_escaped_bdi_article_and_cards_editor_preview_history_no_author_catalog_RSS_schema_unchanged_invalid_metadata_failclosed",
-  "public_article_byline_production_acceptance_scope": "actualee32dea_PHP8.4.28_57to57_549sourcefiles_positivePUB4_onlyadds_explicitbyline_originalPUB1to3_images_privateALT_tags_category_schedule_finance_auditprefix_retained_independent5d41462d_GPG_PG17_restore10equal_snapshots39browsergroups115refusals7validations_real3HBfalse_to_true6healthy_originalexpiredshare404_no_renewal"
+  "public_article_byline_production_acceptance_scope": "actualee32dea_PHP8.4.28_57to57_549sourcefiles_positivePUB4_onlyadds_explicitbyline_originalPUB1to3_images_privateALT_tags_category_schedule_finance_auditprefix_retained_independent5d41462d_GPG_PG17_restore10equal_snapshots39browsergroups115refusals7validations_real3HBfalse_to_true6healthy_originalexpiredshare404_no_renewal",
+  "public_author_catalog_production_acceptance_complete": false,
+  "public_author_identity_officially_verified": false,
+  "public_author_catalog_scope": "explicit_admin_CMS_author_kind_existing_versioned_content_no_auto_User_identity_no_seed_author_list_detail_literal100char_search12perpage_valid_current_snapshots_only_bounded_chunk200_memory_optional_article_author_slug3to80_requires_explicit_byline_locked_current_profile_before_media_publish_schedule_execute_visibility_no_nonarticle_chains_legacy_omission_hash_private_draft_profile_unavailable_link_hidden_frozen_credit_retained_no_RSS_author_schema"
 }
