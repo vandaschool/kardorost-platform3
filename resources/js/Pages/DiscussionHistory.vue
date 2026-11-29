@@ -43,6 +43,10 @@ defineProps({
             <p class="caption muted">
                 {{ revision.actor_name }} · {{ dateTime(revision.created_at) }}
             </p>
+            <p v-if="revision.parent_post_id" class="caption muted">
+                در پاسخ به پیام شماره {{ fa(revision.parent_post_id) }}؛ متن
+                پیام مرجع در این سابقه کپی نشده است.
+            </p>
             <p class="lesson-text" style="overflow-wrap: anywhere">
                 {{ revision.body }}
             </p>

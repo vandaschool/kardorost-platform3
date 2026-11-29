@@ -76,12 +76,12 @@ class CourseDiscussions
 
     private function record(DiscussionPost $post, User $actor, ?string $reason = null): void
     {
-        $post->revisions()->create(['actor_id' => $actor->id, 'revision' => $post->revision, 'body' => $post->body, 'author_role' => $post->author_role, 'hidden' => $post->hidden, 'reason' => $reason, 'attachments' => $post->attachments()->whereNull('withdrawn_at')->get()->map(fn ($attachment) => $this->attachmentSnapshot($attachment))->all()]);
+        $post->revisions()->create(['actor_id' => $actor->id, 'revision' => $post->revision, 'parent_post_id' => $post->parent_post_id, 'body' => $post->body, 'author_role' => $post->author_role, 'hidden' => $post->hidden, 'reason' => $reason, 'attachments' => $post->attachments()->whereNull('withdrawn_at')->get()->map(fn ($attachment) => $this->attachmentSnapshot($attachment))->all()]);
     }
 
-    private function newPost(User $user, Cohort $cohort, CourseDiscussion $discussion, string $body, string $key): DiscussionPost
+    private function newPost(User $user, Cohort $cohort, CourseDiscussion $discussion, string $body, string $key, ?int $parentPostId = null): DiscussionPost
     {
-        $post = $discussion->posts()->create(['author_id' => $user->id, 'author_role' => $user->hasRole('admin') ? 'admin' : ($this->staff($user, $cohort) ? 'coach' : 'student'), 'body' => $body, 'request_key' => $key]);
+        $post = $discussion->posts()->create(['parent_post_id' => $parentPostId, 'author_id' => $user->id, 'author_role' => $user->hasRole('admin') ? 'admin' : ($this->staff($user, $cohort) ? 'coach' : 'student'), 'body' => $body, 'request_key' => $key]);
         $this->record($post, $user);
 
         return $post;
@@ -129,9 +129,9 @@ class CourseDiscussions
         }, 3);
     }
 
-    public function reply(User $user, CourseDiscussion $discussion, string $body, string $key): DiscussionPost
+    public function reply(User $user, CourseDiscussion $discussion, string $body, string $key, ?int $parentPostId = null): DiscussionPost
     {
-        return DB::transaction(function () use ($user, $discussion, $body, $key) {
+        return DB::transaction(function () use ($user, $discussion, $body, $key, $parentPostId) {
             [$user, $cohort] = $this->locked($user, $discussion->cohort);
             $discussion = CourseDiscussion::whereKey($discussion->id)->lockForUpdate()->firstOrFail();
             $discussion->setRelation('cohort', $cohort);
@@ -140,7 +140,7 @@ class CourseDiscussions
             $key = strtolower($key);
             $existing = DiscussionPost::where('author_id', $user->id)->where('request_key', $key)->first();
             if ($existing) {
-                if ($existing->course_discussion_id !== $discussion->id || $existing->body !== $body || $existing->revision !== 1 || $existing->hidden || $discussion->hidden) {
+                if ($existing->parent_post_id !== $parentPostId || $existing->course_discussion_id !== $discussion->id || $existing->body !== $body || $existing->revision !== 1 || $existing->hidden || $discussion->hidden) {
                     $this->fail('شناسه این پیام قبلاً استفاده شده است؛ فرم تازه باز کنید.');
                 }
 
@@ -149,9 +149,15 @@ class CourseDiscussions
             if ($discussion->locked || $discussion->hidden) {
                 $this->fail('ارسال پیام در این گفت‌وگو متوقف است.');
             }
-            $post = $this->newPost($user, $cohort, $discussion, $body, $key);
+            if ($parentPostId !== null) {
+                $parent = $discussion->posts()->whereKey($parentPostId)->lockForUpdate()->first();
+                if (! $parent || $parent->hidden) {
+                    $this->fail('پیام مرجع قابل پاسخ‌گویی نیست؛ صفحه را تازه کنید یا پاسخ مستقل بفرستید.');
+                }
+            }
+            $post = $this->newPost($user, $cohort, $discussion, $body, $key, $parentPostId);
             $discussion->update(['last_post_at' => now()]);
-            $this->audit($user, 'discussion.replied', $discussion, ['post_id' => $post->id, 'sharing_policy' => 'active_cohort_members_v1']);
+            $this->audit($user, 'discussion.replied', $discussion, ['post_id' => $post->id, 'sharing_policy' => 'active_cohort_members_v1', ...($parentPostId !== null ? ['parent_post_id' => $parentPostId] : [])]);
             $this->notify($discussion, $user, 'پاسخ تازه در گفت‌وگوی دوره', $post, true);
 
             return $post;
