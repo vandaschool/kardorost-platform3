@@ -382,11 +382,14 @@ function preserved(all) {
 try {
     lease();
     const initial = state(true);
-    assert([3, 4].includes(initial.byline.publications.length));
-    if (initial.byline.version === 4) {
+    assert([3, 4, 5].includes(initial.byline.publications.length));
+    if (initial.byline.version >= 4) {
         assert.deepEqual(initial.byline.public, {
             ...publicOriginal,
             byline: publicByline,
+            ...(initial.byline.version === 5
+                ? { author_slug: "software-author94" }
+                : {}),
         });
         assert(
             [
@@ -452,6 +455,9 @@ try {
     assert.deepEqual(frozen.byline.public, {
         ...publicOriginal,
         byline: publicByline,
+        ...(frozen.byline.version === 5
+            ? { author_slug: "software-author94" }
+            : {}),
     });
     assert.deepEqual(frozen.byline.draft, {
         ...privateOriginal,
@@ -523,7 +529,7 @@ try {
             runtime: "production-nginx-fpm-pg",
             positive_byline_publication_executed: initial.byline.version === 3,
             completed_fixture_readonly_replay: initial.byline.fixture_complete,
-            publications: 4,
+            publications: frozen.byline.publications.length,
             old_pub1_pub2_pub3_media_ciphertexts_schedule_and_private_fields_preserved: true,
             five_other_domain_snapshots_unchanged: true,
             original_expired_share_metadata_unchanged_and_current404_verified: true,
