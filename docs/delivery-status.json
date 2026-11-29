@@ -1,5 +1,5 @@
 {
-  "phase": "local-vfs-container-capacity-preflight",
+  "phase": "immutable-contextual-discussion-replies",
   "completed": [
     "phone-verification",
     "password-login",
@@ -454,7 +454,8 @@
     "curated-public-author-catalogue-and-optional-frozen-article-reference",
     "public-author-catalogue-production-acceptance",
     "explicit-versioned-ordered-article-series",
-    "local-vfs-container-capacity-preflight"
+    "local-vfs-container-capacity-preflight",
+    "immutable-contextual-discussion-replies"
   ],
   "tests": {
     "postgresql": {
@@ -779,6 +780,35 @@
       "skipped": 1,
       "assertions": 325,
       "skip_scope": "PostgreSQL-only lock case; native PostgreSQL55432 remains safely archived and no PHP application code changed"
+    },
+    "nested_discussion_related_sqlite": {
+      "passed": 82,
+      "assertions": 614,
+      "new_feature_tests": 19,
+      "existing_related": 63
+    },
+    "nested_discussion_related_postgresql": {
+      "passed": 85,
+      "assertions": 636,
+      "new_feature_tests": 19,
+      "existing_related": 63,
+      "actual_new_lock_races": 3
+    },
+    "nested_discussion_concurrency_postgresql": {
+      "passed": 3,
+      "assertions": 22,
+      "included_in_related_total": true
+    },
+    "nested_discussion_literal_preview_final_narrow_rerun": {
+      "sqlite": {
+        "passed": 1,
+        "assertions": 11
+      },
+      "postgresql": {
+        "passed": 1,
+        "assertions": 11
+      },
+      "scope": "stricter literal expected180characters_after_full_related_tests_no_application_change"
     }
   },
   "browser_qa": true,
@@ -1162,12 +1192,12 @@
   "discussion_message_history_complete": true,
   "discussion_live_chat_complete": false,
   "discussion_file_attachments_complete": true,
-  "discussion_nested_replies_complete": false,
+  "discussion_nested_replies_complete": true,
   "course_surveys_complete": true,
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase97_vfs_capacity_guard_locally_verified_ready_PR_merge_phase96_actual_series_recovery_PR92_still_blocked_by_disk_pending_eight_copy_permission",
+    "current_work": "phase98_nested_replies_native_both_DBs_and_browser_positive_plus_readonly_verified_ready_PR_merge_then_independent_course_reviews_inspection_phase96_PR92_still_pending_capacity_permission",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -1318,7 +1348,8 @@
   "container_acceptance_matches_current_application_code": false,
   "container_acceptance_pending_changes": [
     "phase95_ordered_article_series_and_shared_valid_public_content_directory",
-    "phase97_host_recovery_capacity_preflight_resources_operation_file_not_in_previous_b527_image"
+    "phase97_host_recovery_capacity_preflight_resources_operation_file_not_in_previous_b527_image",
+    "phase98_nested_discussion_reply_reference_and_revision_FKs_schema58_current_code_not_in_b527_images"
   ],
   "persian_error_recovery_pages_complete": true,
   "persian_error_recovery_pages_scope": "403/404/405/419/429/500/503 HTML private no-store noindex no-referrer, minimal Inertia props without session/database shares, standalone inline CSS with no asset dependency, Retry-After/Allow/rate headers and HEAD preserved; API/JSON/validation/redirect/debug5xx contracts unchanged; fixed GET recovery without replay, history or reload",
@@ -1574,5 +1605,48 @@
     "new_image_upgrade_or_restore": "not_run_capacity_blocker_retained",
     "full_PHP_suite": "phase73_baseline_not_rerun",
     "native_dependencies": "original8620Node_entries_restored_verified_build_dates_then_rearchived_against_exact_phase90_tar_no_new_dependency; prettier_cache_preserved_in_/workspace/work/phase97-prettier-cache; PostgreSQL55432_archive96_untouched"
+  },
+  "discussion_nested_replies_production_acceptance_complete": false,
+  "discussion_nested_replies_scope": "optional_immutable_parent_post_id_same_visible_discussion_target_locked_after_current_actor_course_cohort_membership_thread_locks_exact_UUID_parent_bound_replay_history_reference_not_body_copy_chronological20pagination_one_level_current_preview_max180chars_locate_crosspage_links_no_recursive_DOM_hidden_cross_discussion_forward_self_parent_placeholder_no_parent_name_body_URL_finance_learning_certificate_unchanged",
+  "phase98_validation": {
+    "schema_migrations": 58,
+    "database_migration": "2026_11_29_231704_add_parent_post_to_discussion_posts.php",
+    "no_new_dependencies_or_seed": true,
+    "postgresql_related_passed": 85,
+    "postgresql_assertions": 636,
+    "sqlite_related_passed": 82,
+    "sqlite_assertions": 614,
+    "pint": "passed",
+    "dates": 6,
+    "native_frontend_build": true,
+    "browser": {
+      "port": 8047,
+      "isolated_sqlite": "/tmp/kardorost-nested-discussion-browser.sqlite",
+      "synthetic_users": 5,
+      "free_enrollments": 2,
+      "posts": 4,
+      "post_revisions": 7,
+      "positive_and_completed_readonly_replay": "passed",
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "hidden_parent_placeholder_and_private_reason": "protected",
+      "history_student403": true,
+      "organization_GET_POST403": true,
+      "external_requests": 0,
+      "mobile_screenshots_inspected": true
+    },
+    "native_dependencies": {
+      "node": "8620entries_verified_restored_then_preserved_again_using_exact_original_phase90_archive_and_phase98_manifest",
+      "postgresql": "55432_test_server_only_1860original_files_restored_then_latest1852files_archived_verified_42994331bytes_after_tests_stop_only_owned_server",
+      "postgresql_runtime_capacity_tuning": "startup_only_max_wal64MB_min_wal32MB_checkpoint30s_original_config_files_preserved",
+      "latest_restore_helpers": "/tmp/kardorost-phase98-restore-native-node.py_and_/tmp/kardorost-phase98-restore-native-postgres.py_read_98_manifests_check_only_cache_before_Node_restore_update_current_lease_owner"
+    },
+    "container_upgrade_restore": "not_run_pending_resource_blocker_do_not_claim_current_image_equivalence",
+    "full_php_suite": "phase73_baseline_not_rerun",
+    "external_preview": "PR93_gerdoo_deploy_failure_reported_after_merge_unknown_cause_not_live_acceptance"
   }
 }

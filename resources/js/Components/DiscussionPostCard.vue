@@ -9,6 +9,7 @@ const props = defineProps({
     staff: Boolean,
     attachmentConsent: String,
 });
+defineEmits(["reply"]);
 const editing = ref(false);
 const edit = useForm({
     revision: props.post.revision,
@@ -76,6 +77,28 @@ function selectAnswer() {
                 >· به‌روزشده، نسخه {{ fa(post.revision) }}</span
             ></small
         >
+        <div
+            v-if="post.parent"
+            data-parent-reply
+            class="discussion-reply-context form-stack"
+        >
+            <p
+                v-if="post.parent.unavailable"
+                class="caption muted"
+                data-parent-reply-unavailable
+            >
+                پیام مرجع فعلاً در دسترس نیست.
+            </p>
+            <template v-else>
+                <Link
+                    :href="post.parent.url"
+                    class="text-link discussion-text"
+                    data-parent-reply-link
+                    >در پاسخ به {{ post.parent.author_name }}</Link
+                >
+                <p class="caption discussion-text">{{ post.parent.body }}</p>
+            </template>
+        </div>
         <p v-if="post.hidden && !staff" class="muted">
             این پیام توسط مدرس یا مدیریت پنهان شده است.
         </p>
@@ -131,6 +154,15 @@ function selectAnswer() {
             </div>
         </form>
         <div class="learning-actions">
+            <button
+                v-if="discussion.can_reply && !post.hidden"
+                type="button"
+                class="text-link"
+                :data-parent-reply-select="post.id"
+                @click="$emit('reply', post)"
+            >
+                پاسخ به این پیام
+            </button>
             <button
                 v-if="post.can_edit && !editing"
                 class="text-link"

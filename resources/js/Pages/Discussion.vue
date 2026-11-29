@@ -1,4 +1,5 @@
 <script setup>
+import { ref, watch } from "vue";
 import { Head, Link, useForm } from "@inertiajs/vue3";
 import Shell from "../Layouts/Shell.vue";
 import Pagination from "../Components/Pagination.vue";
@@ -13,15 +14,41 @@ const props = defineProps({
     attachment_consent: String,
     role: String,
 });
+const replyTarget = ref(null);
 const reply = useForm({
+    parent_post_id: null,
     body: "",
     request_key: crypto.randomUUID(),
 });
+function targetReply(post) {
+    reply.parent_post_id = post.id;
+    replyTarget.value = {
+        name: post.author_name,
+        body: post.body.slice(0, 180),
+    };
+    document
+        .querySelector("[data-discussion-reply]")
+        ?.scrollIntoView({ block: "center" });
+    document.querySelector("[name=reply_body]")?.focus({ preventScroll: true });
+}
+function clearTarget() {
+    reply.parent_post_id = null;
+    replyTarget.value = null;
+}
+watch(
+    () => props.discussion.id,
+    () => {
+        reply.reset();
+        reply.request_key = crypto.randomUUID();
+        clearTarget();
+    },
+);
 function send() {
     reply.post("/discussions/" + props.discussion.id + "/posts", {
         preserveScroll: true,
         onSuccess: () => {
-            reply.reset("body");
+            reply.reset("body", "parent_post_id");
+            clearTarget();
             reply.request_key = crypto.randomUUID();
         },
     });
@@ -72,6 +99,7 @@ function send() {
             :discussion="discussion"
             :staff="staff"
             :attachment-consent="attachment_consent"
+            @reply="targetReply"
         /><Pagination :links="posts.links" />
         <section
             v-if="discussion.can_reply"
@@ -83,6 +111,25 @@ function send() {
                 data-discussion-reply
                 @submit.prevent="send"
             >
+                <div
+                    v-if="replyTarget"
+                    data-reply-target
+                    role="status"
+                    class="form-stack discussion-reply-context"
+                >
+                    <strong>در پاسخ به {{ replyTarget.name }}</strong>
+                    <p class="caption discussion-text">
+                        {{ replyTarget.body }}
+                    </p>
+                    <button
+                        type="button"
+                        class="text-link"
+                        data-reply-target-cancel
+                        @click="clearTarget"
+                    >
+                        ارسال به‌صورت پاسخ مستقل
+                    </button>
+                </div>
                 <label
                     >متن پاسخ<textarea
                         v-model="reply.body"
@@ -92,6 +139,10 @@ function send() {
                         required
                     />
                 </label>
+                <p class="caption muted">
+                    پیام مرجع از وضعیت فعلی آن خوانده می‌شود؛ اگر پنهان شود، متن
+                    و نام آن در ارجاع نمایش داده نمی‌شود.
+                </p>
                 <p class="caption muted">
                     نام و پاسخ شما برای اعضای فعال این نوبت، مدرس و مدیریت دیده
                     می‌شود.
@@ -115,6 +166,11 @@ function send() {
     >
 </template>
 <style>
+.discussion-reply-context {
+    border-inline-start: 3px solid var(--teal);
+    padding-inline-start: 1rem;
+    min-width: 0;
+}
 .discussion-text {
     overflow-wrap: anywhere;
 }

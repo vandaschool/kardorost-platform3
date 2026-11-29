@@ -17,12 +17,17 @@ class DiscussionPost extends Model
 
     protected function casts(): array
     {
-        return ['revision' => 'integer', 'hidden' => 'boolean'];
+        return ['parent_post_id' => 'integer', 'revision' => 'integer', 'hidden' => 'boolean'];
     }
 
     public function discussion(): BelongsTo
     {
         return $this->belongsTo(CourseDiscussion::class, 'course_discussion_id');
+    }
+
+    public function parentPost(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_post_id');
     }
 
     public function author(): BelongsTo
