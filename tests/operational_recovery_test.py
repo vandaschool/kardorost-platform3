@@ -191,6 +191,9 @@ class OperationalRecoveryTest(unittest.TestCase):
             def running(self):
                 return {'postgres'} if self.stopped else {'postgres', 'app', 'web'}
 
+            def require_capacity(self, services, one_off=False):
+                pass
+
             def pg_version(self):
                 pass
 
@@ -230,6 +233,233 @@ class OperationalRecoveryTest(unittest.TestCase):
                 pass
         finally:
             recovery.ROOT = previous
+
+
+class ContainerCapacityTest(unittest.TestCase):
+    MIB = 1024 ** 2
+
+    def composition(self, existing=None, driver='vfs', sizes=None):
+        composition = object.__new__(recovery.Composition)
+        composition.base = ['docker', 'compose', '--env-file', 'PRIVATE_ENV_NOT_FOR_LOGS']
+        composition.environment = {'DOCKER_HOST': 'unix:///var/run/docker.sock'}
+        composition.config = {'services': {service: {'image': service + ':new'} for service in ('app', 'web', 'postgres')}}
+        composition.commands = []
+        composition.metadata = {'app': 100 * self.MIB, 'web': 10 * self.MIB, 'postgres': 50 * self.MIB, **(sizes or {})}
+        composition.existing = existing or {}
+        composition.container_labels = {}
+
+        def docker(command, **options):
+            composition.commands.append(command)
+            if command[0] == 'info':
+                return json.dumps({'driver': driver, 'root': '/var/lib/docker'})
+            if command[:2] == ['image', 'inspect']:
+                service = command[-1].split(':')[0]
+                return json.dumps({'id': 'sha256:' + service, 'bytes': composition.metadata[service]})
+            if command[:2] == ['container', 'inspect']:
+                service = command[-1].removesuffix('-container')
+                return json.dumps({'image': composition.existing[service], 'hash': hashlib.sha256(service.encode()).hexdigest(),
+                                   'oneoff': 'False', **composition.container_labels})
+            if command[:2] == ['context', 'inspect']:
+                return json.dumps('unix:///var/run/docker.sock')
+            raise AssertionError('Unexpected diagnostic command')
+
+        def execute(command, **options):
+            composition.commands.append(command)
+            if command[len(composition.base):len(composition.base) + 3] == ['ps', '--all', '-q']:
+                service = command[-1]
+                return service + '-container' if service in composition.existing else ''
+            if command[len(composition.base):len(composition.base) + 2] == ['config', '--hash']:
+                return command[-1] + ' ' + hashlib.sha256(command[-1].encode()).hexdigest()
+            return 'EXECUTED'
+
+        composition.docker = docker
+        composition.execute = execute
+        return composition
+
+    def test_readonly_capacity_context_does_not_require_unrelated_application_image(self):
+        configuration = {'services': {'app': {'image': 'app:not-built', 'environment': {
+            'DB_HOST': 'postgres', 'DB_CONNECTION': 'pgsql', 'DB_DATABASE': 'synthetic', 'APP_KEY': 'software-only'}}}}
+        with patch.object(recovery, 'private_file', return_value=io.BytesIO(b'SOFTWARE_ONLY_ENV')), \
+                patch.object(recovery.Composition, 'run', return_value=json.dumps(configuration)), \
+                patch.object(recovery.Composition, 'docker', side_effect=AssertionError('Unrelated image must not be inspected')):
+            context = recovery.Composition(Path('/tmp/synthetic-unused.env'), inspect_application_image=False)
+        self.assertIsNone(context.image_id)
+
+    def test_exact_combined_budget_includes_two_vfs_copies_allocation_margin_and_reserve(self):
+        composition = self.composition()
+        required = 400 * self.MIB + recovery.VFS_RESERVE_BYTES
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=required)):
+            result = composition.require_capacity(['postgres', 'app', 'web'])
+        self.assertEqual(result['required_free_bytes'], required)
+        self.assertEqual(result['new_container_services'], ['postgres', 'app', 'web'])
+
+    def test_insufficient_disk_stops_before_compose_up_and_does_not_log_private_configuration(self):
+        composition = self.composition()
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=1)):
+            with self.assertRaises(recovery.RecoveryError) as error:
+                composition.run(['up', '-d', '--no-build', 'app', 'web'])
+        self.assertIn('No container creation was attempted', str(error.exception))
+        self.assertNotIn('PRIVATE_ENV_NOT_FOR_LOGS', str(error.exception))
+        self.assertFalse(any(command[len(composition.base):len(composition.base) + 1] == ['up']
+                             for command in composition.commands))
+
+    def test_retained_same_image_container_including_stopped_container_needs_no_new_copies(self):
+        composition = self.composition(existing={'app': 'sha256:app'})
+        with patch.object(recovery.shutil, 'disk_usage', side_effect=AssertionError('No copies to measure')):
+            result = composition.require_capacity(['app'])
+        self.assertEqual(result['required_free_bytes'], 0)
+        self.assertEqual(result['new_container_services'], [])
+
+    def test_same_image_with_changed_configuration_or_oneoff_label_still_needs_fresh_copies(self):
+        for labels in [{'hash': 'changed'}, {'oneoff': 'True'}, {'hash': None}, {'oneoff': None}]:
+            with self.subTest(labels=labels):
+                composition = self.composition(existing={'app': 'sha256:app'})
+                composition.container_labels = labels
+                with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=1)):
+                    with self.assertRaises(recovery.RecoveryError):
+                        composition.run(['up', '-d', 'app'])
+                self.assertFalse(any('up' in command for command in composition.commands))
+
+    def test_image_replacement_and_one_off_commands_budget_new_copies(self):
+        for existing, one_off in [({'app': 'sha256:old'}, False), ({'app': 'sha256:app'}, True)]:
+            with self.subTest(existing=existing, one_off=one_off):
+                composition = self.composition(existing=existing)
+                with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=10 ** 10)):
+                    result = composition.require_capacity(['app'], one_off=one_off)
+                self.assertEqual(result['required_free_bytes'], 250 * self.MIB + recovery.VFS_RESERVE_BYTES)
+                self.assertEqual(result['new_container_services'], ['app'])
+
+    def test_force_recreate_is_not_mistaken_for_reuse(self):
+        composition = self.composition(existing={'app': 'sha256:app'})
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=1)):
+            with self.assertRaises(recovery.RecoveryError):
+                composition.run(['up', '-d', '--force-recreate', 'app'])
+        self.assertFalse(any('--force-recreate' in command for command in composition.commands))
+
+    def test_force_recreate_boolean_flag_and_restore_scratch_app_are_counted(self):
+        composition = self.composition(existing={'app': 'sha256:app', 'postgres': 'sha256:postgres'})
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=10 ** 10)):
+            report = composition.require_capacity(['postgres', 'app'], fresh_services=('app',))
+        self.assertEqual(report['new_container_services'], ['app'])
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=1)):
+            with self.assertRaises(recovery.RecoveryError):
+                composition.run(['up', '--force-recreate=true', 'app'])
+
+    def test_run_service_is_not_confused_with_option_value_or_command_payload(self):
+        composition = self.composition()
+        command = ['run', '--no-deps', '--rm', '--name', 'web', '--entrypoint', 'app', 'postgres', 'app', 'web']
+        with patch.object(composition, 'require_capacity') as capacity:
+            self.assertEqual(composition.run(command), 'EXECUTED')
+        capacity.assert_called_once_with(['postgres'], one_off=True)
+
+    def test_dependencies_are_included_before_any_creation_and_no_deps_is_honored(self):
+        composition = self.composition()
+        composition.config['services']['web']['depends_on'] = {'app': {'condition': 'service_healthy'}}
+        composition.config['services']['app']['depends_on'] = {'postgres': {'condition': 'service_healthy'}}
+        with patch.object(composition, 'require_capacity') as capacity:
+            composition.run(['up', '-d', '--no-build', 'web'])
+        self.assertEqual(set(capacity.call_args.args[0]), {'web', 'app', 'postgres'})
+        with patch.object(composition, 'require_capacity') as capacity:
+            composition.run(['up', '-d', '--no-build', '--no-deps', 'web'])
+        capacity.assert_called_once_with(['web'], one_off=False)
+
+    def test_ambiguous_unbounded_or_unnamed_creation_options_are_refused(self):
+        for command in [['up', '-d'], ['up', '--build', 'app'], ['up', '--scale', 'app=2', 'app'],
+                        ['run', '--unknown', 'app'], ['up', 'missing'], ['run', '--entrypoint']]:
+            with self.subTest(command=command):
+                composition = self.composition()
+                with self.assertRaises(recovery.RecoveryError):
+                    composition.run(command)
+                self.assertEqual(composition.commands, [])
+
+    def test_missing_or_invalid_image_size_is_refused_without_creation(self):
+        for value in [None, True, 0, -1, '100', 1024 ** 4 + 1]:
+            with self.subTest(value=value):
+                composition = self.composition(sizes={'app': value})
+                with self.assertRaises(recovery.RecoveryError):
+                    composition.run(['up', '-d', 'app'])
+                self.assertFalse(any('up' in command for command in composition.commands))
+        composition = self.composition()
+        with patch.object(composition, 'docker', side_effect=recovery.RecoveryError('Image not built')):
+            with self.assertRaises(recovery.RecoveryError):
+                composition.run(['up', '-d', 'app'])
+        self.assertEqual(composition.commands, [])
+
+    def test_remote_vfs_daemon_never_uses_local_free_disk_as_evidence(self):
+        composition = self.composition()
+        composition.environment = {'DOCKER_HOST': 'ssh://private-host'}
+        with patch.object(recovery.shutil, 'disk_usage', side_effect=AssertionError('Remote disk is unknown')):
+            with self.assertRaises(recovery.RecoveryError) as error:
+                composition.require_capacity(['app'])
+        self.assertNotIn('private-host', str(error.exception))
+
+    def test_explicit_context_takes_priority_over_docker_host(self):
+        composition = self.composition()
+        composition.environment = {'DOCKER_HOST': 'ssh://ignored', 'DOCKER_CONTEXT': 'local-context'}
+        with patch.object(recovery.shutil, 'disk_usage', return_value=SimpleNamespace(free=10 ** 10)):
+            result = composition.require_capacity(['app'])
+        self.assertTrue(result['vfs_copy_check_applied'])
+        self.assertTrue(any(command[:2] == ['context', 'inspect'] for command in composition.commands))
+
+    def test_other_storage_drivers_do_not_claim_a_vfs_capacity_estimate(self):
+        composition = self.composition(driver='overlay2')
+        with patch.object(recovery.shutil, 'disk_usage', side_effect=AssertionError('Not a VFS estimate')):
+            result = composition.require_capacity(['app'])
+        self.assertEqual(result, {'driver': 'overlay2', 'vfs_copy_check_applied': False})
+        self.assertEqual(len(composition.commands), 1)
+
+    def test_mount_lookup_uses_longest_actual_mount_and_unescapes_spaces(self):
+        mountinfo = '1 0 0:1 / / rw - overlay overlay rw\n2 1 0:2 / /var/lib rw - ext4 /dev/fake rw\n3 1 0:3 / /var/lib/docker\\040data rw - ext4 /dev/other rw\n'
+        self.assertEqual(recovery.docker_storage_mount('/var/lib/docker data/vfs', mountinfo), Path('/var/lib/docker data'))
+        self.assertEqual(recovery.docker_storage_mount('/var/library/docker', mountinfo), Path('/'))
+
+    def test_missing_unsafe_or_malformed_mount_metadata_fails_closed(self):
+        for root, mountinfo in [('relative', ''), ('/../docker', ''), ('/bad\0path', ''), (None, ''),
+                                ('/var/lib/docker', ''), ('/var/lib/docker', 'malformed')]:
+            with self.subTest(root=root):
+                with self.assertRaises(recovery.RecoveryError):
+                    recovery.docker_storage_mount(root, mountinfo)
+
+    def test_unknown_duplicate_or_empty_service_plan_is_refused(self):
+        for services in [[], ['app', 'app'], ['missing']]:
+            with self.subTest(services=services):
+                composition = self.composition()
+                with self.assertRaises(recovery.RecoveryError):
+                    composition.require_capacity(services)
+                self.assertEqual(composition.commands, [])
+
+    def test_multi_replica_plans_and_unrelated_fresh_services_are_refused(self):
+        composition = self.composition()
+        composition.config['services']['app']['deploy'] = {'replicas': 2}
+        with self.assertRaises(recovery.RecoveryError):
+            composition.require_capacity(['app'])
+        composition.config['services']['app'].pop('deploy')
+        composition.config['services']['app']['scale'] = 2
+        with self.assertRaises(recovery.RecoveryError):
+            composition.require_capacity(['app'])
+        with self.assertRaises(recovery.RecoveryError):
+            composition.require_capacity(['postgres'], fresh_services=('app',))
+        self.assertEqual(composition.commands, [])
+
+    def test_low_capacity_backup_preserves_running_source_and_does_not_begin_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory);parent.chmod(0o700)
+            source = SimpleNamespace(settings={'DB_DATABASE': 'synthetic'}, key_hash='fingerprint',
+                                     running=lambda: {'app', 'web', 'postgres'}, pg_version=lambda: None)
+            commands = []
+            def execute(command):
+                commands.append(command)
+                return source.key_hash
+            source.run = execute
+            source.require_capacity = lambda *args, **kwargs: recovery.require(False, 'Insufficient Docker VFS disk space')
+            args = SimpleNamespace(env_file=parent/'unused.env', passphrase_file=parent/'key', output=parent/'backup.gpg',
+                                   max_bytes=1024 ** 2)
+            with patch.object(recovery, 'Composition', return_value=source), patch.object(recovery, 'independent_key'), \
+                    patch.object(recovery.tempfile, 'TemporaryDirectory', side_effect=AssertionError('Snapshot must not begin')):
+                with self.assertRaises(recovery.RecoveryError):
+                    recovery.backup(args)
+            self.assertFalse(args.output.exists())
+            self.assertEqual([command[0] for command in commands], ['exec'])
 
 
 if __name__ == '__main__':
