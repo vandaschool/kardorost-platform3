@@ -115,8 +115,24 @@ async function fill(selector, value) {
     );
 }
 async function submit(selector) {
+    lease();
     await evaluate(
         `document.querySelector(${JSON.stringify(selector)}).requestSubmit()`,
+    );
+}
+function lease() {
+    assert(
+        process.env.KARDOROST_LEASE_OWNER,
+        "Supply the delivery lease owner.",
+    );
+    execFileSync(
+        "python3",
+        [
+            "/workspace/work/kardorost-autonomy-lease.py",
+            "touch",
+            process.env.KARDOROST_LEASE_OWNER,
+        ],
+        { stdio: "pipe" },
     );
 }
 async function networkIdle() {
@@ -222,6 +238,7 @@ s=importlib.util.spec_from_file_location('recovery','resources/operations/recove
     );
 }
 let peer;
+let peerLoginRetryWaits = 0;
 async function openPeer() {
     const t = await (
         await fetch(
@@ -233,9 +250,22 @@ async function openPeer() {
     const ws = new WebSocket(t.webSocketDebuggerUrl);
     await new Promise((r) => ws.addEventListener("open", r, { once: true }));
     let next = 0;
+    let retryAfter = 0;
     const waiting = new Map();
     ws.addEventListener("message", (e) => {
         const m = JSON.parse(e.data);
+        if (
+            m.method === "Network.responseReceived" &&
+            m.params.response.status === 429 &&
+            new URL(m.params.response.url).pathname === "/login"
+        ) {
+            const entry = Object.entries(m.params.response.headers).find(
+                ([name]) => name.toLowerCase() === "retry-after",
+            );
+            const seconds = Number(entry?.[1]);
+            if (Number.isInteger(seconds) && seconds > 0 && seconds <= 60)
+                retryAfter = seconds;
+        }
         if (m.id) {
             const p = waiting.get(m.id);
             if (m.error) p.reject(m.error);
@@ -251,6 +281,7 @@ async function openPeer() {
         });
     await rpc("Runtime.enable");
     await rpc("Page.enable");
+    await rpc("Network.enable");
     const evalPeer = async (expression) => {
         const r = await rpc("Runtime.evaluate", {
             expression,
@@ -272,7 +303,85 @@ async function openPeer() {
                 )),
         );
     };
-    return { t, ws, rpc, evalPeer, waitPeer };
+    const loginStudent = async () => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            await rpc("Page.navigate", { url: "about:blank" });
+            await waitPeer("location.href==='about:blank'");
+            await rpc("Network.clearBrowserCookies");
+            await rpc("Page.navigate", { url: base + "/login" });
+            await waitPeer(
+                "document.readyState==='complete' && !!document.querySelector('[name=password]')",
+            );
+            if (
+                attempt === 0 &&
+                process.env.BROWSER_EXERCISE_PEER_LOGIN_LIMIT === "1"
+            ) {
+                assert(
+                    environmentFile,
+                    "Exercise quotas only on the owned production-mode fixture.",
+                );
+                let limited = false;
+                for (let request = 0; request < 21; request++) {
+                    lease();
+                    const status = await evalPeer(
+                        "fetch('/login',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({phone:[],password:[]})}).then(async r=>{await r.text();return r.status})",
+                    );
+                    assert(
+                        [422, 429].includes(status),
+                        "Only validation-only login requests may exercise the real route quota.",
+                    );
+                    if (status === 429) {
+                        limited = true;
+                        break;
+                    }
+                }
+                assert(
+                    limited,
+                    "The real bounded login quota must be reached without resetting it.",
+                );
+            }
+            for (const [name, value] of [
+                ["phone", process.env.BROWSER_STUDENT_PHONE],
+                ["password", password],
+            ]) {
+                await evalPeer(
+                    `(()=>{const el=document.querySelector('[name=${name}]');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));})()`,
+                );
+            }
+            retryAfter = 0;
+            lease();
+            await evalPeer("document.querySelector('form').requestSubmit()");
+            for (let index = 0; index < 100; index++) {
+                if (
+                    await evalPeer(
+                        "location.pathname==='/student' && !!document.querySelector('main')",
+                    )
+                )
+                    return;
+                if (retryAfter > 0) break;
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            assert(
+                retryAfter > 0,
+                "Peer login must finish or return an actual bounded Retry-After.",
+            );
+            peerLoginRetryWaits++;
+            console.log(
+                "Honoring actual peer login Retry-After: " +
+                    retryAfter +
+                    " seconds.",
+            );
+            const deadline = Date.now() + retryAfter * 1000 + 250;
+            while (Date.now() < deadline)
+                await new Promise((resolve) =>
+                    setTimeout(resolve, Math.min(20000, deadline - Date.now())),
+                );
+        }
+        throw Error(
+            "Peer login remained rate limited after three bounded attempts.",
+        );
+    };
+    return { t, ws, rpc, evalPeer, waitPeer, loginStudent };
 }
 async function responsive(label) {
     for (const width of [320, 390, 768, 1440]) {
@@ -308,20 +417,9 @@ try {
         "JSON.parse(document.querySelector('script[data-page]').textContent).version",
     );
     peer = await openPeer();
-    await peer.rpc("Network.clearBrowserCookies");
-    await peer.rpc("Page.navigate", { url: base + "/login" });
-    await peer.waitPeer("!!document.querySelector('[name=password]')");
-    for (const [name, value] of [
-        ["phone", process.env.BROWSER_STUDENT_PHONE],
-        ["password", password],
-    ])
-        await peer.evalPeer(
-            `(()=>{const el=document.querySelector('[name=${name}]');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));})()`,
-        );
-    await peer.evalPeer("document.querySelector('form').requestSubmit()");
-    await peer.waitPeer(
-        "location.pathname==='/student' && !!document.querySelector('main')",
-    );
+    await peer.loginStudent();
+    if (process.env.BROWSER_EXERCISE_PEER_LOGIN_LIMIT === "1")
+        assert(peerLoginRetryWaits > 0);
     await evaluate(
         "(()=>{const link=document.querySelector('a[href=\"/admin/readiness\"]');link.closest('details').open=true;link.click();})()",
     );
@@ -409,6 +507,7 @@ try {
         "location.hostname==='localhost' && document.readyState==='complete' && !!document.querySelector('input[name=password]')",
     );
     await networkIdle();
+    lease();
     await evaluate(
         `(()=>{const f=document.createElement('form');f.method='POST';f.action=${JSON.stringify(base + "/login")};document.body.append(f);f.submit();})()`,
     );
@@ -445,6 +544,7 @@ try {
     console.log(
         JSON.stringify({
             result: "passed",
+            peer_login_retry_waits: peerLoginRetryWaits,
             checks: [
                 "actual-admin-page-with-student-session-stale-link-inertia-403-without-modal-or-private-props",
                 "panel-link-recovers-actual-student-five-section-navigation",
