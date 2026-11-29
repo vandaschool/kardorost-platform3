@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SERVICES = ('app', 'web', 'worker-default', 'worker-sms', 'scheduler')
 MAX_MEMBERS = 100000
 DEFAULT_LIMIT = 10 * 1024 ** 3
+VFS_RESERVE_BYTES = 256 * 1024 ** 2
 
 
 class RecoveryError(Exception):
@@ -29,6 +30,65 @@ class RecoveryError(Exception):
 def require(condition, message):
     if not condition:
         raise RecoveryError(message)
+
+
+def docker_storage_mount(root, mountinfo):
+    """Locate the daemon storage filesystem on the same Linux host, including escaped mount paths."""
+    require(isinstance(root, str) and not any(ord(char) < 32 for char in root),
+            'Docker storage location is unavailable for a local capacity check.')
+    path = PurePosixPath(root)
+    require(path.is_absolute() and '..' not in path.parts,
+            'Docker storage location is unavailable for a local capacity check.')
+    mounts = []
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        require(len(fields) >= 10 and ' - ' in line, 'Local mount information is unavailable for a capacity check.')
+        mount = PurePosixPath(re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), fields[4]))
+        if mount == path or mount in path.parents:
+            mounts.append(mount)
+    require(bool(mounts), 'Docker storage filesystem could not be identified; no containers were created.')
+    return Path(max(mounts, key=lambda mount: len(mount.parts)))
+
+
+def creation_services(args, config):
+    """Parse the fixed-replica Compose invocations used by recovery without reading command payloads."""
+    value_flags = {'--entrypoint', '--name', '--user', '-u', '--workdir', '-w', '--env', '-e',
+                   '--label', '-l', '--volume', '-v', '--publish', '-p', '--wait-timeout', '--timeout',
+                   '--pull', '--attach', '--no-attach', '--exit-code-from'}
+    flags = {'-d', '--detach', '--no-build', '--no-deps', '--wait', '--rm', '-T', '--read-only',
+             '--init', '--service-ports', '--use-aliases', '--quiet-pull', '--force-recreate',
+             '--no-recreate', '--abort-on-container-exit', '--abort-on-container-failure'}
+    services, index = [], 1
+    while index < len(args):
+        token = args[index]
+        if token.startswith('-'):
+            flag = token.split('=', 1)[0]
+            require(flag in value_flags or flag in flags,
+                    'Unsupported Compose creation option; capacity checks require prebuilt, fixed-replica services.')
+            if flag in value_flags and '=' not in token:
+                index += 1
+                require(index < len(args), 'Compose creation option requires a value.')
+        else:
+            require(token in config, 'Name known Compose services explicitly before creating containers.')
+            services.append(token)
+            if args[0] == 'run':
+                break
+        index += 1
+    require(bool(services), 'Name the Compose services explicitly before creating containers.')
+    if '--no-deps' not in args:
+        def include_dependencies(service):
+            for dependency in config[service].get('depends_on', {}):
+                require(dependency in config and dependency not in visiting,
+                        'Invalid Compose dependency graph; no containers were created.')
+                if dependency not in services:
+                    visiting.add(dependency)
+                    include_dependencies(dependency)
+                    visiting.remove(dependency)
+                    services.append(dependency)
+        for service in list(services):
+            visiting = {service}
+            include_dependencies(service)
+    return list(dict.fromkeys(services))
 
 
 def private_file(path):
@@ -178,7 +238,7 @@ def reconciliation_window(manifest):
 
 
 class Composition:
-    def __init__(self, environment_file):
+    def __init__(self, environment_file, inspect_application_image=True):
         with private_file(environment_file) as handle:
             # Compose owns dotenv parsing; secret values never enter command arguments or diagnostics.
             require(len(handle.read(1024 * 1024 + 1)) <= 1024 * 1024, 'Environment file is too large.')
@@ -195,8 +255,10 @@ class Composition:
         require(re.fullmatch(r'[A-Za-z0-9_]+', self.settings['DB_DATABASE']) is not None, 'Unsupported database name.')
         self.image = self.config['services']['app']['image']
         self.limit = DEFAULT_LIMIT
-        self.image_id = self.docker(['image', 'inspect', '--format', '{{.Id}}', self.image]).strip()
-        require(self.image_id.startswith('sha256:'), 'Application image must be built before recovery.')
+        self.image_id = None
+        if inspect_application_image:
+            self.image_id = self.docker(['image', 'inspect', '--format', '{{.Id}}', self.image]).strip()
+            require(self.image_id.startswith('sha256:'), 'Application image must be built before recovery.')
         self.key_hash = hashlib.sha256(self.settings['APP_KEY'].encode()).hexdigest()
 
     def docker(self, args, **options):
@@ -220,7 +282,70 @@ class Composition:
         require(result.returncode == 0, 'Container operation failed. Check service state locally; no secrets were logged.')
         return result.stdout.decode()
 
+    def require_capacity(self, services, one_off=False, images=None, fresh_services=()):
+        """Conservative VFS rootfs-copy budget; does not reserve space or estimate volume growth."""
+        require(bool(services) and len(services) == len(set(services))
+                and all(service in self.config['services'] for service in services),
+                'Capacity checks require distinct known Compose service names.')
+        require(all(service in services for service in fresh_services),
+                'Fresh container copies must belong to the explicit service plan.')
+        require(all(type(self.config['services'][service].get('scale', 1)) is int
+                    and self.config['services'][service].get('scale', 1) == 1
+                    and type(self.config['services'][service].get('deploy', {}).get('replicas', 1)) is int
+                    and self.config['services'][service].get('deploy', {}).get('replicas', 1) == 1 for service in services),
+                'Capacity checks only support fixed single-replica Compose services.')
+        info = json.loads(self.docker(['info', '--format',
+                                      '{"driver":{{json .Driver}},"root":{{json .DockerRootDir}}}']))
+        require(isinstance(info.get('driver'), str) and bool(info['driver']),
+                'Docker storage driver is unavailable for a capacity check.')
+        if info['driver'] != 'vfs':
+            return {'driver': info.get('driver'), 'vfs_copy_check_applied': False}
+        copies = 0
+        planned = []
+        for service in services:
+            image = (images or {}).get(service, self.config['services'][service]['image'])
+            row = json.loads(self.docker(['image', 'inspect', '--format',
+                                         '{"id":{{json .Id}},"bytes":{{json .Size}}}', image]))
+            require(isinstance(row.get('id'), str) and row['id'].startswith('sha256:')
+                    and type(row.get('bytes')) is int and 0 < row['bytes'] <= 1024 ** 4,
+                    'Build and verify each service image before checking container capacity.')
+            existing = self.execute(self.base + ['ps', '--all', '-q', service]).split()
+            retained = False
+            if not one_off and service not in fresh_services and len(existing) == 1:
+                container = json.loads(self.docker(['container', 'inspect', '--format',
+                    '{"image":{{json .Image}},"hash":{{json (index .Config.Labels "com.docker.compose.config-hash")}},'
+                    '"oneoff":{{json (index .Config.Labels "com.docker.compose.oneoff")}}}', existing[0]]))
+                expected = self.execute(self.base + ['config', '--hash', service]).split()
+                require(len(expected) == 2 and expected[0] == service
+                        and re.fullmatch(r'[a-f0-9]{64}', expected[1]) is not None,
+                        'Compose service configuration hash is unavailable; no containers were created.')
+                retained = (container.get('image') == row['id'] and container.get('hash') == expected[1]
+                            and container.get('oneoff') == 'False')
+            if not retained:
+                # VFS allocates an init copy and a writable copy, with filesystem allocation overhead.
+                copies += (row['bytes'] * 5 + 1) // 2
+                planned.append(service)
+        if not planned:
+            return {'driver': 'vfs', 'vfs_copy_check_applied': True, 'new_container_services': [],
+                    'required_free_bytes': 0}
+        endpoint = self.environment.get('DOCKER_HOST') if not self.environment.get('DOCKER_CONTEXT') else None
+        if not endpoint:
+            endpoint = json.loads(self.docker(['context', 'inspect', '--format', '{{json .Endpoints.docker.Host}}']))
+        require(isinstance(endpoint, str) and endpoint.startswith('unix:///'),
+                'VFS capacity checks require a local Unix Docker endpoint; inspect remote storage separately.')
+        mount = docker_storage_mount(info.get('root', ''), Path('/proc/self/mountinfo').read_text())
+        free = shutil.disk_usage(mount).free
+        required = copies + VFS_RESERVE_BYTES
+        require(free >= required,
+                f'Insufficient Docker VFS disk space: need {required} free bytes, have {free}. '
+                'No container creation was attempted; retain volumes and backups and free verified space first.')
+        return {'driver': 'vfs', 'vfs_copy_check_applied': True, 'new_container_services': planned,
+                'required_free_bytes': required, 'available_bytes': free}
+
     def run(self, args, **options):
+        if args and args[0] in ('up', 'run') and hasattr(self, 'config'):
+            services = creation_services(args, self.config['services'])
+            self.require_capacity(services, one_off=args[0] == 'run' or any(arg.split('=', 1)[0] == '--force-recreate' for arg in args))
         return self.execute(self.base + args, **options)
 
     def running(self):
@@ -264,6 +389,7 @@ def backup(args):
     fingerprint = composition.run(['exec', '-T', 'app', 'php', '-r',
         "require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\\Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();echo hash('sha256',config('app.key')); "]).strip()
     require(fingerprint == composition.key_hash, 'Running application key differs from the environment file; preserve the correct key.')
+    composition.require_capacity(['app'], one_off=True)
     with tempfile.TemporaryDirectory(prefix='kardorost-backup-') as temporary:
         directory = Path(temporary)
         try:
@@ -330,6 +456,7 @@ def restore(args):
         manifest = read_archive(directory / 'snapshot.tar', directory, args.max_bytes)
         require(manifest.get('application_key_sha256') == composition.key_hash, 'Application key does not match the snapshot; target preserved.')
         require(manifest.get('application_image_id') == composition.image_id, 'Use the exact backed-up application image before migrating code.')
+        composition.require_capacity(['postgres', 'app'], fresh_services=('app',))
         composition.run(['up', '-d', '--no-build', '--wait', '--wait-timeout', '120', 'postgres'])
         composition.pg_version()
         objects = composition.sql("SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname <> 'information_schema';")
@@ -365,6 +492,10 @@ def main():
     commands = parser.add_subparsers(dest='command', required=True)
     key = commands.add_parser('generate-key', help='Create an independent private backup passphrase without printing it.')
     key.add_argument('--output', type=Path, required=True)
+    capacity = commands.add_parser('check-capacity', help='Read-only conservative VFS container-copy preflight.')
+    capacity.add_argument('--env-file', type=Path, required=True)
+    capacity.add_argument('--services', nargs='+', required=True)
+    capacity.add_argument('--one-off', action='store_true', help='Budget fresh one-off copies even when service containers exist.')
     for command in ('backup', 'restore'):
         sub = commands.add_parser(command)
         sub.add_argument('--env-file', type=Path, required=True)
@@ -380,6 +511,8 @@ def main():
                 handle.flush()
                 os.fsync(handle.fileno())
             print('Independent private backup key created; store it separately from snapshots and the application key.')
+        elif args.command == 'check-capacity':
+            print(json.dumps(Composition(args.env_file, inspect_application_image=False).require_capacity(args.services, one_off=args.one_off)))
         else:
             require(args.max_bytes >= 1024 * 1024, 'Byte limit must be at least one MiB.')
             with operation_lock():

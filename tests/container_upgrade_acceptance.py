@@ -45,6 +45,9 @@ assert journal.is_relative_to('/tmp') and journal.name.startswith('kardorost-con
 assert not destination.exists() or reuse
 assert re.fullmatch(r'[a-zA-Z0-9_.-]+', tag) and re.fullmatch(r'[a-f0-9]{40}', revision)
 source = recovery.Composition(source_file)
+planned_workers = ['worker-default', 'worker-sms', 'scheduler'] if os.environ.get('CONTAINER_UPGRADE_START_WORKERS', '1') != '0' else []
+planned_services = ['postgres', 'app', 'web', *planned_workers]
+source.require_capacity(planned_services, images={service: source.config['services'][service]['image'].rsplit(':', 1)[0] + ':' + tag for service in planned_services})
 assert source.config['name'].startswith('kardorost-validation-')
 assert source.settings['APP_URL'].startswith('http://127.0.0.1:')
 assert source.settings['SMS_DRIVER'] == 'disabled' and source.settings['ZIBAL_ENABLED'] == 'false'
