@@ -8,7 +8,7 @@ import secrets
 import subprocess
 import tempfile
 
-from container_runtime_probes import DISCUSSION_ATTACHMENT_FIXTURE_STATE, RICH_CONTENT_FIXTURE_STATE, CONTENT_MEDIA_FIXTURE_STATE, COACH_PHOTO_FIXTURE_STATE, COACH_LINK_FIXTURE_STATE, JOURNAL_RSS_FIXTURE_STATE, ARTICLE_TAGS_FIXTURE_STATE, CMS_REDIRECT_FIXTURE_STATE, LATEST_PRIVATE_FIXTURE_STATE, ARTICLE_CATEGORY_FIXTURE_STATE, ARTICLE_BYLINE_FIXTURE_STATE, AUTHOR_CATALOG_FIXTURE_STATE
+from container_runtime_probes import DISCUSSION_ATTACHMENT_FIXTURE_STATE, RICH_CONTENT_FIXTURE_STATE, CONTENT_MEDIA_FIXTURE_STATE, COACH_PHOTO_FIXTURE_STATE, COACH_LINK_FIXTURE_STATE, JOURNAL_RSS_FIXTURE_STATE, ARTICLE_TAGS_FIXTURE_STATE, CMS_REDIRECT_FIXTURE_STATE, LATEST_PRIVATE_FIXTURE_STATE, ARTICLE_CATEGORY_FIXTURE_STATE, ARTICLE_BYLINE_FIXTURE_STATE, AUTHOR_CATALOG_FIXTURE_STATE, ARTICLE_SERIES_FIXTURE_STATE
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('recovery', ROOT / 'resources/operations/recovery.py')
@@ -103,6 +103,12 @@ author_catalog_original = None
 if os.environ.get('CONTAINER_EXPECT_AUTHOR_CATALOG') == '1':
     author_catalog_original = json.loads(source.run(['exec', '-T', 'app', 'php', '-r', AUTHOR_CATALOG_FIXTURE_STATE]))
     assert author_catalog_original['fixture_complete'], 'Only the explicitly published author and exact fifth article reference fixture.'
+
+
+article_series_original = None
+if os.environ.get('CONTAINER_EXPECT_ARTICLE_SERIES') == '1':
+    article_series_original = json.loads(source.run(['exec', '-T', 'app', 'php', '-r', ARTICLE_SERIES_FIXTURE_STATE]))
+    assert article_series_original['fixture_complete'], 'Only the exact ordered public series and private draft/cancelled schedule fixture.'
 
 
 if os.environ.get('CONTAINER_EXPECT_LATEST_FIXTURES') == '1':
@@ -235,6 +241,10 @@ with snapshot_context as temporary:
         author_catalog_restored = json.loads(target.run(['exec', '-T', 'app', 'php', '-r', AUTHOR_CATALOG_FIXTURE_STATE]))
         assert author_catalog_restored == author_catalog_original, 'Author introduction, private draft, exact article reference or frozen history changed.'
 
+    if article_series_original is not None:
+        article_series_restored = json.loads(target.run(['exec', '-T', 'app', 'php', '-r', ARTICLE_SERIES_FIXTURE_STATE]))
+        assert article_series_restored == article_series_original, 'Series order, immutable publication, private draft, cancelled schedule, audit or non-CMS rows changed.'
+
     # Save only the synthetic private destination environment for separate browser acceptance.
     destination = Path(os.environ.get('RECOVERY_DESTINATION_ENV_FILE', '/tmp/kardorost-compose-restored.env')).resolve()
     assert destination.is_relative_to('/tmp') and destination.name.startswith('kardorost-compose-restored')
@@ -270,6 +280,8 @@ with snapshot_context as temporary:
         report['checks'].append('exact_single_internal_redirect_state_revision_current_public_target_and_audit_restored_without_republishing_article')
     if article_category_original is not None:
         report['checks'].append('exact_article_category_facets_private_fields_retained_publication_history_and_audit_restored_without_republication')
+    if article_series_original is not None:
+        report['checks'].append('exact_ordered_article_series_publication_private_introduction_order_cancelled_schedule_audit_and_learning_financial_credential_rows_restored_without_republication')
     if author_catalog_original is not None:
         report['checks'].append('exact_author_catalogue_public_profile_private_draft_article_reference_five_frozen_publications_and_audit_restored_without_republication')
     if article_byline_original is not None:
