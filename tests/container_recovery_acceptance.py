@@ -8,7 +8,7 @@ import secrets
 import subprocess
 import tempfile
 
-from container_runtime_probes import DISCUSSION_ATTACHMENT_FIXTURE_STATE, RICH_CONTENT_FIXTURE_STATE, CONTENT_MEDIA_FIXTURE_STATE, COACH_PHOTO_FIXTURE_STATE, COACH_LINK_FIXTURE_STATE, JOURNAL_RSS_FIXTURE_STATE, ARTICLE_TAGS_FIXTURE_STATE, CMS_REDIRECT_FIXTURE_STATE, LATEST_PRIVATE_FIXTURE_STATE, ARTICLE_CATEGORY_FIXTURE_STATE, ARTICLE_BYLINE_FIXTURE_STATE
+from container_runtime_probes import DISCUSSION_ATTACHMENT_FIXTURE_STATE, RICH_CONTENT_FIXTURE_STATE, CONTENT_MEDIA_FIXTURE_STATE, COACH_PHOTO_FIXTURE_STATE, COACH_LINK_FIXTURE_STATE, JOURNAL_RSS_FIXTURE_STATE, ARTICLE_TAGS_FIXTURE_STATE, CMS_REDIRECT_FIXTURE_STATE, LATEST_PRIVATE_FIXTURE_STATE, ARTICLE_CATEGORY_FIXTURE_STATE, ARTICLE_BYLINE_FIXTURE_STATE, AUTHOR_CATALOG_FIXTURE_STATE
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('recovery', ROOT / 'resources/operations/recovery.py')
@@ -95,10 +95,16 @@ latest_probe = LATEST_PRIVATE_FIXTURE_STATE
 article_byline_original = None
 if os.environ.get('CONTAINER_EXPECT_ARTICLE_BYLINE') == '1':
     article_byline_original = json.loads(source.run(['exec', '-T', 'app', 'php', '-r', ARTICLE_BYLINE_FIXTURE_STATE]))
-    assert article_byline_original['fixture_complete'], 'Only the completed four-publication article credit fixture.'
+    assert article_byline_original['fixture_complete'], 'Only the completed retained article credit fixture.'
 
 
 latest_original = None
+author_catalog_original = None
+if os.environ.get('CONTAINER_EXPECT_AUTHOR_CATALOG') == '1':
+    author_catalog_original = json.loads(source.run(['exec', '-T', 'app', 'php', '-r', AUTHOR_CATALOG_FIXTURE_STATE]))
+    assert author_catalog_original['fixture_complete'], 'Only the explicitly published author and exact fifth article reference fixture.'
+
+
 if os.environ.get('CONTAINER_EXPECT_LATEST_FIXTURES') == '1':
     latest_original = json.loads(source.run(['exec', '-T', 'app', 'php', '-r', latest_probe]))
     assert latest_original['credential_hash'] == latest_original['original_file_hash']
@@ -224,7 +230,11 @@ with snapshot_context as temporary:
         assert article_category_restored == article_category_original, 'Category, facets, publication history, private draft or audit changed.'
     if article_byline_original is not None:
         article_byline_restored = json.loads(target.run(['exec', '-T', 'app', 'php', '-r', ARTICLE_BYLINE_FIXTURE_STATE]))
-        assert article_byline_restored == article_byline_original, 'Author credit, private name, four publications or audit changed.'
+        assert article_byline_restored == article_byline_original, 'Author credit, private name, retained publications or audit changed.'
+    if author_catalog_original is not None:
+        author_catalog_restored = json.loads(target.run(['exec', '-T', 'app', 'php', '-r', AUTHOR_CATALOG_FIXTURE_STATE]))
+        assert author_catalog_restored == author_catalog_original, 'Author introduction, private draft, exact article reference or frozen history changed.'
+
     # Save only the synthetic private destination environment for separate browser acceptance.
     destination = Path(os.environ.get('RECOVERY_DESTINATION_ENV_FILE', '/tmp/kardorost-compose-restored.env')).resolve()
     assert destination.is_relative_to('/tmp') and destination.name.startswith('kardorost-compose-restored')
@@ -260,8 +270,10 @@ with snapshot_context as temporary:
         report['checks'].append('exact_single_internal_redirect_state_revision_current_public_target_and_audit_restored_without_republishing_article')
     if article_category_original is not None:
         report['checks'].append('exact_article_category_facets_private_fields_retained_publication_history_and_audit_restored_without_republication')
+    if author_catalog_original is not None:
+        report['checks'].append('exact_author_catalogue_public_profile_private_draft_article_reference_five_frozen_publications_and_audit_restored_without_republication')
     if article_byline_original is not None:
-        report['checks'].append('exact_article_byline_private_name_four_publications_original_category_tags_images_and_audit_restored_without_republication')
+        report['checks'].append('exact_article_byline_private_name_retained_publications_original_category_tags_images_and_audit_restored_without_republication')
     heartbeat()
     Path('/tmp/kardorost-recovery-acceptance.json').write_text(json.dumps(report))
     print(json.dumps(report))

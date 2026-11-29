@@ -344,7 +344,11 @@ try {
     lease();
     const initial = state();
     assert(initial.media.fixture_complete);
-    assert([1, 2, 3, 4].includes(initial.media.page.publications.length));
+    assert([1, 2, 3, 4, 5].includes(initial.media.page.publications.length));
+    if (initial.media.page.publications.length === 5) {
+        assert.equal(initial.tags.public.author_slug, "software-author94");
+        assert(!Object.hasOwn(initial.tags.draft, "author_slug"));
+    }
     const original = initial.media.page.publications[0].definition;
     assert(!Object.hasOwn(original, "tags"));
     assert.equal(
@@ -366,7 +370,7 @@ try {
         for (const candidate of candidates)
             candidate.category = initial.tags.draft.category;
     }
-    if (initial.media.page.publications.length === 4) {
+    if (initial.media.page.publications.length >= 4) {
         assert.equal(
             initial.tags.public.byline,
             "نویسنده کانتینر صرفاً آزمایشی۹۲",
@@ -423,6 +427,9 @@ try {
     assert.deepEqual(frozen.tags.public, {
         ...original,
         tags: publicTags,
+        ...(frozen.media.page.publications.length === 5
+            ? { author_slug: "software-author94" }
+            : {}),
         ...(frozen.tags.public.byline
             ? { byline: frozen.tags.public.byline }
             : {}),

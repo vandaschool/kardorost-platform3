@@ -381,8 +381,8 @@ function preserved(all) {
 try {
     lease();
     const initial = state(true);
-    assert([2, 3, 4].includes(initial.category.publications.length));
-    if (initial.category.version === 4) {
+    assert([2, 3, 4, 5].includes(initial.category.publications.length));
+    if (initial.category.version >= 4) {
         assert.equal(
             initial.category.public.byline,
             "نویسنده کانتینر صرفاً آزمایشی۹۲",
@@ -447,14 +447,17 @@ try {
     assert.deepEqual(frozen.category.public, {
         ...publicOriginal,
         category: publicCategory,
-        ...(frozen.category.version === 4
+        ...(frozen.category.version === 5
+            ? { author_slug: "software-author94" }
+            : {}),
+        ...(frozen.category.version >= 4
             ? { byline: "نویسنده کانتینر صرفاً آزمایشی۹۲" }
             : {}),
     });
     assert.deepEqual(frozen.category.draft, {
         ...privateOriginal,
         category: privateCategory,
-        ...(frozen.category.version === 4
+        ...(frozen.category.version >= 4
             ? { byline: "نویسنده خصوصی کانتینر۹۲" }
             : {}),
     });
