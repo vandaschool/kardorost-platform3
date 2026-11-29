@@ -544,3 +544,7 @@
 .public-article-tags{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin-block:1rem}.public-article-tags li{min-width:0;max-width:100%}.public-article-tags a{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:.3rem .65rem;overflow-wrap:anywhere;color:var(--teal)}
 
 .public-byline { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+
+.public-author-card { overflow-wrap: anywhere; }
+.public-author-card > * { max-width: 100%; }
+.public-author-card h2 { font-family: Estedad, sans-serif; font-size: 20px; line-height: 1.8; margin: 20px 0 10px; }

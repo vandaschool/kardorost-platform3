@@ -69,7 +69,7 @@ class ContentTags
     public function facets(Builder $pages): array
     {
         $counts = [];
-        foreach ((clone $pages)->select(['id', 'available', 'current_version'])->orderBy('id')->lazy(200) as $page) {
+        foreach ((clone $pages)->select(['id', 'kind', 'slug', 'available', 'current_version'])->orderBy('id')->lazy(200) as $page) {
             $definition = app(ContentPublishing::class)->publicDefinition($page);
             foreach ($this->display($definition['tags'] ?? null) as $tag) {
                 $counts[$tag] = ($counts[$tag] ?? 0) + 1;

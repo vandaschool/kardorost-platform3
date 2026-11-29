@@ -58,6 +58,8 @@ Route::get('/mentors', [PublicSiteController::class, 'mentors'])->name('public.m
 Route::get('/mentors/{slug}', [PublicSiteController::class, 'mentor'])->whereUuid('slug')->name('public.mentor');
 Route::get('/catalog', [PublicSiteController::class, 'catalog'])->name('public.catalog');
 Route::get('/catalog/{slug}', [PublicSiteController::class, 'course'])->name('public.course');
+Route::get('/authors', [PublicSiteController::class, 'authors'])->name('public.authors');
+Route::get('/authors/{slug}', [PublicSiteController::class, 'author'])->name('public.author');
 Route::get('/journal', [PublicSiteController::class, 'journal'])->name('public.journal');
 Route::get('/journal/feed.xml', [PublicSiteController::class, 'journalFeed'])->middleware('throttle:60,1,public-journal-feed:')->name('public.journal-feed');
 Route::get('/journal/{slug}', [PublicSiteController::class, 'article'])->name('public.article');

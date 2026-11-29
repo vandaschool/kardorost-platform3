@@ -32,7 +32,7 @@ class ContentCategories
     public function facets(Builder $pages): array
     {
         $counts = [];
-        foreach ((clone $pages)->select(['id', 'available', 'current_version'])->with('currentPublication')->orderBy('id')->lazy(200) as $page) {
+        foreach ((clone $pages)->select(['id', 'kind', 'slug', 'available', 'current_version'])->with('currentPublication')->orderBy('id')->lazy(200) as $page) {
             $definition = app(ContentPublishing::class)->publicDefinition($page);
             $category = $this->display($definition['category'] ?? null);
             if ($category !== null) {
