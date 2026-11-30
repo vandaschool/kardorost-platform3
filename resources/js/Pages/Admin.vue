@@ -23,6 +23,8 @@ function assignCoach(c, id) {
     assignment.patch("/admin/courses/" + c.id + "/coach");
 }
 const course = useForm({
+    request_key: crypto.randomUUID(),
+    reviewed: false,
     title: "",
     description: "",
     stage: 1,
@@ -31,6 +33,20 @@ const course = useForm({
     format: "hybrid",
     is_published: false,
 });
+watch(
+    () => [
+        course.title,
+        course.description,
+        course.stage,
+        course.price,
+        course.capacity,
+        course.format,
+        course.is_published,
+    ],
+    () => {
+        course.reviewed = false;
+    },
+);
 const org = useForm({
     name: "",
     type: "university",
@@ -52,8 +68,7 @@ function save() {
             onSuccess: () => {
                 open.value = false;
                 form.reset();
-                if (props.section === "organizations")
-                    org.request_key = crypto.randomUUID();
+                form.request_key = crypto.randomUUID();
             },
         },
     );
@@ -103,14 +118,25 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 @submit.prevent="save"
                 class="form-grid"
                 v-if="section === 'courses'"
+                data-course-create
             >
+                <input
+                    type="hidden"
+                    name="request_key"
+                    :value="course.request_key"
+                />
                 <label
                     >عنوان دوره<input
                         v-model="course.title"
+                        name="course_create_title"
+                        minlength="3"
                         required
                         maxlength="150" /></label
                 ><label
-                    >مرحله<select v-model="course.stage">
+                    >مرحله<select
+                        v-model="course.stage"
+                        name="course_create_stage"
+                    >
                         <option :value="1">خودشناسی شغلی</option>
                         <option :value="2">تصمیم‌گیری شغلی</option>
                         <option :value="3">بازنگری شغلی</option>
@@ -118,6 +144,8 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 ><label class="span-all"
                     >توضیح دوره<textarea
                         v-model="course.description"
+                        name="course_create_description"
+                        minlength="3"
                         required
                         maxlength="5000"
                         rows="3"
@@ -126,6 +154,7 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     >قیمت (تومان)<input
                         type="number"
                         v-model="course.price"
+                        name="course_create_price"
                         min="0"
                         max="1000000000"
                         required /></label
@@ -133,11 +162,15 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     >ظرفیت نوبت اول<input
                         type="number"
                         v-model="course.capacity"
+                        name="course_create_capacity"
                         min="1"
                         max="10000"
                         required /></label
                 ><label
-                    >شیوه برگزاری<select v-model="course.format">
+                    >شیوه برگزاری<select
+                        v-model="course.format"
+                        name="course_create_format"
+                    >
                         <option value="hybrid">ترکیبی</option>
                         <option value="live">زنده</option>
                         <option value="recorded">ضبط‌شده</option>
@@ -146,7 +179,16 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     ><input
                         type="checkbox"
                         v-model="course.is_published"
+                        name="course_create_is_published"
                     />انتشار و بازکردن ثبت‌نام</label
+                >
+                <label class="check-label span-all"
+                    ><input
+                        type="checkbox"
+                        name="course_create_reviewed"
+                        v-model="course.reviewed"
+                    />مشخصات دوره، قیمت به تومان و ظرفیت نوبت اول را بررسی و
+                    ایجاد آن‌ها را تأیید می‌کنم.</label
                 >
                 <div class="span-all">
                     <p
@@ -157,7 +199,10 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     >
                         {{ e }}
                     </p>
-                    <button class="btn primary" :disabled="course.processing">
+                    <button
+                        class="btn primary"
+                        :disabled="course.processing || !course.reviewed"
+                    >
                         ساخت دوره<Icon name="Check" :size="17" />
                     </button>
                 </div>
@@ -233,57 +278,78 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     icon="BookOpen"
                     title="هنوز دوره‌ای ساخته نشده"
                     text="از دکمه دوره جدید، اولین دوره را تعریف کنید." />
-                <div v-for="c in courses" :key="c.id" class="simple-row">
-                    <span class="row-icon teal"><Icon name="BookOpen" /></span>
-                    <div class="grow">
-                        <Link :href="'/teaching/' + c.id"
-                            ><strong>{{ c.title }}</strong></Link
-                        >
-                        ><small
-                            >{{ fa(c.price / 10) }} تومان ·
-                            {{ fa(c.cohorts.length) }} نوبت</small
-                        >
+                <div
+                    v-for="c in courses"
+                    :key="c.id"
+                    class="simple-row admin-course-row"
+                    data-admin-course-row
+                >
+                    <div class="admin-course-summary">
+                        <span class="row-icon teal"
+                            ><Icon name="BookOpen"
+                        /></span>
+                        <div class="grow">
+                            <Link :href="'/teaching/' + c.id"
+                                ><strong>{{ c.title }}</strong></Link
+                            >
+                            <div class="admin-course-meta">
+                                <small
+                                    >{{ fa(c.price / 10) }} تومان ·
+                                    {{ fa(c.cohorts.length) }} نوبت</small
+                                >
+                                <span
+                                    class="badge"
+                                    :class="c.is_published ? 'teal' : 'gold'"
+                                    >{{
+                                        c.is_published ? "منتشرشده" : "پیش‌نویس"
+                                    }}</span
+                                >
+                            </div>
+                        </div>
                     </div>
-                    <Link
-                        :href="'/admin/courses/' + c.id + '/cohorts'"
-                        class="text-link"
-                        data-course-cohorts
-                        >نوبت‌های برگزاری</Link
-                    >
-                    <Link
-                        :href="'/admin/courses/' + c.id + '/edit'"
-                        class="text-link"
-                        data-course-catalog-edit
-                        >مشخصات و انتشار</Link
-                    >
-                    <Link :href="'/teaching/' + c.id" class="text-link"
-                        >مدیریت آموزش<Icon
-                            name="ChevronLeft"
-                            :size="15" /></Link
-                    ><select
-                        class="coach-select"
-                        aria-label="مربی دوره"
-                        :value="c.coach_id || ''"
-                        @change="assignCoach(c, $event.target.value)"
-                    >
-                        <option value="">بدون مربی</option>
-                        <option
-                            v-for="coach in coaches"
-                            :key="coach.id"
-                            :value="coach.id"
+                    <div class="admin-course-tools">
+                        <div class="button-row">
+                            <Link
+                                :href="'/admin/courses/' + c.id + '/cohorts'"
+                                class="text-link"
+                                data-course-cohorts
+                                >نوبت‌های برگزاری</Link
+                            >
+                            <Link
+                                :href="'/admin/courses/' + c.id + '/edit'"
+                                class="text-link"
+                                data-course-catalog-edit
+                                >مشخصات و انتشار</Link
+                            >
+                            <Link :href="'/teaching/' + c.id" class="text-link"
+                                >مدیریت آموزش<Icon
+                                    name="ChevronLeft"
+                                    :size="15"
+                            /></Link>
+                        </div>
+                        <select
+                            class="coach-select"
+                            aria-label="مربی دوره"
+                            :value="c.coach_id || ''"
+                            @change="assignCoach(c, $event.target.value)"
                         >
-                            {{ coach.name }}
-                        </option></select
-                    ><span
-                        class="badge"
-                        :class="c.is_published ? 'teal' : 'gold'"
-                        >{{ c.is_published ? "منتشرشده" : "پیش‌نویس" }}</span
-                    ><BillingPlanEditor
+                            <option value="">بدون مربی</option>
+                            <option
+                                v-for="coach in coaches"
+                                :key="coach.id"
+                                :value="coach.id"
+                            >
+                                {{ coach.name }}
+                            </option>
+                        </select>
+                    </div>
+                    <BillingPlanEditor
                         v-for="cohort in c.cohorts"
                         :key="cohort.id"
                         :cohort="cohort"
                         :course-price="c.price"
-                    /><CourseBenefitEditor
+                    />
+                    <CourseBenefitEditor
                         v-for="cohort in c.cohorts"
                         :key="'benefit-' + cohort.id"
                         :cohort="cohort"
@@ -330,3 +396,36 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
         </section>
     </Shell>
 </template>
+
+<style scoped>
+.admin-course-row {
+    display: block;
+}
+.admin-course-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.admin-course-summary .grow {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.admin-course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+.admin-course-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block: 1rem;
+}
+.admin-course-tools .coach-select {
+    margin-inline-start: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+</style>

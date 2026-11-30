@@ -1,5 +1,5 @@
 {
-  "phase": "actor-scoped-idempotent-reviewed-organization-creation",
+  "phase": "actor-scoped-idempotent-reviewed-course-and-first-cohort-creation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -474,7 +474,8 @@
     "encrypted-immutable-cohort-change-history",
     "exact-Tehran-Jalali-cohort-start-time-roundtrip",
     "reviewed-organization-name-type-status-with-encrypted-history-and-capacity-safe-reactivation",
-    "actor-scoped-idempotent-reviewed-organization-creation-with-current-verified-manager"
+    "actor-scoped-idempotent-reviewed-organization-creation-with-current-verified-manager",
+    "actor-scoped-idempotent-reviewed-course-and-first-cohort-creation"
   ],
   "tests": {
     "postgresql": {
@@ -2427,9 +2428,7 @@
     "complete": true,
     "base_merge": "be798cf4bb0cd8a7e10ff81c7c8cb0d82de17ad9",
     "scope": "actor_scoped_idempotent_reviewed_organization_creation_with_required_UUID_current_admin_and_current_verified_manager_under_sorted_account_locks_no_duplicate_roles_memberships_or_audit_on_exact_retry",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "native_resources": {
       "postgres_manifest": "/tmp/kardorost-phase107-native-postgres-manifest.json",
       "files": 1311,
@@ -2522,8 +2521,168 @@
       "screenshots_viewed": 2,
       "actual_courses_sales_funds": false,
       "legacy8055_readonly": "passed_same_revision3_and2_history_license_deadlines_prior_learning_frozen_invoice_name_audit_and16hashes_no_reset"
+    },
+    "pr": 103,
+    "merge": "b5a8f6ebdf40021cd7e2df5d20cbcdaa24d1734d",
+    "external_preview": {
+      "state_at_merge": "no_status_context_reported",
+      "mergeable": "MERGEABLE",
+      "merge_state": "CLEAN",
+      "provider_or_current_image_recovery_acceptance": false
     }
   },
   "organization_creation_idempotency_complete": true,
-  "organization_creation_production_acceptance_complete": false
+  "organization_creation_production_acceptance_complete": false,
+  "phase108": {
+    "complete": true,
+    "base_merge": "b5a8f6ebdf40021cd7e2df5d20cbcdaa24d1734d",
+    "scope": "actor_scoped_required_UUID_reviewed_idempotent_course_and_first_cohort_creation_current_full_admin_canonical_toman_price_payload_one_course_one_first_cohort_one_audit_preserve_later_catalogue_cohort_edits_financial_flags_and_contracts_on_exact_retry",
+    "pending": [
+      "PR_merge"
+    ],
+    "resource_plan": {
+      "latest_pg_manifest": "/tmp/kardorost-phase107-native-postgres-manifest.json",
+      "latest_node_manifest": "/tmp/kardorost-phase107-native-node-manifest.json",
+      "latest_pg_raw_bytes": 204649982,
+      "native_PG_stopped_and_archived": true,
+      "proposed_pack_phases": [
+        "99",
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "105-final",
+        "106",
+        "107"
+      ],
+      "existing_raw_tar_and_original_file_SHA_size_mode_must_remain_exact": true,
+      "manifest_format_will_require_explicit_verified_stream_restore_helper": true,
+      "done": true,
+      "pack_index": "/tmp/kardorost-phase108-native-pgdata-stream-pack.index.json",
+      "pack_archive": "/tmp/kardorost-phase108-native-pgdata-stream-pack.xz",
+      "pack_bytes": 105342412,
+      "index_bytes": 2309037,
+      "old_compressed_representation_bytes": 138831260,
+      "net_representation_and_index_saving_bytes": 31179811,
+      "all_original_raw_tar_boundaries_hashes_bytes_and_file_maps_verified": true,
+      "all_original_manifest_texts_and_SHA_retained_in_index": true,
+      "all_manifests_committed_before_old_representations_retired": true,
+      "restore_helper": "/workspace/work/kardorost-native-postgres-archive.py",
+      "restore_contract": "Manifests99..107 now explicitly native-pgdata-tar-stream-pack-v1; do not pass shared archive directly to tarfile.r:* or old phase restore scripts. Use helper restore PHASE with active lease env, bounded member source, index/archive SHA and exact file-map verification; helper does not start daemon.",
+      "initial_helper_parse_failure": "Missing whitespace else80 fixed before any archive mutation; initial log retained.",
+      "runtime_restore_acceptance": false,
+      "latest107_actual_member_restore_and_native_PG115_tests": "passed_all1311files_SHA_sizes_modes_exact_default80MiB_reserve",
+      "all_ten_runtime_restores_claimed": false,
+      "total_original_files": 16816
+    },
+    "implementation": "Locally accepted reviewed actor-scoped idempotent course/first-cohort creation, preserved later source/financial facts and readable course administration rows; PR merge pending.",
+    "initial_tool_failures": {
+      "archive_helper": "else80 syntax fixed before archive mutation; original failure log retained",
+      "browser_fixture_path_collision": {
+        "old_fixture": "/tmp/kardorost-course-creation-browser.sqlite",
+        "old_phase": 71,
+        "factory_guard_refused_new_data": true,
+        "shell_continued_after_failed_initial_assert_and_accidentally_applied13_empty_migrations": true,
+        "consistent_after_mistake_SQLite_backup_preserved": true,
+        "only_new_empty_batch2_rolled_back": true,
+        "restored_migration_count": 53,
+        "all93_original_table_row_hashes_equal": true,
+        "integrity_and_FK_checks": "passed",
+        "file_byte_exact_original_restoration_claimed": false,
+        "proof": "/tmp/kardorost-phase108-legacy71-schema-repair-proof.json",
+        "new_owned_fixture": "/tmp/kardorost-course-creation108-browser.sqlite",
+        "subsequent_shell_mutation_batches_use_set_e": true,
+        "hash_baseline_description": "Captured after accidental migrations and before undo; all93 existing-table row hashes equal after undo, original phase71 log invariants match and new migrations did not target populated core rows; no pre-mistake byte snapshot."
+      }
+    },
+    "tests": {
+      "SQLite": {
+        "tests": 83,
+        "assertions": 456
+      },
+      "PostgreSQL_initial": {
+        "tests": 92,
+        "assertions": 516
+      },
+      "PostgreSQL_existing_races": {
+        "tests": 21,
+        "assertions": 105
+      },
+      "PostgreSQL_legacy_course_create_races": {
+        "tests": 2,
+        "assertions": 13
+      },
+      "PostgreSQL_combined_distinct": {
+        "tests": 115,
+        "assertions": 634,
+        "new_creation_races": 9,
+        "existing_catalogue_and_cohort_races": 21,
+        "legacy_creation_races": 2
+      },
+      "full_php_suite_rerun": false,
+      "full_php_suite_last_baseline": 73,
+      "new_feature_cases": 23,
+      "Pint": "passed",
+      "PHP_syntax_files": 10,
+      "JavaScript_syntax": "passed",
+      "dates": 6,
+      "native_build": "passed_final_after_course_row_layout_fix",
+      "diff_check": "passed"
+    },
+    "migration_count": 66,
+    "browser": {
+      "port": 8057,
+      "fixture": "/tmp/kardorost-course-creation108-browser.sqlite",
+      "initially_empty": true,
+      "synthetic_users": 5,
+      "courses": 2,
+      "first_cohorts": 2,
+      "creation_ledgers": 2,
+      "first_catalogue_revision": 1,
+      "first_cohort_revision": 1,
+      "second_course_and_cohort_revisions": 0,
+      "same_page_success_rotates_UUID_without_reload": true,
+      "exact_retry_no_new_course_cohort_ledger_or_audit": true,
+      "changed_price_or_review_false_422": true,
+      "Toman_conversion_once": true,
+      "retry_preserves_later_price_publication_capacity_format_and_closure": true,
+      "no_enabled_financial_methods_or_actual_sales_funds": true,
+      "positive_and_final_completed_readonly": "passed",
+      "source_history_ledger_relevant_audit_unchanged": true,
+      "independent_table_hashes": 15,
+      "roles_GET_POST_403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "screenshots_viewed": 2,
+      "initial_screenshot_found_compressed_titles_and_stray_text": true,
+      "final_title_geometry_at_least60percent_and_controls_below_all_widths": true,
+      "initial_layout_screenshot_preserved": true,
+      "legacy8056_readonly": "passed_same2organizations_ledgers_roles_access_revision2_history_audit_and15hashes",
+      "legacy8054_readonly": "passed_same2free_active_enrollments_cohort_revisions1_and5_history6_original_UTC_and12hashes_no_reset"
+    },
+    "native_resources": {
+      "postgres_manifest": "/tmp/kardorost-phase108-native-postgres-manifest.json",
+      "postgres_archive_format": "tar.xz",
+      "files": 1311,
+      "raw_file_bytes": 190943526,
+      "archive_bytes": 13897052,
+      "all_file_SHA_size_modes_verified_before_source_removal": true,
+      "only_owned_test_postgres55432_stopped": true,
+      "Node_manifest": "/tmp/kardorost-phase108-native-node-manifest.json",
+      "original_Node_entries": 8620,
+      "original_phase90_archive_and_package_lock_unchanged": true,
+      "restore_helper": "/workspace/work/kardorost-native-postgres-archive.py",
+      "restore_helper_supports_standalone108_and_bounded_stream99_to107": true,
+      "small_Prettier_caches_preserved": true
+    }
+  },
+  "course_creation_idempotency_complete": true,
+  "course_creation_production_acceptance_complete": false
 }

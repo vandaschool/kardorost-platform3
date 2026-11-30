@@ -30,6 +30,7 @@ use App\Models\ContentPublication;
 use App\Models\ContentSchedule;
 use App\Models\Course;
 use App\Models\CourseCertificate;
+use App\Models\CourseCreationRequest;
 use App\Models\CourseDiscussion;
 use App\Models\CourseSection;
 use App\Models\CourseSurvey;
@@ -348,6 +349,7 @@ CODE;
     {
         if (DB::connection()->getDriverName() === 'pgsql') {
             OrganizationCreationRequest::query()->delete();
+            CourseCreationRequest::query()->delete();
         }
         if (Schema::hasTable('coach_credentials')) {
             DB::table('coach_credential_events')->delete();
@@ -4588,7 +4590,7 @@ CODE;
         }
         $actor = $this->workflowUser('admin');
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$request=\Illuminate\Http\Request::create('/admin/courses','POST',['title'=>'Software-only course71','description'=>'Current course creation authorization','stage'=>1,'price'=>100000,'capacity'=>5,'format'=>'hybrid','is_published'=>true]);$request->setUserResolver(fn()=>$actor);$checked=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$checked){if(!$checked&&((str_contains($sql,'"users"')&&str_contains($sql,'for update'))||str_starts_with($sql,'insert into "courses"'))){$checked=true;echo "CHECKED\n";flush();}});try{app(\App\Http\Controllers\CourseController::class)->store($request);echo 'CREATED';}catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){echo 'HTTP:'.$e->getStatusCode();}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$request=\Illuminate\Http\Request::create('/admin/courses','POST',['request_key'=>(string)\Illuminate\Support\Str::uuid(),'reviewed'=>true,'title'=>'Software-only course71','description'=>'Current course creation authorization','stage'=>1,'price'=>100000,'capacity'=>5,'format'=>'hybrid','is_published'=>true]);$request->setUserResolver(fn()=>$actor);$checked=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$checked){if(!$checked&&((str_contains($sql,'"users"')&&str_contains($sql,'for update'))||str_starts_with($sql,'insert into "courses"'))){$checked=true;echo "CHECKED\n";flush();}});try{app(\App\Http\Controllers\CourseController::class)->store($request);echo 'CREATED';}catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){echo 'HTTP:'.$e->getStatusCode();}
 CODE;
         $process = new Process([PHP_BINARY, '-r', $code, (string) $actor->id], base_path(), null, null, 20);
         $expected = null;
