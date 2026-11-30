@@ -7,18 +7,16 @@ use App\Models\Attendance;
 use App\Models\AuditEvent;
 use App\Models\Enrollment;
 use App\Models\Organization;
-use App\Models\Role;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\Certification;
 use App\Services\LearningProgress;
+use App\Services\OrganizationCreation;
 use App\Services\OrganizationLearningExports;
 use App\Services\OrganizationMembership;
-use App\Services\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -64,29 +62,10 @@ class OrganizationController extends Controller
     {
         $actor = $request->user();
         abort_unless($actor && $actor->is_active && $actor->hasRole('admin'), 403);
-        $data = $request->validate(['name' => 'required|string|max:150', 'type' => 'required|in:university,company', 'phone' => 'required|string|max:30']);
-        $manager = User::where('phone', Phone::normalize($data['phone']))->where('is_active', true)->whereNotNull('phone_verified_at')->first();
-        if (! $manager) {
-            throw ValidationException::withMessages(['phone' => 'مدیر ابتدا باید ثبت‌نام کند و شماره‌اش را تأیید کند.']);
-        }
-        DB::transaction(function () use ($data, $manager, $actor) {
-            User::whereIn('id', [$actor->id, $manager->id])->orderBy('id')->lockForUpdate()->get();
-            $actor = User::findOrFail($actor->id);
-            abort_unless($actor->is_active && $actor->hasRole('admin'), 403);
-            $manager = User::findOrFail($manager->id);
-            if (! $manager->is_active || ! $manager->phone_verified_at) {
-                throw ValidationException::withMessages(['phone' => 'حساب مدیر باید فعال و شماره او تأییدشده باشد.']);
-            }
-            $org = Organization::create(['name' => $data['name'], 'type' => $data['type']]);
-            $org->members()->attach($manager->id, ['kind' => 'manager']);
-            $roleChanges = $manager->roles()->syncWithoutDetaching([Role::where('key', 'org_admin')->value('id')]);
-            if ($roleChanges['attached'] !== []) {
-                $manager->increment('access_revision');
-            }
-            AuditEvent::create(['actor_id' => $actor->id, 'action' => 'organization.created', 'subject_type' => 'organization', 'subject_id' => $org->id]);
-        });
+        $data = $request->validate(['request_key' => 'required|uuid', 'name' => 'required|string|min:3|max:150', 'type' => 'required|in:university,company', 'phone' => 'required|string|max:30', 'reviewed' => 'required|accepted'], [], ['request_key' => 'شناسه درخواست', 'name' => 'نام سازمان', 'type' => 'نوع سازمان', 'phone' => 'شماره مدیر', 'reviewed' => 'بررسی مشخصات و مدیر']);
+        app(OrganizationCreation::class)->create($actor, $data['request_key'], $data, true);
 
-        return back()->with('success', 'سازمان ساخته و مدیر آن تعیین شد.');
+        return back()->with('success', 'درخواست ساخت سازمان ثبت یا قبلاً انجام شده است؛ وضعیت و مدیران فعلی را بررسی کنید.');
     }
 
     public function addMember(Request $request): RedirectResponse

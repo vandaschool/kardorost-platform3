@@ -259,7 +259,7 @@ class OrganizationMembershipLifecycleTest extends TestCase
     {
         $target = $this->user('student');
         $target->update(['phone_verified_at' => null]);
-        $this->actingAs($this->admin)->post('/admin/organizations', ['name' => 'سازمان تازه', 'type' => 'company', 'phone' => $target->phone])->assertSessionHasErrors('phone');
+        $this->actingAs($this->admin)->post('/admin/organizations', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'name' => 'سازمان تازه', 'type' => 'company', 'phone' => $target->phone])->assertSessionHasErrors('phone');
         $this->assertSame(1, Organization::count());
         $this->assertFalse($target->hasRole('org_admin'));
     }

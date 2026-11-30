@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import Shell from "../Layouts/Shell.vue";
 import Icon from "../Components/Icon.vue";
 import Empty from "../Components/Empty.vue";
@@ -31,7 +31,19 @@ const course = useForm({
     format: "hybrid",
     is_published: false,
 });
-const org = useForm({ name: "", type: "university", phone: "" });
+const org = useForm({
+    name: "",
+    type: "university",
+    phone: "",
+    request_key: crypto.randomUUID(),
+    reviewed: false,
+});
+watch(
+    () => [org.name, org.type, org.phone],
+    () => {
+        org.reviewed = false;
+    },
+);
 function save() {
     const form = props.section === "courses" ? course : org;
     form.post(
@@ -40,6 +52,8 @@ function save() {
             onSuccess: () => {
                 open.value = false;
                 form.reset();
+                if (props.section === "organizations")
+                    org.request_key = crypto.randomUUID();
             },
         },
     );
@@ -148,20 +162,36 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     </button>
                 </div>
             </form>
-            <form v-else @submit.prevent="save" class="form-grid">
+            <form
+                v-else
+                @submit.prevent="save"
+                class="form-grid"
+                data-organization-create
+            >
+                <input
+                    type="hidden"
+                    name="request_key"
+                    :value="org.request_key"
+                />
                 <label
                     >نام مجموعه<input
                         v-model="org.name"
+                        name="organization_create_name"
+                        minlength="3"
                         required
                         maxlength="150" /></label
                 ><label
-                    >نوع مجموعه<select v-model="org.type">
+                    >نوع مجموعه<select
+                        v-model="org.type"
+                        name="organization_create_type"
+                    >
                         <option value="university">دانشگاه</option>
                         <option value="company">شرکت</option>
                     </select></label
                 ><label
                     >شماره موبایل مدیر<input
                         v-model="org.phone"
+                        name="organization_create_phone"
                         type="tel"
                         dir="ltr"
                         required
@@ -170,6 +200,14 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     مدیر باید ابتدا با شماره خودش ثبت‌نام کند. نقش سازمان به
                     همان حساب اضافه می‌شود.
                 </p>
+                <label class="check-label span-all"
+                    ><input
+                        type="checkbox"
+                        name="organization_create_reviewed"
+                        v-model="org.reviewed"
+                    />نام، نوع و شماره مدیر همین سازمان را بررسی و ایجاد آن را
+                    تأیید می‌کنم.</label
+                >
                 <div class="span-all">
                     <p
                         v-for="(e, k) in org.errors"
@@ -179,7 +217,10 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     >
                         {{ e }}
                     </p>
-                    <button class="btn primary" :disabled="org.processing">
+                    <button
+                        class="btn primary"
+                        :disabled="org.processing || !org.reviewed"
+                    >
                         ساخت سازمان<Icon name="Check" :size="17" />
                     </button>
                 </div>
