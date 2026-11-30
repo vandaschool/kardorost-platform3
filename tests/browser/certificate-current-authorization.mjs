@@ -2,6 +2,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
+const phase = process.env.BROWSER_CERTIFICATE_PHASE || "109";
+assert(
+    ["109", "110"].includes(phase),
+    "Explicitly owned certificate fixture phases only",
+);
+const ownedPath = (suffix) => `/tmp/kardorost-phase${phase}${suffix}`;
 const base = process.env.BROWSER_BASE_URL;
 const password = process.env.BROWSER_PASSWORD;
 assert(
@@ -17,11 +23,11 @@ assert(
     "This workflow only mutates a local fixture.",
 );
 assert(
-    new URL(base).port === "8058" &&
+    new URL(base).port === (phase === "109" ? "8058" : "8059") &&
         process.env.DB_DATABASE ===
-            "/tmp/kardorost-phase109-certificate-auth-browser.sqlite" &&
+            ownedPath("-certificate-auth-browser.sqlite") &&
         process.env.BROWSER_PHP_BINARY,
-    "Owned six-user phase109 certificate authorization fixture only",
+    "Owned six-user certificate authorization fixture only",
 );
 const target = await (
     await fetch(
@@ -237,6 +243,13 @@ async function responsive() {
         await evaluate("document.fonts.ready");
         assert(
             await evaluate(
+                "Array.from(document.querySelectorAll('[data-certificate-visibility] input[type=checkbox]')).every(input=>{const r=input.getBoundingClientRect();return r.width>=16&&r.width<=20&&r.height>=16&&r.height<=20&&input.closest('label.check-label')})",
+            ),
+            "Visibility checkbox keeps its compact teal control and clickable label " +
+                width,
+        );
+        assert(
+            await evaluate(
                 "(()=>{return Array.from(document.querySelectorAll('.public-heading h1,[data-public-series-card] h2,[data-public-series-item] h3')).every(h=>{const range=document.createRange();range.selectNodeContents(h);return Array.from(range.getClientRects()).every(r=>r.left>=-1&&r.right<=innerWidth+1)})})()",
             ),
             "Heading visible " +
@@ -299,9 +312,15 @@ async function screenshot(
 
 try {
     const config = JSON.parse(
-        readFileSync("/tmp/kardorost-phase109-browser-config.json", "utf8"),
+        readFileSync(ownedPath("-browser-config.json"), "utf8"),
     );
-    const code = String.raw`require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();if(config('database.default')!=='sqlite'||config('database.connections.sqlite.database')!=='/tmp/kardorost-phase109-certificate-auth-browser.sqlite'||\App\Models\User::count()!==6||\App\Models\Course::sole()->slug!=='software-certificate-auth109')throw new RuntimeException('Owned phase109 fixture only');$config=json_decode(file_get_contents('/tmp/kardorost-phase109-browser-config.json'),true);$ind=[];foreach(array_keys($config['independent'])as$t)$ind[$t]=hash('sha256',json_encode(\Illuminate\Support\Facades\DB::table($t)->orderBy('id')->get()->all(),JSON_THROW_ON_ERROR));$hash=fn($t)=>hash('sha256',json_encode(\Illuminate\Support\Facades\DB::table($t)->orderBy('id')->get()->all(),JSON_THROW_ON_ERROR));$c=\App\Models\CourseCertificate::first();echo json_encode(['independent'=>$ind,'policy'=>\App\Models\CertificatePolicy::first()?->toArray(),'requests'=>\App\Models\CertificateRequest::orderBy('id')->get()->toArray(),'certificate'=>$c?->toArray(),'frozen_certificate'=>$c?hash('sha256',json_encode($c->only('enrollment_id','certificate_request_id','serial','verification_token','definition','evidence','issued_by','issued_at'),JSON_THROW_ON_ERROR)):null,'users'=>\App\Models\User::orderBy('id')->get()->map(fn($u)=>['id'=>$u->id,'revision'=>$u->access_revision,'roles'=>$u->roles()->orderBy('key')->pluck('key')->all()])->all(),'events'=>\App\Models\CertificateVisibilityEvent::orderBy('id')->get()->toArray(),'hashes'=>array_map($hash,['certificate_policies','certificate_requests','course_certificates','certificate_visibility_events','notifications']),'audit_hash'=>hash('sha256',json_encode(\App\Models\AuditEvent::where('action','like','certificate.%')->orderBy('id')->get()->toArray(),JSON_THROW_ON_ERROR))],JSON_THROW_ON_ERROR);`;
+    const code =
+        String.raw`require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();if(config('database.default')!=='sqlite'||config('database.connections.sqlite.database')!=='/tmp/kardorost-phase109-certificate-auth-browser.sqlite'||\App\Models\User::count()!==6||\App\Models\Course::sole()->slug!=='software-certificate-auth109')throw new RuntimeException('Owned phase109 fixture only');$config=json_decode(file_get_contents('/tmp/kardorost-phase109-browser-config.json'),true);$ind=[];foreach(array_keys($config['independent'])as$t)$ind[$t]=hash('sha256',json_encode(\Illuminate\Support\Facades\DB::table($t)->orderBy('id')->get()->all(),JSON_THROW_ON_ERROR));$hash=fn($t)=>hash('sha256',json_encode(\Illuminate\Support\Facades\DB::table($t)->orderBy('id')->get()->all(),JSON_THROW_ON_ERROR));$c=\App\Models\CourseCertificate::first();echo json_encode(['independent'=>$ind,'policy'=>\App\Models\CertificatePolicy::first()?->toArray(),'requests'=>\App\Models\CertificateRequest::orderBy('id')->get()->toArray(),'certificate'=>$c?->toArray(),'frozen_certificate'=>$c?hash('sha256',json_encode($c->only('enrollment_id','certificate_request_id','serial','verification_token','definition','evidence','issued_by','issued_at'),JSON_THROW_ON_ERROR)):null,'users'=>\App\Models\User::orderBy('id')->get()->map(fn($u)=>['id'=>$u->id,'revision'=>$u->access_revision,'roles'=>$u->roles()->orderBy('key')->pluck('key')->all()])->all(),'events'=>\App\Models\CertificateVisibilityEvent::orderBy('id')->get()->toArray(),'hashes'=>array_map($hash,['certificate_policies','certificate_requests','course_certificates','certificate_visibility_events','notifications']),'audit_hash'=>hash('sha256',json_encode(\App\Models\AuditEvent::where('action','like','certificate.%')->orderBy('id')->get()->toArray(),JSON_THROW_ON_ERROR))],JSON_THROW_ON_ERROR);`
+            .replaceAll("phase109", "phase" + phase)
+            .replaceAll(
+                "software-certificate-auth109",
+                "software-certificate-auth" + phase,
+            );
     function state() {
         const result = JSON.parse(
             execFileSync(process.env.BROWSER_PHP_BINARY, ["-r", code], {
@@ -327,7 +346,7 @@ try {
         );
     }
     const enrollment = "/certificates/enrollments/" + config.enrollment_id;
-    const checkpoint = "/tmp/kardorost-phase109-browser-completed.json";
+    const checkpoint = ownedPath("-browser-completed.json");
     let current = state();
     const readonly =
         current.certificate?.status === "revoked" &&
@@ -451,7 +470,7 @@ try {
             await click(selector + " input[type=checkbox]");
             await responsive();
             await screenshot(
-                "/tmp/kardorost-phase109-certificate-review-mobile.png",
+                ownedPath("-certificate-review-mobile.png"),
                 false,
                 selector,
             );
@@ -599,7 +618,7 @@ try {
     await owner();
     await responsive();
     await screenshot(
-        "/tmp/kardorost-phase109-certificate-owner-mobile.png",
+        ownedPath("-certificate-owner-mobile.png"),
         false,
         "[data-issued-certificate]",
     );
@@ -645,7 +664,7 @@ try {
         "Public verification excludes private reason/mobile",
     );
     await screenshot(
-        "/tmp/kardorost-phase109-certificate-public-mobile.png",
+        ownedPath("-certificate-public-mobile.png"),
         false,
         "main",
     );
@@ -663,6 +682,7 @@ try {
     console.log(
         JSON.stringify({
             result: "passed",
+            fixture_phase: Number(phase),
             mode: readonly
                 ? "completed_read_only"
                 : "positive_and_completed_read_only",
