@@ -11,6 +11,7 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CoachCredentialController;
 use App\Http\Controllers\CoachProfileController;
 use App\Http\Controllers\CoachProfilePhotoController;
+use App\Http\Controllers\CohortManagementController;
 use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ConsultationGrantController;
@@ -359,6 +360,10 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
         Route::get('/admin/activity', [AuditEventController::class, 'index'])->name('admin.activity');
         Route::get('/admin/{section}', [PanelController::class, 'admin']);
         Route::patch('/admin/users/{user}', [AdminUserController::class, 'update']);
+        Route::get('/admin/courses/{course}/cohorts', [CohortManagementController::class, 'index'])->whereNumber('course')->name('admin.course-cohorts');
+        Route::post('/admin/courses/{course}/cohorts', [CohortManagementController::class, 'create'])->whereNumber('course');
+        Route::get('/admin/cohorts/{cohort}/edit', [CohortManagementController::class, 'show'])->whereNumber('cohort')->name('admin.cohorts.edit');
+        Route::patch('/admin/cohorts/{cohort}', [CohortManagementController::class, 'update'])->whereNumber('cohort');
         Route::get('/admin/courses/{course}/edit', [CourseCatalogController::class, 'show'])->whereNumber('course')->name('admin.courses.edit');
         Route::patch('/admin/courses/{course}', [CourseCatalogController::class, 'update'])->whereNumber('course');
         Route::patch('/admin/courses/{course}/coach', [AdminUserController::class, 'assignCoach']);
