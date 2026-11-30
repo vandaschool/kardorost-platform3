@@ -56,6 +56,11 @@ const menus = computed(() => {
                 ],
                 ["سابقه امتیاز کاربران", "History", "/admin/learning-rewards"],
                 ["نظرسنجی دوره‌ها", "FileText", "/admin/surveys"],
+                [
+                    "پرسش‌های متداول دوره",
+                    "MessagesSquare",
+                    "/admin/course-faqs",
+                ],
                 ["نظرهای دوره", "MessagesSquare", "/admin/course-reviews"],
                 ["کدهای تخفیف دوره", "Tags", "/admin/course-discounts"],
                 ["گفت‌وگوی دوره‌ها", "MessagesSquare", "/discussions"],

@@ -14,6 +14,7 @@ use App\Services\ContentPublishing;
 use App\Services\ContentRedirects;
 use App\Services\ContentSeries;
 use App\Services\ContentTags;
+use App\Services\CourseFaqs;
 use App\Services\CourseReviews;
 use App\Services\PublicContentDirectory;
 use App\Services\PublicJournalFeed;
@@ -65,14 +66,14 @@ class PublicSiteController extends Controller
         return $this->render('catalog', 'دوره‌های کاردرست', 'دوره‌های منتشرشده کاردرست برای شناخت، تصمیم‌گیری و بازنگری شغلی.', ['courses' => $courses, 'query' => $q, 'stage' => $data['stage'] ?? '']);
     }
 
-    public function course(Request $request, string $slug, CourseReviews $service): Response
+    public function course(Request $request, string $slug, CourseReviews $service, CourseFaqs $faqs): Response
     {
         $course = Course::where('slug', $slug)->where('is_published', true)->firstOrFail(['id', 'slug', 'title', 'description', 'stage', 'price']);
         $cohorts = $course->cohorts()->where('registration_open', true)->orderBy('starts_at')->get()->map(fn ($cohort) => [...$cohort->only('id', 'title', 'format', 'starts_at'), 'available_seats' => app(CohortCapacity::class)->available($cohort)]);
 
         $data = $request->validate(['reviews_page' => 'nullable|integer|min:1|max:1000000']);
         $page = (int) ($data['reviews_page'] ?? 1);
-        $response = $this->render('course', $course->title, mb_substr($course->description, 0, 160), [...compact('course', 'cohorts'), ...$service->publicListing($course, $page), 'noindex' => $page > 1]);
+        $response = $this->render('course', $course->title, mb_substr($course->description, 0, 160), [...compact('course', 'cohorts'), ...$service->publicListing($course, $page), 'faqs' => $faqs->publicItems($course), 'noindex' => $page > 1]);
         if ($page > 1) {
             $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
