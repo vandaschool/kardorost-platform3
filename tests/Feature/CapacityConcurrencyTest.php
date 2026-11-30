@@ -48,6 +48,7 @@ use App\Models\LearningRewardVersion;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Organization;
+use App\Models\OrganizationCreationRequest;
 use App\Models\OrganizationInvitation;
 use App\Models\OrganizationInvoice;
 use App\Models\OrganizationLicense;
@@ -345,6 +346,9 @@ CODE;
 
     protected function tearDown(): void
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            OrganizationCreationRequest::query()->delete();
+        }
         if (Schema::hasTable('coach_credentials')) {
             DB::table('coach_credential_events')->delete();
             DB::table('coach_credentials')->delete();
@@ -4467,7 +4471,7 @@ $roleReads=0;$role=in_array($action,['remove_admin','revoke_manager','assign_man
 \Illuminate\Support\Facades\DB::listen(function($query)use($action,$change,$role,&$roleReads,$signal){if($change==='membership'){return;}if(str_contains($query->sql,'roles')&&in_array($role,$query->bindings,true)&&++$roleReads>=($action==='preview'?2:1)){$signal();}if($action==='leave'&&\Illuminate\Support\Facades\DB::transactionLevel()>0&&str_contains($query->sql,'from "users"')&&!str_contains($query->sql,'for update')){$signal();}});
 try{$service=app(\App\Services\OrganizationMembership::class);$csv=fn()=>\Illuminate\Http\UploadedFile::fake()->createWithContent('software-only70.csv',"phone\n".$candidate->phone."\n");
 $data=['revision'=>$license?->revision??0,'seat_limit'=>3,'expires_on'=>now()->addMonth()->toDateString(),'active'=>true,'contract_reference'=>'SOFTWARE-ONLY-QUOTA70'];
-if($action==='create_organization'){$request=\Illuminate\Http\Request::create('/admin/organizations','POST',['name'=>'Software-only organization70','type'=>'company','phone'=>$candidate->phone]);$request->setUserResolver(fn()=>$actor);app(\App\Http\Controllers\OrganizationController::class)->store($request);}
+if($action==='create_organization'){$request=\Illuminate\Http\Request::create('/admin/organizations','POST',['request_key'=>(string)\Illuminate\Support\Str::uuid(),'reviewed'=>true,'name'=>'Software-only organization70','type'=>'company','phone'=>$candidate->phone]);$request->setUserResolver(fn()=>$actor);app(\App\Http\Controllers\OrganizationController::class)->store($request);}
 else{match($action){
 'invite'=>$service->invite($actor,$org,$candidate->phone),
 'revoke','renew'=>$service->change($actor,$invitation,1,$action),

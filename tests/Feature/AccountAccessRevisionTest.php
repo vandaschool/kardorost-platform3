@@ -10,6 +10,7 @@ use App\Services\OrganizationMembership;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -116,7 +117,7 @@ class AccountAccessRevisionTest extends TestCase
 
     public function test_organization_creation_role_grant_invalidates_older_access_form(): void
     {
-        $this->actingAs($this->admin)->post('/admin/organizations', ['name' => 'Synthetic new company', 'type' => 'company', 'phone' => $this->target->phone])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post('/admin/organizations', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'name' => 'Synthetic new company', 'type' => 'company', 'phone' => $this->target->phone])->assertSessionHasNoErrors();
         $this->assertTrue($this->target->hasRole('org_admin'));
         $this->assertSame(2, $this->target->fresh()->access_revision);
         $this->patchJson($this->url(), $this->change(1, ['student']))->assertUnprocessable()->assertJsonValidationErrors('revision');

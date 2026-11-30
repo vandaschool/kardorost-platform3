@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
@@ -95,7 +96,7 @@ class OrganizationWorkflowCurrentAuthorizationTest extends TestCase
         $actor = $this->actor($action, $fixture);
         $membership = app(OrganizationMembership::class);
         if ($action === 'create_organization') {
-            $request = Request::create('/admin/organizations', 'POST', ['name' => 'Software-only created organization70', 'type' => 'company', 'phone' => $candidate->phone]);
+            $request = Request::create('/admin/organizations', 'POST', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'name' => 'Software-only created organization70', 'type' => 'company', 'phone' => $candidate->phone]);
             $request->setUserResolver(fn () => $actor);
 
             return app(OrganizationController::class)->store($request);
