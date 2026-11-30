@@ -1,5 +1,5 @@
 {
-  "phase": "current-authorization-and-parent-binding-for-certificate-mutations-and-pending-retries",
+  "phase": "certificate-private-read-current-authority-and-serialized-verification-consent",
   "completed": [
     "phone-verification",
     "password-login",
@@ -476,7 +476,8 @@
     "reviewed-organization-name-type-status-with-encrypted-history-and-capacity-safe-reactivation",
     "actor-scoped-idempotent-reviewed-organization-creation-with-current-verified-manager",
     "actor-scoped-idempotent-reviewed-course-and-first-cohort-creation",
-    "certificate-mutations-current-authorization-and-parent-binding"
+    "certificate-mutations-current-authorization-and-parent-binding",
+    "certificate-private-reads-current-authority-and-serialized-consent-verification"
   ],
   "tests": {
     "postgresql": {
@@ -2787,8 +2788,122 @@
     },
     "private_GET_atomic_authorization_claimed": false,
     "official_validity_claimed": false,
-    "PR_pending": true
+    "PR_pending": false,
+    "merge": {
+      "pr": 105,
+      "head": "9accb571b67eb4ee14e8472dda79d481ef327438",
+      "sha": "10c00029ed860cd8ed82acc1a805ff1584ff6f29",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
   },
   "certificate_current_mutation_authorization_complete": true,
-  "certificate_current_mutation_authorization_production_acceptance_complete": false
+  "certificate_current_mutation_authorization_production_acceptance_complete": false,
+  "phase110": {
+    "complete": true,
+    "scope": "current_account_authority_for_certificate_lists_admin_policies_queue_and_fresh_enrollment_detail_with_shared_parent_and_ordered_account_locks_and_serialized_verification_consent",
+    "base_merge": "10c00029ed860cd8ed82acc1a805ff1584ff6f29",
+    "red_SQLite": {
+      "tests": 16,
+      "passed": 2,
+      "failed": 14,
+      "log": "/tmp/kardorost-phase110-sqlite-red.log"
+    },
+    "initial_green_SQLite": {
+      "tests": 82,
+      "assertions": 501
+    },
+    "initial_combined_PG": {
+      "tests": 156,
+      "passed": 102,
+      "errors": 54,
+      "risky": 12,
+      "result": "failed_due_to_test_database_disk_full_not_accepted",
+      "log": "/tmp/kardorost-phase110-pg-initial.log"
+    },
+    "PG_recovery": {
+      "only_database": "kardorost_test@127.0.0.1:55432",
+      "archive_restore_phase": "100",
+      "restored_exact_files": 1313,
+      "reserve_MiB": 72,
+      "latest_109_archives_preserved": true,
+      "checkpoint_vacuum_full_analyze_only_native_test_database": true,
+      "split_files_with_maintenance_before_next_file": true,
+      "log": "/tmp/kardorost-phase110-pg-final-run.log"
+    },
+    "browser_fixture": {
+      "database": "/tmp/kardorost-phase110-certificate-auth-browser.sqlite",
+      "synthetic_users": 6,
+      "free_active_enrollment": 1,
+      "synthetic_lesson_self_reported_completion": 1,
+      "policies_requests_certificates_initially_zero": true,
+      "browser_acceptance_pending": false,
+      "base": "http://127.0.0.1:8059",
+      "positive": true,
+      "completed_readonly_ui_final": true,
+      "independent_hashes": 16,
+      "requests": 2,
+      "documents": 1,
+      "certificate_revision": 4,
+      "certificate_status": "revoked",
+      "public_enabled": true,
+      "visibility_events": 2,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "mobile_screenshots_viewed": 3,
+      "compact_checkbox_geometry_checked": true,
+      "initial_flex_shrink_geometry_failure_corrected": true,
+      "prior_109_readonly": true,
+      "no_prior_fixture_migration_reset_or_reconsent": true,
+      "actual_funds_or_official_validity": false
+    },
+    "schema": 66,
+    "new_feature_tests": 16,
+    "new_actual_PG_races": 36,
+    "total_actual_PG_races_in_related_suite": 74,
+    "snapshot_tables": 17,
+    "validation": {
+      "SQLite": {
+        "tests": 82,
+        "assertions": 501
+      },
+      "PostgreSQL": {
+        "distinct_tests": 156,
+        "assertions": 833,
+        "summary": "/tmp/kardorost-phase110-pg-final-summary.json",
+        "separate_files": 7,
+        "initial_102_passes_not_added_again": true
+      },
+      "Pint": true,
+      "PHP_syntax_files": 3,
+      "JS_syntax": true,
+      "diff": true,
+      "date_tests": 6,
+      "build_ui_final": true,
+      "full_php_suite_last_baseline": 73
+    },
+    "native_resources": {
+      "latest_pg_manifest": "/tmp/kardorost-phase110-native-postgres-manifest.json",
+      "latest_node_manifest": "/tmp/kardorost-phase110-native-node-manifest.json",
+      "PG_files": 1850,
+      "PG_raw_bytes": 106613386,
+      "PG_archive_bytes": 7131544,
+      "PG_stopped_and_all_files_verified_before_source_removal": true,
+      "PG_source_restored_phase": 100,
+      "restore_helper": "/workspace/work/kardorost-native-postgres-archive.py",
+      "Node_entries": 8620,
+      "original_phase90_Node_archive_reused": true,
+      "unchanged_package_lock": true,
+      "Node_source_archived_after_all_entries_verified": true
+    },
+    "PR_pending": true
+  },
+  "certificate_current_private_read_authorization_complete": true,
+  "certificate_current_private_read_authorization_production_acceptance_complete": false
 }

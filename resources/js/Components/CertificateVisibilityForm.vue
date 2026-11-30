@@ -40,13 +40,15 @@ watch(
             با بستن نمایش عمومی، بازدیدهای بعدی از لینک برای دیگران بسته می‌شود.
             سابقه و وضعیت صدور گواهی در حساب شما حفظ می‌شوند.
         </p>
-        <label
+        <label class="check-label"
             ><input
                 type="checkbox"
                 name="certificate_public_enabled"
                 v-model="form.enabled"
             />نمایش نام و اطلاعات گواهی از طریق لینک برای عموم فعال باشد</label
-        ><label v-if="form.enabled && !certificate.public_enabled"
+        ><label
+            v-if="form.enabled && !certificate.public_enabled"
+            class="check-label"
             ><input
                 type="checkbox"
                 name="certificate_public_consent"
@@ -77,3 +79,13 @@ watch(
         </button>
     </form>
 </template>
+<style scoped>
+.check-label {
+    align-items: flex-start;
+    gap: 10px;
+}
+.check-label input {
+    flex: 0 0 18px;
+    margin-top: 6px;
+}
+</style>
