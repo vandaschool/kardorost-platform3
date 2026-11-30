@@ -700,7 +700,8 @@ try {
     await goto(edit());
     await responsive();
     await screenshot(
-        "/tmp/kardorost-phase102-admin-installment-discount-mobile.png",
+        (process.env.BROWSER_ARTIFACT_PREFIX || "/tmp/kardorost-phase102") +
+            "-admin-installment-discount-mobile.png",
         true,
         "[data-discount-selected]",
     );
@@ -709,6 +710,14 @@ try {
         422,
     );
     await check();
+    await goto("/catalog/software-installment-discount102");
+    assert(await evaluate("!!document.querySelector('.public-heading h1')"));
+    assert(
+        await evaluate(
+            "document.querySelector('[data-public-course-faqs]') === null",
+        ),
+    );
+    await responsive();
     assert.deepEqual(
         state(),
         final,
