@@ -74,6 +74,7 @@ function search() {
                         v-for="cohort in course.cohorts"
                         :key="cohort.id"
                         :cohort="cohort"
+                        :course-price="course.price"
                     />
                     <div class="course-price">{{ money(course.price) }}</div>
                     <span v-if="!course.cohorts.length" class="muted caption"

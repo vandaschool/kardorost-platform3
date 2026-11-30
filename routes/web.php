@@ -21,6 +21,7 @@ use App\Http\Controllers\ContentController;
 use App\Http\Controllers\ContentMediaController;
 use App\Http\Controllers\CourseBenefitController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\CourseDiscountController;
 use App\Http\Controllers\CourseReviewController;
 use App\Http\Controllers\DiscussionAttachmentController;
 use App\Http\Controllers\DiscussionController;
@@ -167,6 +168,7 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
     Route::get('/discussion-attachments/{attachment}/file', [DiscussionAttachmentController::class, 'file'])->middleware('throttle:60,1')->name('discussion-attachments.file');
     Route::post('/discussion-attachments/{attachment}/withdraw', [DiscussionAttachmentController::class, 'withdraw'])->middleware('throttle:30,1');
     Route::post('/discussions/{discussion}/posts/{post}/attachments', [DiscussionAttachmentController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/cohorts/{cohort}/discount-preview', [CourseDiscountController::class, 'preview'])->middleware('throttle:20,1');
     Route::get('/course-reviews', [CourseReviewController::class, 'index'])->name('course-reviews');
     Route::get('/course-reviews/{course}', [CourseReviewController::class, 'own'])->name('course-reviews.own');
     Route::post('/course-reviews/{course}', [CourseReviewController::class, 'save'])->middleware('throttle:15,1');
@@ -255,6 +257,12 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
         Route::get('/admin/contact-leads', [ContactLeadController::class, 'admin'])->name('admin.contact-leads');
         Route::get('/admin/contact-leads/{lead}', [ContactLeadController::class, 'admin'])->whereNumber('lead')->name('admin.contact-leads.show');
         Route::post('/admin/contact-leads/{lead}/follow-up', [ContactLeadController::class, 'followUp'])->whereNumber('lead');
+        Route::get('/admin/course-discounts', [CourseDiscountController::class, 'admin'])->name('admin.course-discounts');
+        Route::post('/admin/course-discounts', [CourseDiscountController::class, 'create']);
+        Route::get('/admin/course-discounts/{discount}', [CourseDiscountController::class, 'admin'])->name('admin.course-discounts.show');
+        Route::patch('/admin/course-discounts/{discount}/draft', [CourseDiscountController::class, 'draft']);
+        Route::post('/admin/course-discounts/{discount}/publish', [CourseDiscountController::class, 'publish']);
+        Route::post('/admin/course-discounts/{discount}/availability', [CourseDiscountController::class, 'availability']);
         Route::get('/admin/course-reviews', [CourseReviewController::class, 'admin']);
         Route::get('/admin/course-reviews/{review}', [CourseReviewController::class, 'admin']);
         Route::post('/admin/course-reviews/{review}/review', [CourseReviewController::class, 'review']);

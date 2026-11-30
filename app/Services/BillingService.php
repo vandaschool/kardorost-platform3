@@ -115,6 +115,9 @@ class BillingService
                 $cohort = Cohort::whereKey($e->cohort_id)->lockForUpdate()->firstOrFail();
                 $e = Enrollment::whereKey($e->id)->lockForUpdate()->firstOrFail();
                 $invoice = $payment->installment_id ? Installment::whereKey($payment->installment_id)->lockForUpdate()->first() : null;
+                if (app(CourseDiscounts::class)->hasDiscount($e)) {
+                    $this->lockFinancialActor($e, $e->user);
+                }
                 $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
                 if ($payment->status === 'paid') {
                     return true;
@@ -215,7 +218,7 @@ class BillingService
             }
         }
 
-        return null;
+        return app(CourseDiscounts::class)->allocationReason($enrollment);
     }
 
     private function allocate(Enrollment $enrollment, Installment $installment, Payment $payment): void
@@ -237,6 +240,8 @@ class BillingService
     public function reasonLabel(?string $reason): string
     {
         return match ($reason) {
+            'discount_source_invalid' => 'منبع یا مبلغ ثابت تخفیف نیازمند بررسی است',
+            'discount_capacity_unavailable' => 'سقف کد پس از پایان رزرو تکمیل شده؛ تخصیص یا بازپرداخت نیازمند بررسی است',
             'package_amount_mismatch' => 'مبلغ یا صاحب پرداخت با سفارش پکیج تطبیق ندارد',
             'package_duplicate' => 'وجه اضافه برای سفارش پکیج پرداخت‌شده؛ بررسی بازپرداخت لازم است',
             'package_expired' => 'وجه پس از انقضای سفارش پکیج؛ بررسی انجام سفارش یا بازپرداخت لازم است',
@@ -258,6 +263,8 @@ class BillingService
     {
         $invoices = $this->current($enrollment)->get();
 
-        return ['total' => $enrollment->amount, 'paid' => (int) $invoices->whereNotNull('paid_at')->sum('amount'), 'remaining' => (int) $invoices->whereNull('paid_at')->sum('amount'), 'overdue' => $enrollment->status === 'active' ? (int) $invoices->filter(fn ($i) => $i->overdue())->sum('amount') : 0];
+        $discount = app(CourseDiscounts::class)->summary($enrollment);
+
+        return [...($discount ? ['discount' => $discount] : []), 'total' => $enrollment->amount, 'paid' => (int) $invoices->whereNotNull('paid_at')->sum('amount'), 'remaining' => (int) $invoices->whereNull('paid_at')->sum('amount'), 'overdue' => $enrollment->status === 'active' ? (int) $invoices->filter(fn ($i) => $i->overdue())->sum('amount') : 0];
     }
 }

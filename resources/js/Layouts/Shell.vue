@@ -57,6 +57,7 @@ const menus = computed(() => {
                 ["سابقه امتیاز کاربران", "History", "/admin/learning-rewards"],
                 ["نظرسنجی دوره‌ها", "FileText", "/admin/surveys"],
                 ["نظرهای دوره", "MessagesSquare", "/admin/course-reviews"],
+                ["کدهای تخفیف دوره", "Tags", "/admin/course-discounts"],
                 ["گفت‌وگوی دوره‌ها", "MessagesSquare", "/discussions"],
             ]),
             group("خودشناسی و مسیر شغلی", "Fingerprint", [

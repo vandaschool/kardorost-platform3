@@ -14,9 +14,11 @@ use Illuminate\Validation\ValidationException;
 
 class EnrollmentService
 {
-    public function reserve(User $user, Cohort $cohort, string $plan = 'full'): Enrollment
+    public function reserve(User $user, Cohort $cohort, string $plan = 'full', ?string $discountCode = null): Enrollment
     {
-        return DB::transaction(function () use ($user, $cohort, $plan) {
+        $requested = app(CourseDiscounts::class)->normalize($discountCode);
+
+        return DB::transaction(function () use ($user, $cohort, $plan, $requested) {
             $cohort = Cohort::whereKey($cohort->id)->lockForUpdate()->firstOrFail();
             $course = Course::whereKey($cohort->course_id)->firstOrFail();
             $existing = Enrollment::where('user_id', $user->id)->where('cohort_id', $cohort->id)->lockForUpdate()->first();
@@ -32,12 +34,16 @@ class EnrollmentService
                 throw ValidationException::withMessages(['payment_plan' => 'روش پرداخت معتبر نیست.']);
             }
             if ($existing && $existing->status === 'active') {
+                app(CourseDiscounts::class)->reusable($existing, $requested);
+
                 return $existing;
             }
             if ($existing && $existing->status === 'pending_payment' && $existing->expires_at?->isFuture()) {
                 if ($existing->payment_plan !== $plan) {
                     throw ValidationException::withMessages(['payment_plan' => 'روش پرداخت این رزرو ثبت شده است. پس از پایان رزرو می‌توانید روش تازه انتخاب کنید.']);
                 }
+
+                app(CourseDiscounts::class)->reusable($existing, $requested);
 
                 return $existing;
             }
@@ -47,7 +53,8 @@ class EnrollmentService
             if (app(CohortCapacity::class)->available($cohort) < 1) {
                 throw ValidationException::withMessages(['cohort' => 'ظرفیت آزاد این نوبت تکمیل شده است.']);
             }
-            $attributes = ['amount' => $course->price, 'user_id' => $user->id, 'course_id' => $course->id, 'cohort_id' => $cohort->id, 'payment_plan' => $course->price === 0 ? 'full' : $plan, 'billing_version' => $existing ? $existing->billing_version + 1 : 1, 'status' => $course->price === 0 ? 'active' : 'pending_payment', 'expires_at' => $course->price === 0 ? null : now()->addMinutes(15)];
+            $quote = $requested === null ? null : app(CourseDiscounts::class)->quoteLocked($user, $course, $requested, $plan);
+            $attributes = ['current_discount_redemption_id' => null, 'amount' => $quote['final_amount'] ?? $course->price, 'user_id' => $user->id, 'course_id' => $course->id, 'cohort_id' => $cohort->id, 'payment_plan' => $course->price === 0 ? 'full' : $plan, 'billing_version' => $existing ? $existing->billing_version + 1 : 1, 'status' => $course->price === 0 ? 'active' : 'pending_payment', 'expires_at' => $course->price === 0 ? null : now()->addMinutes(15)];
             if ($existing) {
                 Payment::where('enrollment_id', $existing->id)->where('status', 'pending')->update(['status' => 'expired']);
                 $existing->installments()->whereNull('paid_at')->whereNull('voided_at')->update(['voided_at' => now()]);
@@ -57,6 +64,9 @@ class EnrollmentService
                 $enrollment = Enrollment::create($attributes);
             }
             app(BillingService::class)->issue($enrollment, $course, $cohort, $attributes['payment_plan']);
+            if ($quote !== null) {
+                app(CourseDiscounts::class)->recordLocked($enrollment, $quote);
+            }
             app(CourseConsultationBenefits::class)->freeze($enrollment, $cohort);
             AuditEvent::create(['actor_id' => $user->id, 'action' => 'enrollment.created', 'subject_type' => 'enrollment', 'subject_id' => $enrollment->id]);
 

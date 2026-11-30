@@ -104,6 +104,14 @@ const overdue = computed(() =>
                 :definition="e.consultation_benefit?.definition"
                 :contract="e.consultation_benefit"
             />
+            <p v-if="e.summary.discount" class="caption" data-finance-discount>
+                شرایط ثابت کد
+                <span dir="ltr">{{ e.summary.discount.code }}</span
+                >، نسخه {{ fa(e.summary.discount.version) }}: مبلغ اولیه
+                {{ money(e.summary.discount.base_amount) }} · تخفیف
+                {{ money(e.summary.discount.discount_amount) }} · مبلغ قرارداد
+                {{ money(e.summary.discount.final_amount) }}
+            </p>
             <div class="bill-summary">
                 <span
                     >کل قرارداد: <b>{{ money(e.summary.total) }}</b></span
