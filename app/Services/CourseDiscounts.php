@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditEvent;
+use App\Models\Cohort;
 use App\Models\Course;
 use App\Models\CourseDiscountCode;
 use App\Models\CourseDiscountVersion;
@@ -43,6 +44,17 @@ class CourseDiscounts
     }
 
     public function terms(array $input): array
+    {
+        $plans = $input['payment_plans'] ?? ['full'];
+        Validator::make(['payment_plans' => $plans], ['payment_plans' => 'required|array|min:1|max:2', 'payment_plans.*' => 'required|distinct|in:full,installments'], [], ['payment_plans' => 'شیوه‌های پرداخت مشمول'])->validate();
+        if (! array_is_list($plans)) {
+            $this->fail();
+        }
+
+        return [...$this->legacyTerms($input), 'payment_plans' => array_values(array_intersect(['full', 'installments'], $plans))];
+    }
+
+    private function legacyTerms(array $input): array
     {
         $data = Validator::make($input, ['kind' => 'required|in:fixed,percent', 'value' => 'required|integer|min:1|max:1000000000000', 'opens_at' => 'nullable|string|date', 'closes_at' => 'nullable|string|date'], [], ['kind' => 'نوع تخفیف', 'value' => 'مقدار تخفیف', 'opens_at' => 'شروع اعتبار', 'closes_at' => 'پایان اعتبار'])->validate();
         $value = (int) $data['value'];
@@ -112,9 +124,9 @@ class CourseDiscounts
         }, 3);
     }
 
-    private function definition(CourseDiscountCode $code, array $terms): array
+    private function definition(CourseDiscountCode $code, array $terms, int $schema = 2): array
     {
-        return ['schema' => 1, 'code_id' => $code->id, 'course_id' => $code->course_id, 'code' => $code->code, 'max_uses' => $code->max_uses, 'per_user_limit' => $code->per_user_limit, 'terms' => $terms];
+        return ['schema' => $schema, 'code_id' => $code->id, 'course_id' => $code->course_id, 'code' => $code->code, 'max_uses' => $code->max_uses, 'per_user_limit' => $code->per_user_limit, 'terms' => $terms];
     }
 
     public function publish(User $actor, CourseDiscountCode $hint, int $revision, bool $reviewed): void
@@ -160,7 +172,11 @@ class CourseDiscounts
                 return null;
             }
             $definition = $version->definition;
-            if (! is_array($definition) || ! hash_equals($version->content_hash, $this->hash($definition)) || $definition !== $this->definition($code, $this->terms($definition['terms'] ?? []))) {
+            if (! is_array($definition) || ! in_array($definition['schema'] ?? null, [1, 2], true)) {
+                return null;
+            }
+            $terms = $definition['schema'] === 1 ? $this->legacyTerms($definition['terms'] ?? []) : $this->terms($definition['terms'] ?? []);
+            if (! hash_equals($version->content_hash, $this->hash($definition)) || $definition !== $this->definition($code, $terms, $definition['schema'])) {
                 return null;
             }
 
@@ -210,10 +226,10 @@ class CourseDiscounts
     }
 
     /** Caller holds cohort, existing enrollment and sorted account locks; acquire the shared coupon row last. */
-    public function quoteLocked(User $user, Course $course, string $input, string $plan): array
+    public function quoteLocked(User $user, Course $course, string $input, string $plan, Cohort $cohort): array
     {
-        if ($plan !== 'full' || $course->price <= 0) {
-            $this->fail('کد تخفیف فقط برای پرداخت یکجای شخصی دوره دارای مبلغ است.');
+        if (! in_array($plan, ['full', 'installments'], true) || $course->price <= 0 || $cohort->course_id !== $course->id) {
+            $this->fail('کد تخفیف برای این شیوه پرداخت شخصی یا نوبت معتبر نیست.');
         }
         $canonical = $this->normalize($input);
         $code = CourseDiscountCode::where('code', $canonical)->lockForUpdate()->first();
@@ -226,6 +242,9 @@ class CourseDiscounts
             $this->fail();
         }
         $terms = $definition['terms'];
+        if (! in_array($plan, $terms['payment_plans'] ?? ['full'], true)) {
+            $this->fail('این شیوه پرداخت در نسخه فعال کد انتخاب نشده است.');
+        }
         if (($terms['opens_at'] && CarbonImmutable::parse($terms['opens_at'])->gt(now())) || ($terms['closes_at'] && CarbonImmutable::parse($terms['closes_at'])->lte(now())) || ! $this->capacity($code, $user->id)) {
             $this->fail();
         }
@@ -235,15 +254,21 @@ class CourseDiscounts
             $this->fail();
         }
 
-        return ['code' => $code, 'version' => $version, 'definition' => $definition, 'base_amount' => $base, 'discount_amount' => $discount, 'final_amount' => $base - $discount];
+        $schedule = app(DiscountedInstallmentSchedule::class)->forQuote($cohort, $base, $base - $discount, $plan);
+
+        return ['code' => $code, 'version' => $version, 'definition' => $definition, 'payment_plan' => $plan, 'schedule' => $schedule, 'base_amount' => $base, 'discount_amount' => $discount, 'final_amount' => $base - $discount];
     }
 
     public function recordLocked(Enrollment $enrollment, array $quote): void
     {
-        if (! $enrollment->expires_at || $enrollment->amount !== $quote['final_amount'] || $enrollment->payment_plan !== 'full' || $enrollment->organization_license_id) {
+        if (! $enrollment->expires_at || $enrollment->amount !== $quote['final_amount'] || ! in_array($enrollment->payment_plan, ['full', 'installments'], true) || $enrollment->organization_license_id) {
             $this->fail();
         }
-        $definition = ['schema' => 1, 'discount_version_id' => $quote['version']->id, 'code_definition' => $quote['definition'], 'enrollment_id' => $enrollment->id, 'billing_version' => $enrollment->billing_version, 'user_id' => $enrollment->user_id, 'base_amount' => $quote['base_amount'], 'discount_amount' => $quote['discount_amount'], 'final_amount' => $quote['final_amount'], 'held_until' => $enrollment->expires_at->copy()->utc()->toIso8601String()];
+        $schedule = app(DiscountedInstallmentSchedule::class)->validateFrozen($quote['schedule'], $quote['base_amount'], $quote['final_amount'], $enrollment->payment_plan);
+        if ($quote['payment_plan'] !== $enrollment->payment_plan || ! app(DiscountedInstallmentSchedule::class)->matchesInvoices($enrollment, $schedule)) {
+            $this->fail();
+        }
+        $definition = ['schema' => 2, 'discount_version_id' => $quote['version']->id, 'code_definition' => $quote['definition'], 'enrollment_id' => $enrollment->id, 'billing_version' => $enrollment->billing_version, 'user_id' => $enrollment->user_id, 'base_amount' => $quote['base_amount'], 'discount_amount' => $quote['discount_amount'], 'final_amount' => $quote['final_amount'], 'held_until' => $enrollment->expires_at->copy()->utc()->toIso8601String(), 'payment_plan' => $enrollment->payment_plan, 'schedule_policy' => DiscountedInstallmentSchedule::POLICY, 'schedule' => $schedule];
         $redemption = EnrollmentDiscountRedemption::create(['course_discount_code_id' => $quote['code']->id, 'course_discount_version_id' => $quote['version']->id, 'enrollment_id' => $enrollment->id, 'user_id' => $enrollment->user_id, 'billing_version' => $enrollment->billing_version, 'base_amount' => $quote['base_amount'], 'discount_amount' => $quote['discount_amount'], 'final_amount' => $quote['final_amount'], 'quote_definition' => $definition, 'quote_hash' => $this->hash($definition), 'held_until' => $enrollment->expires_at]);
         $enrollment->update(['current_discount_redemption_id' => $redemption->id]);
     }
@@ -260,7 +285,7 @@ class CourseDiscounts
         }
         try {
             $row = EnrollmentDiscountRedemption::with('code', 'version')->find($enrollment->current_discount_redemption_id);
-            if (! $row || $row->enrollment_id !== $enrollment->id || $row->billing_version !== $enrollment->billing_version || $row->user_id !== $enrollment->user_id || $row->final_amount !== $enrollment->amount || $enrollment->payment_plan !== 'full' || $enrollment->organization_license_id || $row->code?->course_id !== $enrollment->course_id) {
+            if (! $row || $row->enrollment_id !== $enrollment->id || $row->billing_version !== $enrollment->billing_version || $row->user_id !== $enrollment->user_id || $row->final_amount !== $enrollment->amount || ! in_array($enrollment->payment_plan, ['full', 'installments'], true) || $enrollment->organization_license_id || $row->code?->course_id !== $enrollment->course_id) {
                 return null;
             }
             $version = $this->validVersion($row->code, $row->version);
@@ -268,7 +293,22 @@ class CourseDiscounts
                 return null;
             }
             $quote = $row->quote_definition;
-            $expected = ['schema' => 1, 'discount_version_id' => $row->course_discount_version_id, 'code_definition' => $version, 'enrollment_id' => $row->enrollment_id, 'billing_version' => $row->billing_version, 'user_id' => $row->user_id, 'base_amount' => $row->base_amount, 'discount_amount' => $row->discount_amount, 'final_amount' => $row->final_amount, 'held_until' => $row->held_until->copy()->utc()->toIso8601String()];
+            if (! is_array($quote) || ! in_array($quote['schema'] ?? null, [1, 2], true) || ! in_array($enrollment->payment_plan, $version['terms']['payment_plans'] ?? ['full'], true)) {
+                return null;
+            }
+            $expected = ['schema' => $quote['schema'], 'discount_version_id' => $row->course_discount_version_id, 'code_definition' => $version, 'enrollment_id' => $row->enrollment_id, 'billing_version' => $row->billing_version, 'user_id' => $row->user_id, 'base_amount' => $row->base_amount, 'discount_amount' => $row->discount_amount, 'final_amount' => $row->final_amount, 'held_until' => $row->held_until->copy()->utc()->toIso8601String()];
+            if ($quote['schema'] === 1) {
+                $invoices = $enrollment->installments()->where('billing_version', $enrollment->billing_version)->whereNull('voided_at')->get();
+                if ($version['schema'] !== 1 || $enrollment->payment_plan !== 'full' || $invoices->count() !== 1 || (int) $invoices->first()->sequence !== 1 || $invoices->first()->amount !== $row->final_amount) {
+                    return null;
+                }
+            } else {
+                $schedule = app(DiscountedInstallmentSchedule::class)->validateFrozen($quote['schedule'] ?? [], $row->base_amount, $row->final_amount, $enrollment->payment_plan);
+                if (! app(DiscountedInstallmentSchedule::class)->matchesInvoices($enrollment, $schedule)) {
+                    return null;
+                }
+                $expected = [...$expected, 'payment_plan' => $enrollment->payment_plan, 'schedule_policy' => DiscountedInstallmentSchedule::POLICY, 'schedule' => $schedule];
+            }
             $discount = $version['terms']['kind'] === 'fixed' ? $version['terms']['value'] : intdiv($row->base_amount * $version['terms']['value'], 1000) * 10;
             if ($quote !== $expected || ! hash_equals($row->quote_hash, $this->hash($quote)) || $row->discount_amount !== $discount || $discount < 10 || $row->final_amount <= 0 || $row->base_amount - $discount !== $row->final_amount) {
                 return null;
@@ -312,6 +352,6 @@ class CourseDiscounts
     {
         $source = $this->source($enrollment);
 
-        return $source ? ['code' => $source->code->code, 'version' => $source->version->number, ...$source->only('base_amount', 'discount_amount', 'final_amount')] : null;
+        return $source ? ['code' => $source->code->code, 'version' => $source->version->number, 'payment_plan' => $enrollment->payment_plan, 'schedule' => $source->quote_definition['schedule'] ?? null, ...$source->only('base_amount', 'discount_amount', 'final_amount')] : null;
     }
 }

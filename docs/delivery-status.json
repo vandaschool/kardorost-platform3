@@ -1,5 +1,5 @@
 {
-  "phase": "versioned-course-discount-codes-and-frozen-quotes",
+  "phase": "explicit-installment-discount-policy-and-frozen-net-schedules",
   "completed": [
     "phone-verification",
     "password-login",
@@ -458,7 +458,8 @@
     "immutable-contextual-discussion-replies",
     "versioned-consented-moderated-course-reviews",
     "current-survey-management-and-report-authorization",
-    "versioned-course-discount-codes-and-frozen-personal-full-payment-quotes"
+    "versioned-course-discount-codes-and-frozen-personal-full-payment-quotes",
+    "explicit-edition-installment-discounts-and-frozen-net-schedules"
   ],
   "tests": {
     "postgresql": {
@@ -1200,7 +1201,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase101_course_discounts_native_complete_PR_merge_then102_installment_optin_phase96_PR92_capacity_blocked",
+    "current_work": "phase102_installment_discounts_native_complete_PR_merge_then103_course_FAQ_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -1385,9 +1386,9 @@
   "discussion_attachment_production_acceptance_scope": "Guarded four-user production/debug-false image:27 refusal cases +3 specific validation guards, 90 total combined authorization refusals, opened private stream bytes and encrypted bound metadata, idempotent upload, current student/staff roles/eligibility/assignment, hidden content, byte/cipher substitution, active owner withdrawal after role loss, retained history/bytes, precise owned temporary-file cleanup after outer rollback; actual persistent software-only UI fixture with1active and1withdrawn PDF, exact cipher/consent/hash/enrollment/revision-history equality on independent restore, no financial rows changed and no republishing; four browser groups across pre-backup and restored workers stopped/running all12 pass",
   "public_rich_text_editor_scope": "typed_document_v1_heading_h2_h3_paragraph_bold_italic_lists_quote_divider_safe_web_internal_links_text_only_paste_escaped_static_public_and_history_rendering_http_run_whitespace_preserved_no_raw_HTML_execution_immutable_legacy_and_rich_publications_schedules; approved_library_images_and_text_only_drop",
   "current_work": {
-    "completed_phase": 100,
-    "next_phase": 102,
-    "next_scope": "explicit_admin_opt_in_installment_discount_policy_with_legacy_frozen_quote_compatibility",
+    "completed_phase": 101,
+    "next_phase": 103,
+    "next_scope": "versioned_course_FAQ_private_draft_reviewed_publication_and_current_admin_authorization_no_financial_changes",
     "current_runtime_environment_private_path": "/tmp/kardorost-compose-restored-phase94.env",
     "restored_project": "kardorost-validation-restore-4cc63873",
     "source_environment_private_path": "/tmp/kardorost-compose-upgraded-phase94.env",
@@ -1418,11 +1419,11 @@
       92
     ],
     "cold_images_restore": "Read each phase metadata archive_format first: gzip uses gzip-decompress-to-docker-load as before; xz-stream-pack-v1 uses KARDOROST_LEASE_OWNER=current_owner python3 /workspace/work/kardorost-cold-image-packs.py load PHASE; helper validates archive and selected original tarSHA and loads exact original imageIDs. All17phase pairs retained, packaging maychange without changing raw Docker-save bytes.",
-    "native_test_postgresql": "only_owned55432_stopped1916files_verified_SHA_mode_size_tar.xz101_14914308bytes",
-    "node_dependencies": "8620originalentries_exact_restore_build_dates_preserve_original90archive_final_manifest101-final",
-    "resume": "Phase101 native complete uncommitted branch course-discount-codes: SQLite130/769 PG135/803 includes31newfeatures5actualraces. Native8050positive+readonly+finalreadonlypassed:5fakes1paidcourse2cohorts1coupon2pubs(privatefinalfixed300k),1frozen900kquote(original1m_discount100k_v1)1softwarePDFreceiptapproved1paymentallocated900k1activeenrol, quota1, peerdenied. Source/history/audit+9nonfinancialhashesstable;3mobileimagesviewed. Visualfoundemptystringdisabled ordinarysignup;fixedexplicitboolean,newbrowserasserts initial2enabled/invaliddisabled/clearenables; finalbuild/dates6/Nodeexactrestorepreservepassed. Pint/syntax/diffpassed. FinishPRmerge then102 independent installmentdiscountoptin+oldquotecompat. NativeNode original90archive_finalmanifest101-final; onlycachemayunder node_modules. PG55432stoppedverified101tar.xz1916files14914308bytes_176001629uncompressed; nextrestore READmanifest101+autodetectr:*; space~190MB mayneed losslessrepackownednative99/100archives BEFOREnextlargePGtest toleavearchiveheadroom, neveroutsideorphancleanupbypass. Phase96draftPR92/recovery45groupsstillcapacityblocked; b527imagesnotcurrentcode/schema60; only4ccPGsourcealive; allbackups/volumes/oldfixturesretained. Live/allmodules/publicdeployfalse.",
+    "native_test_postgresql": "only_owned55432_restored1916files_from101xz_then_stopped_and_preserved1916verifiedfiles_in102tar.xz14901728bytes",
+    "node_dependencies": "8620original_entries_verified_restore_then_build_dates_preserve_original90archive_manifest102",
+    "resume": "Phase102 native complete branch phase102-installment-discount-policy uncommitted. SQLite152/858 PG160/917 includes22newcases+3newraces(8total); strictlegacySchema1full+Schema2plans/schedules; proportionintegerToman largestremainders min1/part; exactinvoice source check. Browser8051positive+readonlypassed5fakes1paidcourse2cohorts1code3editions(full_fixed100k/instal_fixed100k/full_percent20), disabled/privatefinalfixed300k_plansboth_rev9; oldquote_v2_net900k invoices360k540k,2softwarePDFreceiptsapproved2payments2alloc900k,usage1; nonfinancial10hashes/source/history/auditstable;3imagesviewed. Old8050Schema1fullreadonlypassedbeforeandafternewbuildunchanged. Pint/build/dates6/syntax/diffpassed. Environmentpaused~01:56to05:18sameid; waitready+sameownerclaimsuccess,logsandgitstatepreserved. FinishPRmerge then103courseFAQ independent scope. Node original90archive_manifest102,cacheonlymayexist; nativePG55432stoppedverified102tar.xz1916files14901728bytes; readmanifest+r:* autoformat, native99/100nowxzsaved33810089same_rawtar/files. FornextnativePGspace mayneed losslessXZrepackonlyowned88..98level9archiveswithfullproof/historyretained,notoutsideorphanbypass. Phase96draftPR92/45recoverygroupsremaincapacityblocked8outsidecopiespermissionunanswered; onlyDocker4ccPGalive,b527imagesnotcurrentcode/schema60. Live/allmodules/publicdeployfalse.",
     "lease_owner": "automation-20261129T193029Z-72f0e111",
-    "in_progress_phase": 101,
+    "in_progress_phase": 102,
     "phase84_pr": 80,
     "phase84_merge": "a22ff27a9dbce50a72a8ad17abde4570b66e496e",
     "runtime_services": "only_source_postgres_4cc63873_running_app_web_workers_stopped_volumes_retained",
@@ -1480,7 +1481,9 @@
     "phase99_pr": 95,
     "phase99_merge": "bbb82bed3213e6042a43479e66a999b1fc783888",
     "phase100_pr": 96,
-    "phase100_merge": "ea2f000d87475a75ea304d39835858f9f3ff8441"
+    "phase100_merge": "ea2f000d87475a75ea304d39835858f9f3ff8441",
+    "phase101_pr": 97,
+    "phase101_merge": "423102ef682227ad4cedba0ffb89c9150ef43913"
   },
   "rich_content_production_acceptance_complete": true,
   "rich_content_production_acceptance_scope": "real387aa61_image_same_volume_upgrade_and_independent_fd526bbb_GPG_PG17_restore_exact_publications_private_draft_cancelled_schedule_definition_status_hashes_and_financial_rows_no_republishing_real_toolbar_whitespace_plain_paste_conversion_and_student403_all15_browser_groups",
@@ -1804,7 +1807,6 @@
       "SQLite_PostgreSQL_existing_financial_regressions_real_races_Pint_build_dates_local_browser_and_actual_results_before_PR_merge"
     ],
     "pending": [
-      "PR_and_merge",
       "actual_current_image_recovery_acceptance_pending_safe_capacity"
     ],
     "native_resources": {
@@ -1858,11 +1860,104 @@
       "external_requests": 0,
       "three_screenshots_viewed": true,
       "ordinary_signup_without_code_enabled_and_invalid_code_clear_reenables": true
-    }
+    },
+    "pr": 97,
+    "merge": "423102ef682227ad4cedba0ffb89c9150ef43913"
   },
   "course_discounts_complete": true,
-  "course_discounts_installments_complete": false,
+  "course_discounts_installments_complete": true,
   "course_discounts_organization_complete": false,
   "course_discounts_production_acceptance_complete": false,
-  "course_discounts_scope": "admin_course_scoped_canonical_ASCII_code_immutable_identity_and_global_per_user_caps_versioned_fixed_or_percentage_definition_dates_private_draft_reviewed_activation_enable_disable_full_personal_payment_only_no_free_or_organization_or_installment_stacking_frozen_original_discount_final_quote_and_source_version_unique_enrollment_billing_redemption_no_demo_or_dependency"
+  "course_discounts_scope": "versioned_course_scoped_admin_opt_in_full_or_installment_personal_payment_fixed_or_percentage_codes_with_global_and_per_user_caps_source_bound_frozen_net_schedules_legacy_schema1_full_compatibility_no_organization_or_stacking",
+  "native_postgresql_xz_recompression": {
+    "phases": [
+      99,
+      100
+    ],
+    "saved_bytes": 33810089,
+    "same_raw_tar_and_1313_original_files_per_archive_verified": true,
+    "new_manifest_format": "tar.xz",
+    "original_gzip_SHA_sizes_retained_in_compression_representation": true,
+    "restore": "Read current manifest.archive/archive_sha256; tarfile.open r:* auto detects gz/xz; source101 already tar.xz. All cluster files/raw tar bytes retained; no outside Docker cleanup."
+  },
+  "phase102_validation": {
+    "complete": true,
+    "base_merge": "423102ef682227ad4cedba0ffb89c9150ef43913",
+    "scope": "explicit_admin_payment_plans_per_coupon_edition_full_or_installments_source_bound_discounted_schedule_no_organization_or_stacking_legacy_schema1_full_quotes_and_published_editions_remain_valid",
+    "plan": [
+      "new_code_definition_schema2_terms_add_ordered_unique_payment_plans_default_full_for_legacy_draft_callers",
+      "validVersion_decode_schema1_with_exact_legacy4terms_and_schema2_with5terms_do_not_reinterpret_old_snapshots",
+      "new_redemption_quote_schema2_add_payment_plan_frozen_schedule_distribution_policy_keep_schema1_old_full_source_supported",
+      "distribute_net_whole_toman_by_proportional_largest_remainder_min1toman_each_validate_original_plan_sum_base_contiguous_sequence_positive_amounts_due_dates_and_net_at_least_number_of_parts",
+      "BillingService_issue_optional_discount_schedule_only_server_derived_leave_no_coupon_path_unchanged",
+      "record_quote_after_issue_verify_actual_installment_rows_equal_frozen_schedule; source_validate_schedule_against_unchanged_current_billing_rows_and_original_distribution",
+      "EnrollmentService_quote_and_preview_pass_cohort_and_plan; include_full_and_installment_plan_net_schedule_preview; preserve_current_actor_order_and_quota_late_money_gate",
+      "Admin_coupon_checkbox_plan_optin_default_full_show_saved_and_historical_plans_and_dirty_review_guard",
+      "Student_checkout_keep_code_on_plan_change_clear_quote_and_preview_current_plan_show_net_parts_and_dates",
+      "no_schema_or_dependency_or_seed_expected",
+      "SQLite_PG_related_financial_tests_and_new_real_races_legacy8050readonly_and_new8051positive_browser_build_dates_Pint_docs_PR_merge"
+    ],
+    "pending": [
+      "PR_and_merge",
+      "actual_current_image_recovery_acceptance_pending_safe_capacity"
+    ],
+    "native_resources": {
+      "node": "8620original_entries_verified_restore_then_build_dates_preserve_original90archive_manifest102",
+      "postgres": "only_owned55432_restored1916files_from101xz_then_stopped_and_preserved1916verifiedfiles_in102tar.xz14901728bytes",
+      "restore": "read manifest102 archive/archive_sha256 and tarfile r:*; native99/100 also now xz_same_raw_tar_and1313files_each_saved33810089bytes",
+      "cache": "preserved_owned_prettier_cache_dirs_only_cache_may_exist_under_node_modules"
+    },
+    "implementation": "schema2_coupon_payment_plans_and_schema2_frozen_net_schedule_with_strict_schema1_full_compatibility_server_issue_preview_admin_optin_and_checkout_ui_implemented_no_DB_schema_or_dependency_change",
+    "legacy_native8050_readonly_before_new_UI": "passed_after_backend_schema2_change_no_old_quote_payment_publications_or_audit_rewrites",
+    "schema_migrations": 60,
+    "tests": {
+      "sqlite_related": 152,
+      "sqlite_assertions": 858,
+      "postgres_related": 160,
+      "postgres_assertions": 917,
+      "new_feature_cases": 22,
+      "actual_postgres_races_total": 8,
+      "new_actual_postgres_races": 3,
+      "pint": "passed",
+      "syntax_and_diff": "passed",
+      "dates": 6,
+      "build": "passed",
+      "full_suite_rerun": false,
+      "full_suite_baseline_phase": 73
+    },
+    "browser": {
+      "port": 8051,
+      "database": "/tmp/kardorost-installment-discount-browser.sqlite",
+      "positive": "passed",
+      "completed_readonly_replay": "passed",
+      "synthetic_users": 5,
+      "paid_courses": 1,
+      "cohorts": 2,
+      "code_versions": 3,
+      "frozen_quote_version": 2,
+      "schema": 2,
+      "net_installment_rials": [
+        360000,
+        540000
+      ],
+      "software_only_PDF_receipts_approved": 2,
+      "actual_funds_or_bank": false,
+      "payments_and_allocations": 2,
+      "allocated_rials": 900000,
+      "coupon_usage": 1,
+      "nonfinancial_hashes_unchanged": 10,
+      "all_coupon_financial_source_history_and_audit_unchanged_on_readonly_replay": true,
+      "plan_change_retains_code_discards_preview": true,
+      "legacy_8050_schema1_full_quote_replay_before_and_after_new_UI": "passed_no_rewrites",
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "external_requests": 0,
+      "three_screenshots_viewed": true
+    }
+  },
+  "course_discounts_installments_production_acceptance_complete": false
 }
