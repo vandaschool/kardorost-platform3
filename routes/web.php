@@ -40,6 +40,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationInvitationController;
 use App\Http\Controllers\OrganizationInvoiceController;
 use App\Http\Controllers\OrganizationLicenseController;
+use App\Http\Controllers\OrganizationManagementController;
 use App\Http\Controllers\OrganizationMembershipController;
 use App\Http\Controllers\PackagePurchaseController;
 use App\Http\Controllers\PanelController;
@@ -368,6 +369,8 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
         Route::patch('/admin/courses/{course}', [CourseCatalogController::class, 'update'])->whereNumber('course');
         Route::patch('/admin/courses/{course}/coach', [AdminUserController::class, 'assignCoach']);
         Route::post('/admin/courses', [CourseController::class, 'store']);
+        Route::get('/admin/organizations/{organization}/edit', [OrganizationManagementController::class, 'show'])->whereNumber('organization')->name('admin.organizations.edit');
+        Route::patch('/admin/organizations/{organization}', [OrganizationManagementController::class, 'update'])->whereNumber('organization');
         Route::post('/admin/organizations', [OrganizationController::class, 'store']);
     });
 });
