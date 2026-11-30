@@ -203,6 +203,12 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                             {{ fa(c.cohorts.length) }} نوبت</small
                         >
                     </div>
+                    <Link
+                        :href="'/admin/courses/' + c.id + '/edit'"
+                        class="text-link"
+                        data-course-catalog-edit
+                        >مشخصات و انتشار</Link
+                    >
                     <Link :href="'/teaching/' + c.id" class="text-link"
                         >مدیریت آموزش<Icon
                             name="ChevronLeft"

@@ -1,5 +1,5 @@
 {
-  "phase": "reviewed-per-course-faq-immutable-publications",
+  "phase": "current-source-reviewed-course-catalogue-management",
   "completed": [
     "phone-verification",
     "password-login",
@@ -463,7 +463,11 @@
     "encrypted-private-course-faq-drafts",
     "reviewed-immutable-course-faq-publications",
     "private-course-faq-withdrawal-history",
-    "source-bound-plain-public-course-faqs"
+    "source-bound-plain-public-course-faqs",
+    "reviewed-admin-course-catalogue-editing",
+    "source-fingerprint-and-revision-course-edit-guards",
+    "encrypted-immutable-course-catalogue-change-history",
+    "serialized-course-price-and-cohort-installment-plan-validation"
   ],
   "tests": {
     "postgresql": {
@@ -826,6 +830,22 @@
       "passed": 124,
       "assertions": 733,
       "actual_races_included": 8
+    },
+    "course_catalogue_related_sqlite": {
+      "passed": 94,
+      "assertions": 460
+    },
+    "course_catalogue_related_postgresql": {
+      "passed": 110,
+      "assertions": 558,
+      "new_actual_races": 8,
+      "existing_actual_races": 8
+    },
+    "course_catalogue_additional_authorization_each_SQLite_PG": {
+      "passed": 42,
+      "assertions": 202,
+      "overlap_catalogue_cases": 25,
+      "newly_included_existing_authorization_cases": 17
     }
   },
   "browser_qa": true,
@@ -2002,7 +2022,6 @@
       "SQLite_and_PG_feature_and_real_role_while_waiting_duplicate_publish_races_Pint_dates_build_new8052browser_and_legacy8051readonly_financial_fingerprints_before_PR_merge"
     ],
     "pending": [
-      "PR_merge",
       "actual_current_image_recovery_acceptance_pending_safe_capacity"
     ],
     "schema_migrations": 61,
@@ -2052,7 +2071,17 @@
       "postgres": "only_owned55432_restored1916files_from102_then_stopped1926verifiedfiles_in103tar.xz15282368bytes",
       "restore": "Read manifest103.archive/archive_sha256 and tarfile r:*; prior88..100 manifests may also point xz; retain cache dirs and all prior proofs"
     },
-    "initial_failures": "control_character_trim_and_corrupt_encrypted_draft_repair_fixed_and_retested; wrong_fixture_table_and_final_PHPUnit_output_method_name_fixed; browser_closed_details_innerText_selector_fixed_resume_revision3"
+    "initial_failures": "control_character_trim_and_corrupt_encrypted_draft_repair_fixed_and_retested; wrong_fixture_table_and_final_PHPUnit_output_method_name_fixed; browser_closed_details_innerText_selector_fixed_resume_revision3",
+    "pr": 99,
+    "merge": "4bbc3626c69222ce7516bc28efb3056c1088aa9d",
+    "external_preview": {
+      "context": "gerdoo/deploy",
+      "state": "FAILURE",
+      "description": "Deploy failed on Gerdoo",
+      "failure_reported_after_merge": true,
+      "cause": "not_disclosed_in_github_status",
+      "live_acceptance": false
+    }
   },
   "course_faqs_complete": true,
   "course_faqs_production_acceptance_complete": false,
@@ -2071,5 +2100,86 @@
     "manifest_committed_before_old_gzip_representation_retired": true,
     "nested_prior_compression_proofs_retained": true,
     "outside_docker_cleanup": false
-  }
+  },
+  "phase104_validation": {
+    "complete": true,
+    "base_merge": "4bbc3626c69222ce7516bc28efb3056c1088aa9d",
+    "scope": "full_admin_course_catalogue_text_stage_price_visibility_edit_with_current_source_fingerprint_revision_and_encrypted_immutable_change_history_existing_holds_invoices_learning_preserved_price_changes_future_reservations_only_no_slug_or_coach_overwrite",
+    "plan": [
+      "separate_management_state_and_encrypted_edit_history_tables_no_new_columns_on_existing_courses_no_seed_no_dependencies",
+      "GET_does_not_create_state_source_fingerprint_covers_current_catalogue_fields_and_stable_slug",
+      "lock_course_then_current_active_admin_then_management_state_recheck_revision_and_original_fingerprint",
+      "plain_validated_title_description_stage_price_publication_only_no_client_slug_coach_or_other_relations_explicit_review_and_separate_price_change_acknowledgement",
+      "bounded_staff_history_and_editor_link_in_existing_course_admin",
+      "SQLite_PG_features_and_real_waiting_admin_stale_source_races_build_dates_Pint_native8053_and_old8051_readonly_before_PR_merge"
+    ],
+    "pending": [
+      "PR_merge",
+      "actual_current_image_recovery_acceptance_pending_safe_capacity"
+    ],
+    "native_resources": {
+      "node": "original90archive8620entries_exact_restore_build_dates_then_preserved_manifest104",
+      "postgres": "only55432_restored1926files_from103_then_stopped1928verifiedfiles_in104tar.xz14806920bytes",
+      "restore": "Read manifest104.archive/archive_sha256 with tarfile r:*; retain all earlier archives/proofs and cache dirs"
+    },
+    "schema_migrations": 62,
+    "tests": {
+      "sqlite_related": 94,
+      "sqlite_assertions": 460,
+      "postgres_related": 110,
+      "postgres_assertions": 558,
+      "new_feature_cases": 25,
+      "new_postgres_races": 8,
+      "existing_postgres_races": 8,
+      "additional_sqlite_and_postgres_each": {
+        "tests": 42,
+        "assertions": 202,
+        "includes_repeated_new_catalogue_tests": 25,
+        "additional_existing_financial_authorization_tests": 17,
+        "do_not_sum_without_overlap": true
+      },
+      "pint": "passed",
+      "php_syntax_files": 10,
+      "syntax_js_and_diff": "passed",
+      "dates": 6,
+      "build": "passed",
+      "full_suite_rerun": false,
+      "full_suite_baseline_phase": 73
+    },
+    "browser": {
+      "port": 8053,
+      "database": "/tmp/kardorost-course-catalog-browser.sqlite",
+      "positive": "passed",
+      "completed_readonly_replay": "passed",
+      "synthetic_users": 6,
+      "courses": 1,
+      "cohorts": 1,
+      "catalogue_changes": 4,
+      "current_revision": 4,
+      "current_price_rials": 800000,
+      "active_free_enrollment": 1,
+      "old_frozen_hold_invoice_rials": 1000000,
+      "new_hold_invoice_rials": 800000,
+      "actual_payments_receipts_or_funds": false,
+      "original_deadlines_not_renewed": true,
+      "private_history_encrypted_and_absent_from_public_HTML": true,
+      "all_course_history_enrollment_invoice_and_audit_bytes_unchanged_on_readonly": true,
+      "unchanged_independent_hashes": 11,
+      "other_roles_403": 3,
+      "stale_revision_fingerprint_422": true,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "three_screenshots_viewed": true,
+      "legacy8051_readonly_with_new_build_and_public_course": "passed_no_old_source_financial_history_audit_or_deadline_rewrite_no_migration"
+    },
+    "initial_failures": "factory_stage_DB_default_not_loaded_fixed_with_fresh; nested_HTTP_validation_only_returned_price_fixed_explicit_all_five_fields_then_retested"
+  },
+  "course_catalog_management_complete": true,
+  "course_catalog_management_production_acceptance_complete": false,
+  "course_catalog_management_scope": "full_admin_course_catalogue_text_stage_price_visibility_edit_with_current_source_fingerprint_revision_and_encrypted_immutable_change_history_existing_holds_invoices_learning_preserved_price_changes_future_reservations_only_no_slug_or_coach_overwrite"
 }

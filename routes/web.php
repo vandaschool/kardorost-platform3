@@ -20,6 +20,7 @@ use App\Http\Controllers\ContactLeadController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\ContentMediaController;
 use App\Http\Controllers\CourseBenefitController;
+use App\Http\Controllers\CourseCatalogController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseDiscountController;
 use App\Http\Controllers\CourseFaqController;
@@ -358,6 +359,8 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
         Route::get('/admin/activity', [AuditEventController::class, 'index'])->name('admin.activity');
         Route::get('/admin/{section}', [PanelController::class, 'admin']);
         Route::patch('/admin/users/{user}', [AdminUserController::class, 'update']);
+        Route::get('/admin/courses/{course}/edit', [CourseCatalogController::class, 'show'])->whereNumber('course')->name('admin.courses.edit');
+        Route::patch('/admin/courses/{course}', [CourseCatalogController::class, 'update'])->whereNumber('course');
         Route::patch('/admin/courses/{course}/coach', [AdminUserController::class, 'assignCoach']);
         Route::post('/admin/courses', [CourseController::class, 'store']);
         Route::post('/admin/organizations', [OrganizationController::class, 'store']);
