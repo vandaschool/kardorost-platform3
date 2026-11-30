@@ -1,5 +1,5 @@
 {
-  "phase": "bounded-student-home-preview-with-exact-enrollment-counts",
+  "phase": "bounded-filterable-owned-learning-directory-with-page-only-progress",
   "completed": [
     "phone-verification",
     "password-login",
@@ -480,7 +480,8 @@
     "certificate-private-reads-current-authority-and-serialized-consent-verification",
     "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry",
     "bounded-stable-filterable-admin-course-and-organization-directories-with-current-private-reader-authority",
-    "three-minimal-latest-active-student-home-cards-with-full-owner-counts-and-current-reader-authority"
+    "three-minimal-latest-active-student-home-cards-with-full-owner-counts-and-current-reader-authority",
+    "bounded-filterable-student-learning-directory-with-page-only-progress-and-preserved-financial-organization-sources"
   ],
   "tests": {
     "postgresql": {
@@ -877,6 +878,15 @@
       "passed": 76,
       "assertions": 604,
       "new_actual_races_included": 4
+    },
+    "student_learning_directory_related_sqlite": {
+      "passed": 60,
+      "assertions": 601
+    },
+    "student_learning_directory_related_postgresql": {
+      "passed": 64,
+      "assertions": 628,
+      "new_actual_races_included": 4
     }
   },
   "browser_qa": true,
@@ -1265,7 +1275,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase113_validated_83_SQLite_76_PG_native_and_previous112_readonly_PR_merge_pending_then_next_independent_work_phase96_PR92_capacity_blocked",
+    "current_work": "phase114_validated_PR_merge_pending_then_coach_directory_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -3178,9 +3188,7 @@
     "base_merge": "a3b3bb22e94e651ffbc7d92289d78f2a983fef03",
     "scope": "student_home_exact_all_enrollment_counts_and_three_latest_active_previews_with_minimal_fields_current_reader_authority_and_preserved_learning_finance",
     "schema_change_planned": false,
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "new_feature_tests": 10,
     "new_actual_PG_races": 4,
     "welcome_art_fix": {
@@ -3190,7 +3198,7 @@
       "final_geometry_pending": false,
       "final_geometry_all_viewports_passed": true
     },
-    "PR_pending": true,
+    "PR_pending": false,
     "schema": 67,
     "dependencies_added": false,
     "validation": {
@@ -3290,8 +3298,164 @@
       "failed112_fixture_compressed_source_bytes_verified": 1261568,
       "failed112_fixture_compressed_bytes": 29131,
       "other_fixtures_archives_and_Docker_untouched": true
+    },
+    "merge": {
+      "pr": 109,
+      "head": "14c5a8fcf487ee084bebb9e697bf08f55ec21764",
+      "sha": "0b1ee5d602888b4f3885f8189e51fc1b99491690",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "student_home_bounded_preview_complete": true,
-  "student_home_production_acceptance_complete": false
+  "student_home_production_acceptance_complete": false,
+  "phase114": {
+    "complete": true,
+    "base_merge": "0b1ee5d602888b4f3885f8189e51fc1b99491690",
+    "scope": "bounded_filterable_owned_learning_list_with_page_only_progress_and_preserved_original_enrollment_financial_and_organization_sources",
+    "schema_change_planned": false,
+    "pending": [
+      "PR_merge"
+    ],
+    "cold_PG_pack": {
+      "initial_complete": true,
+      "phases": [
+        "108",
+        "109",
+        "110",
+        "111",
+        "111-final",
+        "112",
+        "113"
+      ],
+      "initial_archive_bytes": 57160460,
+      "initial_index_bytes": 1455717,
+      "initial_all_files_and_original_tar_bytes_verified": true,
+      "initial_old_representations_retired_after_all_manifest_commits": true,
+      "initial_net_saved_bytes": 7108307,
+      "normal_recompression_complete": true,
+      "normal_archive": "/tmp/kardorost-phase114-native-pgdata-stream-pack-normal.xz",
+      "normal_archive_bytes": 47436912,
+      "normal_index_bytes": 1456184,
+      "normal_additional_net_saved_bytes": 8267364,
+      "combined_net_saved_bytes": 15375671,
+      "files_verified": 10620,
+      "all_raw_tar_bytes_file_maps_and_metadata_preserved": true,
+      "latest113_actual_restore_in_progress": false,
+      "latest113_actual_restore": {
+        "passed": true,
+        "exact_files": 1202,
+        "reserve_MiB": 80,
+        "log": "/tmp/kardorost-phase114-restore-native-postgres.log"
+      },
+      "all_seven_runtime_starts_claimed": false
+    },
+    "git_resource_preservation": {
+      "command": [
+        "git",
+        "repack",
+        "-a",
+        "-d",
+        "--keep-unreachable"
+      ],
+      "objects_before_and_after": 3855,
+      "all_object_names_types_sizes_refs_HEAD_branch_index_worktree_and_untracked_file_hashes_modes_unchanged": true,
+      "full_fsck": true,
+      "loose_objects_initial_MiB": 34.59,
+      "packed_objects_final_MiB": 2.38,
+      "proof": "/tmp/kardorost-phase114-git-repack-proof.json",
+      "no_object_expiry_or_history_loss": true
+    },
+    "schema": 67,
+    "dependencies_added": false,
+    "new_feature_tests": 18,
+    "new_actual_PG_races": 4,
+    "PR_pending": true,
+    "validation": {
+      "red_SQLite": {
+        "tests": 18,
+        "passed": 0,
+        "failed": 18,
+        "log": "/tmp/kardorost-phase114-sqlite-red.log"
+      },
+      "SQLite_related": {
+        "tests": 60,
+        "assertions": 601,
+        "log": "/tmp/kardorost-phase114-sqlite-with-races.log"
+      },
+      "new_feature_tests": 18,
+      "Pint": true,
+      "syntax_new_browser_JS": true,
+      "full_php_suite_last_baseline": 73,
+      "PostgreSQL_related": {
+        "tests": 64,
+        "assertions": 628,
+        "new_actual_races_included": 4
+      },
+      "syntax_PHP_files": 3,
+      "date_tests": 6,
+      "build_initial_and_final": true,
+      "diff": true
+    },
+    "browser": {
+      "base": "http://127.0.0.1:8063",
+      "database": "/tmp/kardorost-phase114-student-learning-browser.sqlite",
+      "created": true,
+      "synthetic_users": 7,
+      "owner_enrollments": 46,
+      "active": 26,
+      "pending": 10,
+      "terminal": 10,
+      "free_service_enrollments": 5,
+      "organization_service_enrollments": 1,
+      "hashes": 21,
+      "browser_not_run_yet": false,
+      "no_real_funds_or_official_credentials": true,
+      "initial_and_final_readonly_passed": true,
+      "images_viewed": 6,
+      "initial_squeezed_titles_found": true,
+      "negative_layout_geometry_failed_before_fix": true,
+      "final_title_at_least60percent_actions_below_all_viewports": true,
+      "pages": [
+        20,
+        20,
+        6
+      ],
+      "roles_403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "hashes_unchanged": 21,
+      "prior113_final_readonly": {
+        "passed": true,
+        "owner_enrollments": 12,
+        "active": 5,
+        "pending": 4,
+        "preview_cards": 3,
+        "independent_hashes": 18,
+        "no_migration_reset_deadline_changes": true
+      }
+    },
+    "native_resources": {
+      "PG_manifest": "/tmp/kardorost-phase114-native-postgres-manifest.json",
+      "PG_files": 1217,
+      "PG_raw_bytes": 83505725,
+      "PG_archive_bytes": 6587424,
+      "PG_all_file_SHA_size_modes_verified_before_source_removal": true,
+      "only_owned_test_55432_stopped": true,
+      "Node_manifest": "/tmp/kardorost-phase114-final-native-node-manifest.json",
+      "Node_intermediate_manifest": "/tmp/kardorost-phase114-native-node-manifest.json",
+      "Node_entries": 8620,
+      "original_phase90_archive_reused": true,
+      "unchanged_package_lock": true,
+      "small_caches_preserved": true
+    }
+  },
+  "student_learning_directory_complete": true,
+  "student_learning_directory_production_acceptance_complete": false
 }

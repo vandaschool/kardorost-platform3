@@ -67,7 +67,35 @@ class PanelController extends Controller
 
     public function learning(Request $request): Response
     {
-        return Inertia::render('Learning', ['enrollments' => Enrollment::where('user_id', $request->user()->id)->with('course', 'cohort', 'organizationLicense:id,organization_id', 'organizationLicense.organization:id,name')->latest()->get(), 'progress' => $request->user() ? Enrollment::where('user_id', $request->user()->id)->where('status', 'active')->get()->mapWithKeys(fn ($e) => [$e->id => app(LearningProgress::class)->summary($e)]) : [], 'paymentEnabled' => (bool) config('platform.zibal.enabled')]);
+        return DB::transaction(function () use ($request) {
+            $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+            abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('student'), 403);
+            $filters = $this->learningFilters($request);
+            $query = Enrollment::where('user_id', $actor->id)->with('course', 'cohort', 'organizationLicense:id,organization_id', 'organizationLicense.organization:id,name');
+            if ($filters['id'] !== '') {
+                $query->whereKey((int) $filters['id']);
+            }
+            if ($filters['q'] !== '') {
+                $query->where(function ($titles) use ($filters) {
+                    $titles->whereHas('course', fn ($course) => $this->directoryText($course, 'title', $filters['q']))->orWhereHas('cohort', fn ($cohort) => $this->directoryText($cohort, 'title', $filters['q']));
+                });
+            }
+            if ($filters['status'] !== 'all') {
+                $query->where('status', $filters['status']);
+            }
+            if ($filters['funding'] === 'personal') {
+                $query->whereNull('organization_license_id');
+            } elseif ($filters['funding'] === 'organization') {
+                $query->whereNotNull('organization_license_id');
+            }
+            $appends = array_filter($filters, fn ($value, $key) => $value !== '' && (! in_array($key, ['status', 'funding'], true) || $value !== 'all'), ARRAY_FILTER_USE_BOTH);
+            $page = $query->orderByDesc('id')->paginate(20)->appends($appends);
+            $rows = $page->getCollection();
+            $progress = $rows->where('status', 'active')->mapWithKeys(fn ($enrollment) => [$enrollment->id => app(LearningProgress::class)->summary($enrollment)])->all();
+
+            return Inertia::render('Learning', ['enrollments' => $rows->map(fn ($enrollment) => $enrollment->toArray())->all(), 'progress' => (object) $progress, 'paymentEnabled' => (bool) config('platform.zibal.enabled'), 'filters' => $filters,
+                'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'first_page_url' => $page->url(1), 'prev_page_url' => $page->previousPageUrl(), 'next_page_url' => $page->nextPageUrl()]]);
+        }, 3);
     }
 
     public function profile(Request $request): Response
@@ -92,6 +120,24 @@ class PanelController extends Controller
         AuditEvent::create(['actor_id' => $request->user()->id, 'action' => 'password.changed']);
 
         return back()->with('success', 'رمز عبور تغییر کرد و نشست‌های دیگر بسته شدند.');
+    }
+
+    private function learningFilters(Request $request): array
+    {
+        $digits = array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), str_split('01234567890123456789'));
+        foreach (['id', 'page'] as $field) {
+            $value = $request->input($field);
+            if (is_string($value)) {
+                $request->merge([$field => strtr(trim($value), $digits)]);
+            }
+        }
+        $data = $request->validate(['q' => 'nullable|string|max:150', 'id' => 'nullable|integer|min:1', 'page' => 'nullable|integer|between:1,1000000', 'status' => 'nullable|in:all,active,pending_payment,cancelled,expired', 'funding' => 'nullable|in:all,personal,organization'], [], ['q' => 'عبارت جست‌وجو', 'id' => 'شناسه ثبت‌نام', 'page' => 'شماره صفحه', 'status' => 'وضعیت ثبت‌نام', 'funding' => 'منبع پوشش']);
+        $query = (string) ($data['q'] ?? '');
+        if (! mb_check_encoding($query, 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/u', $query)) {
+            throw ValidationException::withMessages(['q' => 'متن جست‌وجوی معتبر وارد کنید.']);
+        }
+
+        return ['q' => trim($query), 'id' => isset($data['id']) && $data['id'] !== '' ? (string) (int) $data['id'] : '', 'status' => $data['status'] ?? 'all', 'funding' => $data['funding'] ?? 'all'];
     }
 
     private function directoryFilters(Request $request, string $section): array
