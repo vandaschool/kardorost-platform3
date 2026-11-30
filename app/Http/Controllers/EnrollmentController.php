@@ -21,8 +21,8 @@ class EnrollmentController extends Controller
 {
     public function store(Request $request, Cohort $cohort, EnrollmentService $service): RedirectResponse
     {
-        $data = $request->validate(['payment_plan' => 'sometimes|in:full,installments']);
-        $enrollment = $service->reserve($request->user(), $cohort, $data['payment_plan'] ?? 'full');
+        $data = $request->validate(['payment_plan' => 'sometimes|in:full,installments', 'discount_code' => 'nullable|string|max:32']);
+        $enrollment = $service->reserve($request->user(), $cohort, $data['payment_plan'] ?? 'full', $data['discount_code'] ?? null);
 
         return redirect()->route('learning')->with('success', $enrollment->status === 'active' ? 'ثبت‌نام شما انجام شد.' : 'ظرفیت برای ۱۵ دقیقه نگه داشته شد. پرداخت را از بخش مالی تکمیل کنید.');
     }

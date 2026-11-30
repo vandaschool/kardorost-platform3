@@ -16,7 +16,7 @@ class Enrollment extends Model
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime', 'amount' => 'integer', 'billing_version' => 'integer'];
+        return ['current_discount_redemption_id' => 'integer', 'expires_at' => 'datetime', 'amount' => 'integer', 'billing_version' => 'integer'];
     }
 
     public function certificate(): HasOne
