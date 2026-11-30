@@ -34,21 +34,44 @@ class Certification
         AuditEvent::create(['action' => $action, 'subject_type' => $type, 'subject_id' => $id, 'actor_id' => $actor]);
     }
 
+    private function accounts(User $actor, array $additionalIds = []): User
+    {
+        User::whereIn('id', array_unique([$actor->id, ...$additionalIds]))->orderBy('id')->lockForUpdate()->get();
+
+        return User::findOrFail($actor->id);
+    }
+
+    private function administrator(User $actor, array $additionalIds = []): User
+    {
+        $actor = $this->accounts($actor, $additionalIds);
+        abort_unless($actor->is_active && $actor->hasRole('admin'), 403);
+
+        return $actor;
+    }
+
     /** Lock order matches billing parents, enrollment edits and submission review. */
     public function locked(Enrollment $enrollment): Enrollment
     {
-        Course::whereKey($enrollment->course_id)->lockForUpdate()->firstOrFail();
-        Cohort::whereKey($enrollment->cohort_id)->lockForUpdate()->firstOrFail();
+        $course = Course::whereKey($enrollment->course_id)->lockForUpdate()->firstOrFail();
+        $cohort = Cohort::whereKey($enrollment->cohort_id)->lockForUpdate()->firstOrFail();
+        $enrollment = Enrollment::whereKey($enrollment->id)->lockForUpdate()->firstOrFail();
+        if ((int) $enrollment->course_id !== $course->id || (int) $enrollment->cohort_id !== $cohort->id || (int) $cohort->course_id !== $course->id) {
+            $this->fail('منبع ثبت‌نام، دوره یا نوبت تغییر کرده است؛ صفحه را تازه کنید.');
+        }
 
-        return Enrollment::whereKey($enrollment->id)->lockForUpdate()->firstOrFail();
+        return $enrollment;
     }
 
     public function configure(User $admin, Cohort $cohort, array $data): void
     {
         abort_unless($admin->is_active && $admin->hasRole('admin'), 403);
         DB::transaction(function () use ($admin, $cohort, $data) {
-            Course::whereKey($cohort->course_id)->lockForUpdate()->firstOrFail();
+            $course = Course::whereKey($cohort->course_id)->lockForUpdate()->firstOrFail();
             $cohort = Cohort::whereKey($cohort->id)->lockForUpdate()->firstOrFail();
+            if ((int) $cohort->course_id !== $course->id) {
+                $this->fail('دوره نوبت تغییر کرده است؛ صفحه را تازه کنید.');
+            }
+            $admin = $this->administrator($admin);
             $policy = CertificatePolicy::where('cohort_id', $cohort->id)->lockForUpdate()->first();
             if (($policy?->revision ?? 0) !== (int) $data['revision']) {
                 $this->fail('شرایط صدور تغییر کرده است؛ صفحه را تازه کنید.');
@@ -115,6 +138,8 @@ class Certification
 
         return DB::transaction(function () use ($student, $enrollment, $revision, $expectedName) {
             $enrollment = $this->locked($enrollment);
+            $student = $this->accounts($student);
+            abort_unless($student->is_active && $student->hasRole('student') && $student->id === (int) $enrollment->user_id, 403);
             if (CourseCertificate::where('enrollment_id', $enrollment->id)->exists()) {
                 $this->fail('برای این ثبت‌نام گواهی ثبت شده است؛ وضعیت آن را در سوابق ببینید.');
             }
@@ -126,7 +151,6 @@ class Certification
             if (! $policy || $policy->revision !== $revision) {
                 $this->fail('شرایط درخواست تغییر کرده یا فعال نیست؛ صفحه را تازه کنید.');
             }
-            $student = User::whereKey($student->id)->lockForUpdate()->firstOrFail();
             if (trim($student->name) !== trim($expectedName) || trim($student->name) === '') {
                 $this->fail('نام حساب تغییر کرده است؛ صفحه را تازه کنید و نام گواهی را بررسی کنید.');
             }
@@ -144,9 +168,9 @@ class Certification
     {
         DB::transaction(function () use ($actor, $request, $revision) {
             $enrollment = $this->locked($request->enrollment);
-            $request = CertificateRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
-            $actor = User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
-            abort_unless($actor->is_active && $actor->id === $enrollment->user_id, 403);
+            $actor = $this->accounts($actor);
+            abort_unless($actor->is_active && $actor->id === (int) $enrollment->user_id, 403);
+            $request = CertificateRequest::whereKey($request->id)->where('enrollment_id', $enrollment->id)->lockForUpdate()->firstOrFail();
             if ($request->status !== 'pending' || $request->revision !== $revision) {
                 $this->fail('فقط درخواست در انتظار بررسی با نسخه تازه قابل انصراف است.');
             }
@@ -161,9 +185,10 @@ class Certification
 
         return DB::transaction(function () use ($admin, $request, $revision, $action, $note) {
             $enrollment = $this->locked($request->enrollment);
-            $request = CertificateRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
+            $admin = $this->administrator($admin, [(int) $enrollment->user_id]);
+            $request = CertificateRequest::whereKey($request->id)->where('enrollment_id', $enrollment->id)->lockForUpdate()->firstOrFail();
             if ($action === 'issue' && $request->status === 'issued') {
-                return CourseCertificate::where('certificate_request_id', $request->id)->firstOrFail();
+                return CourseCertificate::where('certificate_request_id', $request->id)->where('enrollment_id', $enrollment->id)->firstOrFail();
             }
             if ($request->status !== 'pending' || $request->revision !== $revision) {
                 $this->fail('درخواست قبلاً بررسی شده یا نسخه فرم قدیمی است.');
@@ -178,7 +203,6 @@ class Certification
             if ($action !== 'issue') {
                 $this->fail('تصمیم معتبر نیست.');
             }
-            User::whereKey($enrollment->user_id)->lockForUpdate()->firstOrFail();
             $evidence = $this->evidence($enrollment, $request->definition);
             if (! $evidence['eligible'] || CourseCertificate::where('enrollment_id', $enrollment->id)->exists()) {
                 $this->fail('معیارهای همین درخواست برقرار نیست یا گواهی از قبل ثبت شده است.');
@@ -197,9 +221,9 @@ class Certification
     {
         DB::transaction(function () use ($actor, $certificate, $revision, $enabled, $consented) {
             $enrollment = $this->locked($certificate->enrollment);
-            $certificate = CourseCertificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
-            $actor = User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
-            abort_unless($actor->is_active && $actor->id === $enrollment->user_id, 403);
+            $actor = $this->accounts($actor);
+            abort_unless($actor->is_active && $actor->id === (int) $enrollment->user_id, 403);
+            $certificate = CourseCertificate::whereKey($certificate->id)->where('enrollment_id', $enrollment->id)->lockForUpdate()->firstOrFail();
             if ($certificate->revision !== $revision || $certificate->public_enabled === $enabled) {
                 $this->fail('وضعیت انتشار یا نسخه گواهی تغییر کرده است؛ صفحه را تازه کنید.');
             }
@@ -218,8 +242,9 @@ class Certification
     {
         abort_unless($admin->is_active && $admin->hasRole('admin'), 403);
         DB::transaction(function () use ($admin, $certificate, $revision, $reason) {
-            $this->locked($certificate->enrollment);
-            $certificate = CourseCertificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
+            $enrollment = $this->locked($certificate->enrollment);
+            $admin = $this->administrator($admin, [(int) $enrollment->user_id]);
+            $certificate = CourseCertificate::whereKey($certificate->id)->where('enrollment_id', $enrollment->id)->lockForUpdate()->firstOrFail();
             if ($certificate->status !== 'issued' || $certificate->revision !== $revision) {
                 $this->fail('گواهی قبلاً باطل شده یا نسخه فرم قدیمی است.');
             }
