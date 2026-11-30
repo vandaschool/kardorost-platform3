@@ -100,7 +100,7 @@ class CourseDiscountTest extends TestCase
         $service->draft($this->admin, $code, 1, ['kind' => 'percent', 'value' => 25, 'code' => 'FORGED', 'course_id' => 999, 'max_uses' => 999]);
         $this->invalid(fn () => $service->publish($this->admin, $code->fresh(), 2, false));
         $service->publish($this->admin, $code->fresh(), 2, true);
-        $this->assertSame(['kind' => 'percent', 'value' => 25, 'opens_at' => null, 'closes_at' => null], $code->fresh()->draft);
+        $this->assertSame(['kind' => 'percent', 'value' => 25, 'opens_at' => null, 'closes_at' => null, 'payment_plans' => ['full']], $code->fresh()->draft);
         $this->assertSame(['COURSE-101', 8, 2], [$code->fresh()->code, $code->fresh()->max_uses, $code->fresh()->per_user_limit]);
         $this->invalid(fn () => $service->draft($this->admin, $code, 1, ['kind' => 'fixed', 'value' => 1000]));
         $this->invalid(fn () => $service->publish($this->admin, $code->fresh(), 3, true));

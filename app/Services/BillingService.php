@@ -18,9 +18,17 @@ use Illuminate\Validation\ValidationException;
 
 class BillingService
 {
-    public function issue(Enrollment $enrollment, Course $course, Cohort $cohort, string $plan): void
+    public function issue(Enrollment $enrollment, Course $course, Cohort $cohort, string $plan, ?array $discountSchedule = null): void
     {
         if ($enrollment->amount === 0) {
+            return;
+        }
+        if ($discountSchedule !== null) {
+            $schedule = app(DiscountedInstallmentSchedule::class)->validateFrozen($discountSchedule, $course->price, $enrollment->amount, $plan);
+            foreach ($schedule as $line) {
+                Installment::create(['enrollment_id' => $enrollment->id, 'billing_version' => $enrollment->billing_version, 'sequence' => $line['sequence'], 'amount' => $line['amount'], 'due_date' => $line['due_date']]);
+            }
+
             return;
         }
         if ($plan === 'installments') {

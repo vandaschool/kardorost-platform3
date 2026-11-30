@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import CourseBenefitTerms from "./CourseBenefitTerms.vue";
 import Icon from "./Icon.vue";
@@ -18,7 +18,6 @@ watch(
         discount.value = null;
         previewError.value = "";
         checking.value = false;
-        if (form.payment_plan !== "full") form.discount_code = "";
     },
 );
 watch(
@@ -39,7 +38,9 @@ async function preview() {
             "/cohorts/" +
                 props.cohort.id +
                 "/discount-preview?discount_code=" +
-                encodeURIComponent(code),
+                encodeURIComponent(code) +
+                "&payment_plan=" +
+                encodeURIComponent(form.payment_plan),
             { headers: { Accept: "application/json" }, cache: "no-store" },
         );
         const data = await response.json();
@@ -56,6 +57,11 @@ async function preview() {
         if (current === requestNumber) checking.value = false;
     }
 }
+const scheduled = computed(() =>
+    discount.value?.payment_plan === "installments"
+        ? discount.value.schedule
+        : props.cohort.installment_plan,
+);
 const formats = { live: "زنده", recorded: "ویدیویی", hybrid: "ترکیبی" };
 </script>
 <template>
@@ -89,7 +95,7 @@ const formats = { live: "زنده", recorded: "ویدیویی", hybrid: "ترک�
         >
         <details v-if="cohort.installment_enabled" class="checkout-schedule">
             <summary>مبلغ و سررسید اقساط</summary>
-            <p v-for="part in cohort.installment_plan" :key="part.id">
+            <p v-for="part in scheduled" :key="part.sequence">
                 <strong
                     >قسط {{ fa(part.sequence) }} ·
                     {{ money(part.amount) }}</strong
@@ -101,7 +107,7 @@ const formats = { live: "زنده", recorded: "ویدیویی", hybrid: "ترک�
             </p>
         </details>
         <details
-            v-if="coursePrice > 0 && form.payment_plan === 'full'"
+            v-if="coursePrice > 0"
             class="checkout-schedule"
             data-discount-checkout
         >
@@ -131,10 +137,24 @@ const formats = { live: "زنده", recorded: "ویدیویی", hybrid: "ترک�
                 {{ money(discount.discount_amount) }} · مبلغ نهایی
                 {{ money(discount.final_amount) }}
             </p>
+            <div
+                v-if="discount?.payment_plan === 'installments'"
+                data-discount-installments
+            >
+                <p v-for="part in discount.schedule" :key="part.sequence">
+                    قسط {{ fa(part.sequence) }}: {{ money(part.amount) }} ·
+                    {{
+                        part.sequence === 1
+                            ? "هنگام ثبت‌نام"
+                            : dateOnly(part.due_date)
+                    }}
+                </p>
+            </div>
             <p class="caption muted">
-                کد برای پرداخت یکجای شخصی است. این بررسی سهم مصرف را رزرو
-                نمی‌کند؛ مبلغ و امکان استفاده هنگام ثبت‌نام دوباره بررسی و برای
-                همان رزرو ثابت می‌شوند. برای ثبت‌نام بدون کد، آن را پاک کنید.
+                کد برای شیوه پرداخت شخصی انتخاب‌شده بررسی می‌شود. این بررسی سهم
+                مصرف را رزرو نمی‌کند؛ مبلغ و امکان استفاده هنگام ثبت‌نام دوباره
+                بررسی و برای همان رزرو ثابت می‌شوند. برای ثبت‌نام بدون کد، آن را
+                پاک کنید.
             </p>
         </details>
         <CourseBenefitTerms :definition="cohort.consultation_benefit" />

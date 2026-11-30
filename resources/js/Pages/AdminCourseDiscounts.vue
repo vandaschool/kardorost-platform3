@@ -24,6 +24,7 @@ function definition() {
         value: t ? (t.kind === "fixed" ? t.value / 10 : t.value) : "",
         opens_at: tehranInput(t?.opens_at),
         closes_at: tehranInput(t?.closes_at),
+        payment_plans: t?.payment_plans ? [...t.payment_plans] : ["full"],
     };
 }
 const draft = useForm({
@@ -88,8 +89,8 @@ function save() {
             <div>
                 <h1>کدهای تخفیف دوره</h1>
                 <p class="muted">
-                    برای پرداخت یکجای شخصی؛ هر رزرو شرایط ثابت نسخهٔ خودش را
-                    دارد.
+                    شیوه‌های مشمول را در هر نسخه انتخاب کنید؛ هر رزرو شرایط خودش
+                    را دارد.
                 </p>
             </div>
         </section>
@@ -194,6 +195,31 @@ function save() {
                 @submit.prevent="save"
             >
                 <h2>پیش‌نویس شرایط بعدی</h2>
+                <fieldset>
+                    <legend>شیوه‌های پرداخت شخصی مشمول این نسخه</legend>
+                    <label class="check-label"
+                        ><input
+                            name="discount_plan_full"
+                            type="checkbox"
+                            value="full"
+                            v-model="draft.definition.payment_plans"
+                        />پرداخت یکجا</label
+                    >
+                    <label class="check-label"
+                        ><input
+                            name="discount_plan_installments"
+                            type="checkbox"
+                            value="installments"
+                            v-model="draft.definition.payment_plans"
+                        />پرداخت اقساطی با برنامه معتبر و فعال نوبت</label
+                    >
+                    <p class="caption muted">
+                        دست‌کم یک شیوه را انتخاب کنید. در اقساط، مبلغ نهایی به
+                        نسبت مبلغ اقساط تقسیم و تا تومان کامل گرد می‌شود؛ هر قسط
+                        باید دست‌کم یک تومان بماند. مبلغ و سررسید رزرو قبلی
+                        تغییر نمی‌کند.
+                    </p>
+                </fieldset>
                 <label
                     >نوع تخفیف<select
                         name="discount_kind"
@@ -235,7 +261,8 @@ function save() {
                 <p class="caption muted">
                     جای خالی یعنی بدون محدودیت آن سمت بازه. درصد تخفیف تا تومان
                     کامل رو به پایین گرد می‌شود؛ مبلغ نهایی باید مثبت بماند. یک
-                    کد با اقساط، پوشش سازمانی یا کد دیگر جمع نمی‌شود.
+                    کد تنها در شیوه‌های انتخاب‌شده این نسخه قابل استفاده است؛ با
+                    پوشش سازمانی یا کد دیگر جمع نمی‌شود.
                 </p>
                 <p
                     v-for="(error, key) in draft.errors"
@@ -251,6 +278,16 @@ function save() {
             </form>
             <section class="glass panel-card form-stack">
                 <h2>بررسی شرایط ذخیره‌شده</h2>
+                <p v-if="selected.draft">
+                    شیوه‌های مشمول:
+                    {{
+                        (selected.draft.payment_plans ?? ["full"])
+                            .map((plan) =>
+                                plan === "full" ? "یکجا" : "اقساطی",
+                            )
+                            .join("، ")
+                    }}
+                </p>
                 <template v-if="selected.draft"
                     ><p>
                         {{
@@ -363,6 +400,16 @@ function save() {
                     :data-discount-version="version.number"
                 >
                     <h3>نسخه {{ fa(version.number) }}</h3>
+                    <p>
+                        شیوه‌های مشمول:
+                        {{
+                            (version.definition.terms.payment_plans ?? ["full"])
+                                .map((plan) =>
+                                    plan === "full" ? "یکجا" : "اقساطی",
+                                )
+                                .join("، ")
+                        }}
+                    </p>
                     <p>{{ dateTime(version.published_at) }}</p>
                     <p>
                         {{

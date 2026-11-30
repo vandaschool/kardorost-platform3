@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,7 +60,7 @@ class CourseDiscountController extends Controller
 
     public function preview(Request $request, Cohort $cohort, CourseDiscounts $service): JsonResponse
     {
-        $data = $request->validate(['discount_code' => 'required|string|max:32']);
+        $data = $request->validate(['discount_code' => 'required|string|max:32', 'payment_plan' => 'sometimes|in:full,installments']);
         $actorId = $request->user()->id;
         $quote = DB::transaction(function () use ($actorId, $cohort, $service, $data) {
             $cohort = Cohort::whereKey($cohort->id)->lockForUpdate()->firstOrFail();
@@ -69,13 +70,16 @@ class CourseDiscountController extends Controller
             abort_unless($actor->is_active && $actor->phone_verified_at && $actor->hasRole('student') && $cohort->registration_open && $course->is_published, 403);
             $canonical = $service->normalize($data['discount_code']);
             if ($existing && ($existing->status === 'active' || ($existing->status === 'pending_payment' && $existing->expires_at?->isFuture()))) {
+                if ($existing->payment_plan !== ($data['payment_plan'] ?? 'full')) {
+                    throw ValidationException::withMessages(['discount_code' => 'شیوه پرداخت این رزرو قبلاً ثبت شده است.']);
+                }
                 $service->reusable($existing, $canonical);
 
                 return $service->summary($existing);
             }
-            $quote = $service->quoteLocked($actor, $course, $canonical ?? '', 'full');
+            $quote = $service->quoteLocked($actor, $course, $canonical ?? '', $data['payment_plan'] ?? 'full', $cohort);
 
-            return ['code' => $quote['code']->code, 'version' => $quote['version']->number, 'base_amount' => $quote['base_amount'], 'discount_amount' => $quote['discount_amount'], 'final_amount' => $quote['final_amount']];
+            return ['code' => $quote['code']->code, 'version' => $quote['version']->number, 'payment_plan' => $quote['payment_plan'], 'schedule' => $quote['schedule'], 'base_amount' => $quote['base_amount'], 'discount_amount' => $quote['discount_amount'], 'final_amount' => $quote['final_amount']];
         }, 3);
 
         return response()->json(['quote' => $quote])->withHeaders(['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex, nofollow']);
