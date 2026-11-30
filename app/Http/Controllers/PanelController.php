@@ -46,11 +46,20 @@ class PanelController extends Controller
 
     public function dashboard(Request $request, string $role): Response
     {
-        $enrollments = Enrollment::where('user_id', $request->user()->id)->with('course', 'cohort', 'organizationLicense:id,organization_id', 'organizationLicense.organization:id,name')->latest()->get();
+        if ($role === 'student') {
+            return DB::transaction(function () use ($request) {
+                $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+                abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('student'), 403);
+                $counts = Enrollment::where('user_id', $actor->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+                $previews = Enrollment::where('user_id', $actor->id)->where('status', 'active')->with('course:id,title', 'cohort:id,title')->orderByDesc('id')->limit(3)->get(['id', 'course_id', 'cohort_id'])->map(fn ($enrollment) => ['id' => $enrollment->id, 'status' => 'active', 'course' => ['title' => $enrollment->course->title], 'cohort' => ['title' => $enrollment->cohort->title]])->all();
 
-        return Inertia::render('Dashboard', ['role' => $role, 'enrollments' => $role === 'student' ? $enrollments : [],
+                return Inertia::render('Dashboard', ['role' => 'student', 'enrollments' => $previews, 'courses' => [], 'stats' => ['courses' => (int) $counts->sum(), 'active' => (int) ($counts['active'] ?? 0), 'pending' => (int) ($counts['pending_payment'] ?? 0)]]);
+            }, 3);
+        }
+
+        return Inertia::render('Dashboard', ['role' => $role, 'enrollments' => [],
             'stats' => match ($role) {
-                'admin' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()], 'coach' => ['courses' => Course::where('coach_id', $request->user()->id)->count()],default => ['courses' => $enrollments->where('status', 'active')->count()]
+                'admin' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()], 'coach' => ['courses' => Course::where('coach_id', $request->user()->id)->count()],default => ['courses' => 0]
             },
             'courses' => $role === 'coach' ? Course::where('coach_id', $request->user()->id)->get() : [],
         ]);

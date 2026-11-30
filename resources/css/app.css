@@ -615,7 +615,7 @@ svg {
     position: relative;
     overflow: hidden;
 }
-.hero-art svg {
+.hero-art > svg {
     width: 90%;
     max-width: 330px;
     height: 260px;
@@ -1424,7 +1424,7 @@ td {
     .today {
         display: none;
     }
-    .hero-art svg {
+    .hero-art > svg {
         height: 230px;
     }
 }
@@ -1565,7 +1565,7 @@ td {
         margin-top: -13px;
         justify-content: flex-end;
     }
-    .hero-art svg {
+    .hero-art > svg {
         width: 210px;
         height: 175px;
         transform: rotate(-12deg);
