@@ -1,5 +1,5 @@
 {
-  "phase": "versioned-consented-course-reviews",
+  "phase": "current-survey-management-and-report-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -456,7 +456,8 @@
     "explicit-versioned-ordered-article-series",
     "local-vfs-container-capacity-preflight",
     "immutable-contextual-discussion-replies",
-    "versioned-consented-moderated-course-reviews"
+    "versioned-consented-moderated-course-reviews",
+    "current-survey-management-and-report-authorization"
   ],
   "tests": {
     "postgresql": {
@@ -1198,7 +1199,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase99_course_reviews_native_complete_PR_merge_then_next_independent_scope_phase96_PR92_still_capacity_blocked",
+    "current_work": "phase100_survey_current_authorization_native_complete_PR_merge_then_discount_codes_101_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -1383,9 +1384,9 @@
   "discussion_attachment_production_acceptance_scope": "Guarded four-user production/debug-false image:27 refusal cases +3 specific validation guards, 90 total combined authorization refusals, opened private stream bytes and encrypted bound metadata, idempotent upload, current student/staff roles/eligibility/assignment, hidden content, byte/cipher substitution, active owner withdrawal after role loss, retained history/bytes, precise owned temporary-file cleanup after outer rollback; actual persistent software-only UI fixture with1active and1withdrawn PDF, exact cipher/consent/hash/enrollment/revision-history equality on independent restore, no financial rows changed and no republishing; four browser groups across pre-backup and restored workers stopped/running all12 pass",
   "public_rich_text_editor_scope": "typed_document_v1_heading_h2_h3_paragraph_bold_italic_lists_quote_divider_safe_web_internal_links_text_only_paste_escaped_static_public_and_history_rendering_http_run_whitespace_preserved_no_raw_HTML_execution_immutable_legacy_and_rich_publications_schedules; approved_library_images_and_text_only_drop",
   "current_work": {
-    "completed_phase": 98,
-    "next_phase": 100,
-    "next_scope": "remaining_independent_blueprint_work_after_course_reviews_merge_96_recovery_blocked",
+    "completed_phase": 99,
+    "next_phase": 101,
+    "next_scope": "versioned_admin_course_discount_codes_and_frozen_personal_full_payment_quotes",
     "current_runtime_environment_private_path": "/tmp/kardorost-compose-restored-phase94.env",
     "restored_project": "kardorost-validation-restore-4cc63873",
     "source_environment_private_path": "/tmp/kardorost-compose-upgraded-phase94.env",
@@ -1416,11 +1417,11 @@
       92
     ],
     "cold_images_restore": "Read each phase metadata archive_format first: gzip uses gzip-decompress-to-docker-load as before; xz-stream-pack-v1 uses KARDOROST_LEASE_OWNER=current_owner python3 /workspace/work/kardorost-cold-image-packs.py load PHASE; helper validates archive and selected original tarSHA and loads exact original imageIDs. All17phase pairs retained, packaging maychange without changing raw Docker-save bytes.",
-    "native_test_postgresql": "only_owned55432_restored1852files_from_level9_98_then_stopped_and_preserved1313files_in_verified99archive31121308bytes",
-    "node_dependencies": "8620entries_exact_original90_archive_manifest99_preserved_no_dependencies_added",
-    "resume": "Phase99 native course reviews complete SQLite57/382 PG60/401 incl3realraces browser8048positive+readonlypassed2pub3sub2withdrawrev12ownerroleorg_admin_accessrev2; fourimagesviewed/Pint/build/dates6passed. PR/merge then directly next independent scope. Node original90archive/manifest99; preserve smallPrettiercache before restore. PG only55432 stopped archive99_1313files_31121308bytes; readcurrentmanifests, sixolderPGarchiveslevel9same_raw_tar. Phase96 draftPR92 incomplete with old11domain/private/auditproof andGPGretained; series/UI/45groupsnotrun; eightoutsidecopies870699008bytes cleanuppermissionstillunanswered, no bypass/globalprune. Onlysource4ccPGalive; b527app/webimages notcurrent code/schema59; freshselectedrevisionbuildonlyaftercapacityguardpasses. All financial/learningfixtures/backups/volumesretained; live/allmodules/publicdeployfalse.",
+    "native_test_postgresql": "only55432_restored1313files_from99_then_stopped_and_preserved1313verifiedfiles_archive100_31549413bytes",
+    "node_dependencies": "8620original_entries_restored_dates_build_then_preserved_original90archive_manifest100_no_dependency_change",
+    "resume": "Phase100 native complete SQLite49/401 PG59/441 includes18newauthorizationcases+10actualraces. Browser8049positive+completedreadonlypassed: 5fakeusers1course2freeenrol1survey1pub1submittedresponse; admincreate/draft/publish/receivingclose_reopen/newstartclose; Coachassignment+rolesrev1to3restored; pubrev3accepting, surveyrev4unavailable, responsefinalrev3. Allsurvey/audit/roles/nonCMSsnapshotunchangedreadonly, CSVprivatecheckedonlypositive; 2mobileimagesviewed. Pint/dates6/buildpassed. PRmerge then independent101code_discount_scope; no live/allmodulesclaim. Node original90archive_manifest100 withonlysmallPrettiercachepotentiallyunder node_modules; PG55432 stopped archive100_1313files_31549413bytes. Phase96draftPR92notcomplete: series45groupsnotrun, currentcode/schema59notinb527images; needcapacity+newrevisionbuild. Eightoutsidecopiescleanuppermissionunanswered, no bypass/globalprune. Allbackups/volumes/oldsyntheticfixturesretained.",
     "lease_owner": "automation-20261129T193029Z-72f0e111",
-    "in_progress_phase": 99,
+    "in_progress_phase": 100,
     "phase84_pr": 80,
     "phase84_merge": "a22ff27a9dbce50a72a8ad17abde4570b66e496e",
     "runtime_services": "only_source_postgres_4cc63873_running_app_web_workers_stopped_volumes_retained",
@@ -1474,7 +1475,9 @@
     "phase94_pr": 90,
     "phase94_merge": "d75729df2573e0e8de6b8a1ed990dbd6f1391061",
     "native_phase95_browser_database": "/tmp/kardorost-content-series-browser.sqlite",
-    "native_phase95_browser_port": 8046
+    "native_phase95_browser_port": 8046,
+    "phase99_pr": 95,
+    "phase99_merge": "bbb82bed3213e6042a43479e66a999b1fc783888"
   },
   "rich_content_production_acceptance_complete": true,
   "rich_content_production_acceptance_scope": "real387aa61_image_same_volume_upgrade_and_independent_fd526bbb_GPG_PG17_restore_exact_publications_private_draft_cancelled_schedule_definition_status_hashes_and_financial_rows_no_republishing_real_toolbar_whitespace_plain_paste_conversion_and_student403_all15_browser_groups",
@@ -1672,7 +1675,6 @@
     "last_merged_pr": 94,
     "scope": "one_review_per_student_and_course_active_verified_student_enrollment_required_private_encrypted_draft_explicit_chosen_display_name_no_auto_account_name_integer1to5_rating_plain_body_explicit_owner_public_consent_versioned_submission_full_admin_review_immutable_source_bound_publication_owner_or_admin_withdraw_current_eligibility_and_course_visibility_public_only_valid_snapshot_count_mean12pagination_no_paid_or_official_verified_badge",
     "pending": [
-      "PR_and_merge",
       "actual_current_image_recovery_acceptance_pending_safe_capacity"
     ],
     "native_resources": {
@@ -1718,7 +1720,70 @@
       "external_requests": 0,
       "all_review_rows_history_audit_and_seven_nonCMS_tables_unchanged_on_readonly_replay": true,
       "four_screenshots_viewed": true
+    },
+    "pr": 95,
+    "merge": "bbb82bed3213e6042a43479e66a999b1fc783888"
+  },
+  "course_reviews_scope": "one_review_per_student_and_course_active_verified_student_enrollment_required_private_encrypted_draft_explicit_chosen_display_name_no_auto_account_name_integer1to5_rating_plain_body_explicit_owner_public_consent_versioned_submission_full_admin_review_immutable_source_bound_publication_owner_or_admin_withdraw_current_eligibility_and_course_visibility_public_only_valid_snapshot_count_mean12pagination_no_paid_or_official_verified_badge",
+  "phase100_validation": {
+    "complete": true,
+    "scope": "reload_current_active_admin_under_parent_locks_for_five_survey_management_writes_and_current_actor_course_assignment_for_private_reports_keep_enrollment_before_actor_before_response_order",
+    "pending": [
+      "PR_and_merge",
+      "actual_current_image_recovery_acceptance_pending_safe_capacity"
+    ],
+    "base_merge": "bbb82bed3213e6042a43479e66a999b1fc783888",
+    "schema_migrations": 59,
+    "tests": {
+      "sqlite_tests": 49,
+      "sqlite_assertions": 401,
+      "postgres_tests": 59,
+      "postgres_assertions": 441,
+      "new_current_authorization_cases": 18,
+      "new_actual_postgres_races": 10,
+      "pre_fix_regression_failures_reproduced": 7,
+      "pint": "passed",
+      "syntax_and_diff": "passed",
+      "date_tests": 6,
+      "build": "passed",
+      "full_suite_rerun": false,
+      "full_suite_baseline_phase": 73
+    },
+    "browser": {
+      "port": 8049,
+      "database": "/tmp/kardorost-survey-authorization-browser.sqlite",
+      "positive": "passed",
+      "completed_readonly_replay": "passed",
+      "synthetic_users": 5,
+      "free_enrollments": 2,
+      "survey_count": 1,
+      "publication_count": 1,
+      "submitted_response_count": 1,
+      "actual_management_flows": [
+        "create",
+        "draft",
+        "publish",
+        "receiving_close_and_reopen",
+        "disable_new_starts"
+      ],
+      "actual_coach_assignment_and_role_loss_and_restore": true,
+      "private_CSV_positive_verified": true,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "external_requests": 0,
+      "two_screenshots_viewed": true,
+      "readonly_all_survey_history_permissions_audit_and_seven_nonCMS_tables_unchanged": true
+    },
+    "native_resources": {
+      "node": "8620original_entries_restored_dates_build_then_preserved_original90archive_manifest100_no_dependency_change",
+      "postgres": "only55432_restored1313files_from99_then_stopped_and_preserved1313verifiedfiles_archive100_31549413bytes",
+      "current_manifests": "/tmp/kardorost-phase100-native-node-manifest.json_and_/tmp/kardorost-phase100-native-postgres-manifest.json"
     }
   },
-  "course_reviews_scope": "one_review_per_student_and_course_active_verified_student_enrollment_required_private_encrypted_draft_explicit_chosen_display_name_no_auto_account_name_integer1to5_rating_plain_body_explicit_owner_public_consent_versioned_submission_full_admin_review_immutable_source_bound_publication_owner_or_admin_withdraw_current_eligibility_and_course_visibility_public_only_valid_snapshot_count_mean12pagination_no_paid_or_official_verified_badge"
+  "survey_current_authorization_complete": true,
+  "survey_current_authorization_production_acceptance_complete": false
 }

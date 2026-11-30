@@ -22,9 +22,12 @@ class CourseSurveys
         throw ValidationException::withMessages(['survey' => $message]);
     }
 
-    private function admin(User $user): void
+    private function admin(User $user): User
     {
+        $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
         abort_unless($user->is_active && $user->hasRole('admin'), 403);
+
+        return $user;
     }
 
     private function audit(User $user, string $action, string $type, int $id): void
@@ -50,10 +53,10 @@ class CourseSurveys
 
     public function create(User $user, Cohort $cohort, string $title): CourseSurvey
     {
-        $this->admin($user);
 
         return DB::transaction(function () use ($user, $cohort, $title) {
             $this->parents($cohort);
+            $user = $this->admin($user);
             $survey = CourseSurvey::create(['cohort_id' => $cohort->id, 'title' => $title]);
             $this->audit($user, 'survey.created', 'course_survey', $survey->id);
 
@@ -63,10 +66,10 @@ class CourseSurveys
 
     public function draft(User $user, CourseSurvey $survey, int $revision, array $input): void
     {
-        $this->admin($user);
         $definition = $this->definition($input);
         DB::transaction(function () use ($user, $survey, $revision, $definition) {
             $this->parents($survey->cohort);
+            $user = $this->admin($user);
             $survey = CourseSurvey::whereKey($survey->id)->lockForUpdate()->firstOrFail();
             if ($survey->revision !== $revision) {
                 $this->fail('پیش‌نویس تغییر کرده است؛ صفحه را تازه کنید.');
@@ -78,10 +81,10 @@ class CourseSurveys
 
     public function publish(User $user, CourseSurvey $survey, int $revision, ?string $opens, ?string $closes): SurveyPublication
     {
-        $this->admin($user);
 
         return DB::transaction(function () use ($user, $survey, $revision, $opens, $closes) {
             $this->parents($survey->cohort);
+            $user = $this->admin($user);
             $survey = CourseSurvey::whereKey($survey->id)->lockForUpdate()->firstOrFail();
             if ($survey->revision !== $revision || ! $survey->draft) {
                 $this->fail('پیش‌نویس معتبر و نسخه فعلی لازم است.');
@@ -106,9 +109,9 @@ class CourseSurveys
 
     public function availability(User $user, CourseSurvey $survey, int $revision, bool $available): void
     {
-        $this->admin($user);
         DB::transaction(function () use ($user, $survey, $revision, $available) {
             $this->parents($survey->cohort);
+            $user = $this->admin($user);
             $survey = CourseSurvey::whereKey($survey->id)->lockForUpdate()->firstOrFail();
             if ($survey->revision !== $revision || ($available && ! $survey->current_version)) {
                 $this->fail('نسخه معتبر انتشار و فرم تازه لازم است.');
@@ -120,9 +123,9 @@ class CourseSurveys
 
     public function receiving(User $user, SurveyPublication $publication, int $revision, bool $accepting, array $schedule = []): void
     {
-        $this->admin($user);
         DB::transaction(function () use ($user, $publication, $revision, $accepting, $schedule) {
             $this->parents($publication->survey->cohort);
+            $user = $this->admin($user);
             $publication = SurveyPublication::whereKey($publication->id)->lockForUpdate()->firstOrFail();
             if ($publication->revision !== $revision) {
                 $this->fail('وضعیت دریافت تغییر کرده است؛ صفحه را تازه کنید.');
@@ -150,13 +153,13 @@ class CourseSurveys
         return DB::transaction(function () use ($user, $publication) {
             $survey = $publication->survey;
             $this->parents($survey->cohort);
-            $survey = CourseSurvey::whereKey($survey->id)->lockForUpdate()->firstOrFail();
-            $publication = SurveyPublication::whereKey($publication->id)->lockForUpdate()->firstOrFail();
             $enrollment = Enrollment::where('cohort_id', $survey->cohort_id)->where('user_id', $user->id)->lockForUpdate()->first();
             abort_unless($enrollment, 403);
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $this->student($user, $enrollment);
-            $existing = SurveyResponse::where('survey_publication_id', $publication->id)->where('enrollment_id', $enrollment->id)->first();
+            $survey = CourseSurvey::whereKey($survey->id)->lockForUpdate()->firstOrFail();
+            $publication = SurveyPublication::whereKey($publication->id)->lockForUpdate()->firstOrFail();
+            $existing = SurveyResponse::where('survey_publication_id', $publication->id)->where('enrollment_id', $enrollment->id)->lockForUpdate()->first();
             if ($existing) {
                 return $existing;
             }
@@ -220,11 +223,11 @@ class CourseSurveys
         DB::transaction(function () use ($user, $response, $revision, $input, $final) {
             $publication = $response->publication;
             $this->parents($publication->survey->cohort);
-            $publication = SurveyPublication::whereKey($publication->id)->lockForUpdate()->firstOrFail();
             $enrollment = Enrollment::whereKey($response->enrollment_id)->lockForUpdate()->firstOrFail();
-            $response = SurveyResponse::whereKey($response->id)->lockForUpdate()->firstOrFail();
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $this->student($user, $enrollment);
+            $publication = SurveyPublication::whereKey($publication->id)->lockForUpdate()->firstOrFail();
+            $response = SurveyResponse::whereKey($response->id)->lockForUpdate()->firstOrFail();
             if ($final && $response->status === 'submitted') {
                 return;
             }
@@ -241,7 +244,20 @@ class CourseSurveys
 
     public function report(User $user, SurveyPublication $publication, ?string $commentKey = null, int $page = 1): array
     {
-        app(LearningAccess::class)->manage($user, $publication->survey->cohort->course);
+        return DB::transaction(function () use ($user, $publication, $commentKey, $page) {
+            $source = SurveyPublication::with('survey.cohort')->findOrFail($publication->id);
+            $course = Course::whereKey($source->survey->cohort->course_id)->sharedLock()->firstOrFail();
+            Cohort::whereKey($source->survey->cohort_id)->sharedLock()->firstOrFail();
+            $user = User::whereKey($user->id)->sharedLock()->firstOrFail();
+            app(LearningAccess::class)->manage($user, $course);
+            $publication = SurveyPublication::whereKey($publication->id)->sharedLock()->firstOrFail();
+
+            return $this->reportData($publication, $commentKey, $page);
+        }, 3);
+    }
+
+    private function reportData(SurveyPublication $publication, ?string $commentKey, int $page): array
+    {
         $definition = $publication->definition;
         $statistics = [];
         foreach ($definition['questions'] as $question) {
