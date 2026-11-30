@@ -51,8 +51,8 @@ class SurveyExports
                 $courseId = $publication->survey->cohort->course_id;
                 $course = Course::whereKey($courseId)->sharedLock()->firstOrFail();
                 $cohort = Cohort::whereKey($cohortId)->sharedLock()->firstOrFail();
-                $current = SurveyPublication::whereKey($publication->id)->sharedLock()->firstOrFail();
                 $user = User::whereKey($actor->id)->sharedLock()->firstOrFail();
+                $current = SurveyPublication::whereKey($publication->id)->sharedLock()->firstOrFail();
                 app(LearningAccess::class)->manage($user, $course);
                 $definition = $current->definition;
                 if (! in_array($dataset, ['summary', 'comments', 'responses'], true)
