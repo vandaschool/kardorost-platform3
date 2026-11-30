@@ -1,5 +1,5 @@
 {
-  "phase": "reviewed-revision-and-source-guarded-course-coach-assignment",
+  "phase": "bounded-stable-admin-course-organization-directories",
   "completed": [
     "phone-verification",
     "password-login",
@@ -478,7 +478,8 @@
     "actor-scoped-idempotent-reviewed-course-and-first-cohort-creation",
     "certificate-mutations-current-authorization-and-parent-binding",
     "certificate-private-reads-current-authority-and-serialized-consent-verification",
-    "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry"
+    "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry",
+    "bounded-stable-filterable-admin-course-and-organization-directories-with-current-private-reader-authority"
   ],
   "tests": {
     "postgresql": {
@@ -1254,7 +1255,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase102_PR98_merged_ec52c61_phase103_course_FAQ_in_progress_phase96_PR92_capacity_blocked",
+    "current_work": "phase112_validated_PR_merge_pending_then_next_independent_panel_work_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -3029,8 +3030,131 @@
       "unchanged_package_lock": true,
       "Node_source_archived_after_full_verification": true
     },
-    "PR_pending": true
+    "PR_pending": false,
+    "merge": {
+      "pr": 107,
+      "head": "f4f21916be7fe62697b366dc95d3b605e7d6309f",
+      "sha": "6b73575076940969a14d46bf3f6cc3e70f6e3293",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
   },
   "course_coach_assignment_review_complete": true,
-  "course_coach_assignment_production_acceptance_complete": false
+  "course_coach_assignment_production_acceptance_complete": false,
+  "phase112": {
+    "complete": true,
+    "base_merge": "6b73575076940969a14d46bf3f6cc3e70f6e3293",
+    "scope": "bounded_stable_admin_course_and_organization_lists_with_literal_search_validated_filters_and_current_private_reader_authority_preserving_existing_forms_and_records",
+    "pending": [
+      "PR_merge"
+    ],
+    "schema_change_planned": false,
+    "PR_pending": true,
+    "validation": {
+      "red_SQLite": {
+        "tests": 33,
+        "passed": 3,
+        "failed": 30
+      },
+      "SQLite_related": {
+        "tests": 100,
+        "assertions": 631
+      },
+      "PostgreSQL_related": {
+        "tests": 107,
+        "assertions": 676
+      },
+      "new_actual_races": 7,
+      "race_poll_refinement_subset": {
+        "tests": 7,
+        "assertions": 45,
+        "not_added_to_total": true
+      },
+      "Pint": true,
+      "date_tests": 6,
+      "build": true,
+      "full_php_suite_last_baseline": 73,
+      "syntax_PHP_files": 4,
+      "syntax_browser_JS": true,
+      "diff": true,
+      "feature_format_subset": {
+        "tests": 33,
+        "assertions": 368,
+        "not_added_to_distinct_total": true
+      },
+      "initial_PG_fixture_failure": {
+        "tests": 107,
+        "passed": 106,
+        "failed": 1,
+        "accepted": false,
+        "cause": "request_rebinding_overwrote_user_resolver_fixed_before_actual_backend_Lock_proof_added"
+      }
+    },
+    "browser": {
+      "passed": true,
+      "synthetic_users": 7,
+      "initial_courses_and_organizations": 41,
+      "final_courses_and_organizations": 42,
+      "reviewed_drafts_preserved_after_search_and_page2": true,
+      "each_create_ledger": 1,
+      "independent_hashes": 16,
+      "old_prefix_hashes": 5,
+      "external_requests": 0,
+      "completed_readonly": true,
+      "pages_before_create": [
+        20,
+        20,
+        1
+      ],
+      "pages_final": [
+        20,
+        20,
+        2
+      ],
+      "literal_filters_persian_ids_empty_and_out_of_range": true,
+      "roles_GET_403": 3,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "mobile_images_viewed": 4,
+      "actual_funds_or_official_credentials": false,
+      "initial_fixture_pivot_error_preserved_in_separate_failed_DB": true,
+      "Inertia_version_header_helper_fixed_without_data_reset": true,
+      "prior111_readonly": {
+        "passed": true,
+        "courses": 2,
+        "assignment_states": 1,
+        "assignment_revision": 3,
+        "assignment_audits": 3,
+        "independent_hashes": 16,
+        "source_state_audit_roles_and_second_course_unchanged": true,
+        "no_migration_reset": true
+      }
+    },
+    "native_resources": {
+      "PG_manifest": "/tmp/kardorost-phase112-native-postgres-manifest.json",
+      "Node_manifest": "/tmp/kardorost-phase112-native-node-manifest.json",
+      "PG_restored_from": "111-final",
+      "PG_files": 1217,
+      "PG_archive_bytes": 8494944,
+      "all_files_SHA_size_modes_verified_before_source_removal": true,
+      "only_owned_native_PG55432_stopped": true,
+      "Node_entries": 8620,
+      "original_phase90_archive_reused": true,
+      "package_lock_unchanged": true,
+      "small_caches_preserved": true
+    },
+    "schema": 67,
+    "new_feature_tests": 33,
+    "new_actual_PG_races": 7,
+    "snapshot_tables": 17,
+    "primary_rows_per_page": 20,
+    "nested_cohorts_and_active_coach_chooser_not_fully_bounded": true
+  },
+  "admin_course_organization_directories_complete": true,
+  "admin_course_organization_directories_production_acceptance_complete": false
 }

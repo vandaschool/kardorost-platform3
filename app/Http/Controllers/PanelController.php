@@ -10,11 +10,13 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\CourseCoachAssignments;
 use App\Services\LearningProgress;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -83,20 +85,91 @@ class PanelController extends Controller
         return back()->with('success', 'رمز عبور تغییر کرد و نشست‌های دیگر بسته شدند.');
     }
 
+    private function directoryFilters(Request $request, string $section): array
+    {
+        $digits = array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), str_split('01234567890123456789'));
+        foreach (['id', 'coach_id', 'stage', 'page'] as $field) {
+            $value = $request->input($field);
+            if (is_string($value)) {
+                $request->merge([$field => strtr(trim($value), $digits)]);
+            }
+        }
+        $rules = ['q' => 'nullable|string|max:150', 'id' => 'nullable|integer|min:1', 'page' => 'nullable|integer|between:1,1000000'];
+        $rules = [...$rules, ...($section === 'courses'
+            ? ['stage' => 'nullable|in:1,2,3', 'publication' => 'nullable|in:all,published,draft', 'assignment' => 'nullable|in:all,assigned,unassigned,unavailable', 'coach_id' => 'nullable|integer|min:1']
+            : ['type' => 'nullable|in:all,company,university', 'status' => 'nullable|in:all,active,suspended'])];
+        $data = $request->validate($rules, [], ['q' => 'عبارت جست‌وجو', 'id' => 'شناسه', 'page' => 'شماره صفحه', 'stage' => 'مرحله', 'publication' => 'وضعیت انتشار', 'assignment' => 'وضعیت مربی', 'coach_id' => 'شناسه مربی', 'type' => 'نوع سازمان', 'status' => 'وضعیت سازمان']);
+        $query = (string) ($data['q'] ?? '');
+        if (! mb_check_encoding($query, 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/u', $query)) {
+            throw ValidationException::withMessages(['q' => 'متن جست‌وجوی معتبر وارد کنید.']);
+        }
+        $filters = ['q' => trim($query), 'id' => isset($data['id']) && $data['id'] !== '' ? (string) (int) $data['id'] : ''];
+
+        return [...$filters, ...($section === 'courses'
+            ? ['stage' => isset($data['stage']) && $data['stage'] !== '' ? (string) (int) $data['stage'] : '', 'publication' => $data['publication'] ?? 'all', 'assignment' => $data['assignment'] ?? 'all', 'coach_id' => isset($data['coach_id']) && $data['coach_id'] !== '' ? (string) (int) $data['coach_id'] : '']
+            : ['type' => $data['type'] ?? 'all', 'status' => $data['status'] ?? 'all'])];
+    }
+
+    private function directoryText(Builder $query, string $column, string $value): void
+    {
+        if ($value !== '') {
+            $literal = strtr(mb_strtolower($value, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']);
+            $query->whereRaw("lower({$column}) like ? escape '!'", ['%'.$literal.'%']);
+        }
+    }
+
     public function admin(Request $request, string $section = 'courses'): Response
     {
-        abort_unless(in_array($section, ['courses', 'organizations']), 404);
+        abort_unless(in_array($section, ['courses', 'organizations'], true), 404);
 
-        $available = $section === 'courses' && Schema::hasTable('course_coach_states');
-        $courses = $section === 'courses' ? Course::with('cohorts.installmentPlan', 'cohorts.consultationBenefit')->when($available, fn ($query) => $query->with('coachAssignmentState'))->latest()->get()->map(function (Course $course) use ($available) {
-            $data = $course->toArray();
-            unset($data['coach_assignment_state']);
+        return DB::transaction(function () use ($request, $section) {
+            $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+            abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('admin'), 403);
+            $filters = $this->directoryFilters($request, $section);
+            $query = $section === 'courses' ? Course::query() : Organization::query();
+            $this->directoryText($query, $section === 'courses' ? 'title' : 'name', $filters['q']);
+            if ($filters['id'] !== '') {
+                $query->whereKey((int) $filters['id']);
+            }
+            $available = $section === 'courses' && Schema::hasTable('course_coach_states');
+            if ($section === 'courses') {
+                $query->with('cohorts.installmentPlan', 'cohorts.consultationBenefit')->when($available, fn ($builder) => $builder->with('coachAssignmentState'));
+                if ($filters['stage'] !== '') {
+                    $query->where('stage', (int) $filters['stage']);
+                }
+                if ($filters['publication'] !== 'all') {
+                    $query->where('is_published', $filters['publication'] === 'published');
+                }
+                if ($filters['coach_id'] !== '') {
+                    $query->where('coach_id', (int) $filters['coach_id']);
+                }
+                if ($filters['assignment'] === 'unassigned') {
+                    $query->whereNull('coach_id');
+                } elseif ($filters['assignment'] === 'assigned') {
+                    $query->whereNotNull('coach_id');
+                } elseif ($filters['assignment'] === 'unavailable') {
+                    $query->whereNotNull('coach_id')->whereDoesntHave('coach', fn ($coach) => $coach->where('is_active', true)->whereHas('roles', fn ($role) => $role->where('key', 'coach')));
+                }
+            } else {
+                $query->withCount('members');
+                foreach (['type', 'status'] as $field) {
+                    if ($filters[$field] !== 'all') {
+                        $query->where($field, $filters[$field]);
+                    }
+                }
+            }
+            $appends = array_filter($filters, fn ($value, $key) => $value !== '' && (! in_array($key, ['publication', 'assignment', 'type', 'status'], true) || $value !== 'all'), ARRAY_FILTER_USE_BOTH);
+            $page = $query->orderByDesc('id')->paginate(20)->appends($appends);
+            $rows = $page->getCollection()->map(function ($row) use ($section, $available) {
+                $data = $row->toArray();
+                unset($data['coach_assignment_state']);
 
-            return [...$data, 'coach_assignment' => app(CourseCoachAssignments::class)->editor($course, $available)];
-        }) : [];
+                return $section === 'courses' ? [...$data, 'coach_assignment' => app(CourseCoachAssignments::class)->editor($row, $available)] : $data;
+            })->all();
 
-        return Inertia::render('Admin', ['section' => $section, 'courses' => $courses,
-            'organizations' => $section === 'organizations' ? Organization::withCount('members')->latest()->get() : [],
-            'coaches' => $section === 'courses' ? User::where('is_active', true)->whereHas('roles', fn ($q) => $q->where('key', 'coach'))->get(['id', 'name']) : []]);
+            return Inertia::render('Admin', ['section' => $section, 'courses' => $section === 'courses' ? $rows : [], 'organizations' => $section === 'organizations' ? $rows : [],
+                'coaches' => $section === 'courses' ? User::where('is_active', true)->whereHas('roles', fn ($role) => $role->where('key', 'coach'))->orderBy('id')->get(['id', 'name']) : [],
+                'filters' => $filters, 'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'first_page_url' => $page->url(1), 'prev_page_url' => $page->previousPageUrl(), 'next_page_url' => $page->nextPageUrl()]]);
+        }, 3);
     }
 }

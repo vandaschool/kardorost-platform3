@@ -1,22 +1,67 @@
 <script setup>
-import { Head, Link, useForm } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { Head, Link, router, useForm } from "@inertiajs/vue3";
+import { computed, ref, watch } from "vue";
 import Shell from "../Layouts/Shell.vue";
 import Icon from "../Components/Icon.vue";
 import Empty from "../Components/Empty.vue";
 import CourseBenefitEditor from "../Components/CourseBenefitEditor.vue";
 import BillingPlanEditor from "../Components/BillingPlanEditor.vue";
 import CourseCoachEditor from "../Components/CourseCoachEditor.vue";
+import Pagination from "../Components/Pagination.vue";
 const props = defineProps({
     section: String,
     courses: Array,
     organizations: Array,
     coaches: Array,
+    filters: Object,
+    pagination: Object,
 });
 const labels = {
     courses: "مدیریت دوره‌ها",
     organizations: "دانشگاه‌ها و شرکت‌ها",
 };
+const directoryPath = computed(() =>
+    props.section === "courses" ? "/admin/courses" : "/admin/organizations",
+);
+const filters = useForm({ ...props.filters });
+const filtered = computed(() =>
+    Object.entries(props.filters || {}).some(
+        ([key, value]) =>
+            value != null &&
+            value !== "" &&
+            !(
+                ["publication", "assignment", "type", "status"].includes(key) &&
+                value === "all"
+            ),
+    ),
+);
+const missingCoachFilter = computed(
+    () =>
+        filters.coach_id &&
+        !props.coaches.some(
+            (coach) => String(coach.id) === String(filters.coach_id),
+        ),
+);
+watch(
+    () => props.filters,
+    (next) => {
+        filters.defaults(next);
+        Object.assign(filters, next);
+    },
+);
+function search() {
+    filters.get(directoryPath.value, {
+        preserveState: true,
+        preserveScroll: true,
+    });
+}
+function clearFilters() {
+    router.get(
+        directoryPath.value,
+        {},
+        { preserveState: true, preserveScroll: true },
+    );
+}
 const open = ref(false);
 const course = useForm({
     request_key: crypto.randomUUID(),
@@ -65,6 +110,13 @@ function save() {
                 open.value = false;
                 form.reset();
                 form.request_key = crypto.randomUUID();
+                if (filtered.value || props.pagination.current_page > 1) {
+                    router.get(
+                        directoryPath.value,
+                        {},
+                        { preserveState: true },
+                    );
+                }
             },
         },
     );
@@ -101,6 +153,150 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                           : "سازمان جدید"
                 }}
             </button>
+        </section>
+        <section class="glass panel-card">
+            <form
+                class="admin-directory-filters"
+                data-admin-directory-filters
+                @submit.prevent="search"
+            >
+                <label
+                    >{{
+                        section === "courses"
+                            ? "بخشی از عنوان دوره"
+                            : "بخشی از نام سازمان"
+                    }}<input
+                        v-model="filters.q"
+                        name="directory_q"
+                        type="search"
+                        maxlength="150"
+                /></label>
+                <label
+                    >{{ section === "courses" ? "شناسه دوره" : "شناسه سازمان"
+                    }}<input
+                        v-model="filters.id"
+                        name="directory_id"
+                        inputmode="numeric"
+                        maxlength="20"
+                        dir="ltr"
+                /></label>
+                <template v-if="section === 'courses'">
+                    <label
+                        >مرحله<select
+                            v-model="filters.stage"
+                            name="directory_stage"
+                        >
+                            <option value="">همه مراحل</option>
+                            <option value="1">مرحله اول</option>
+                            <option value="2">مرحله دوم</option>
+                            <option value="3">مرحله سوم</option>
+                        </select></label
+                    >
+                    <label
+                        >انتشار<select
+                            v-model="filters.publication"
+                            name="directory_publication"
+                        >
+                            <option value="all">همه دوره‌ها</option>
+                            <option value="published">منتشرشده</option>
+                            <option value="draft">پیش‌نویس</option>
+                        </select></label
+                    >
+                    <label
+                        >تعیین مربی<select
+                            v-model="filters.assignment"
+                            name="directory_assignment"
+                        >
+                            <option value="all">همه وضعیت‌ها</option>
+                            <option value="assigned">دارای انتخاب مربی</option>
+                            <option value="unassigned">بدون مربی</option>
+                            <option value="unavailable">
+                                مربی غیرفعال یا فاقد نقش
+                            </option>
+                        </select></label
+                    >
+                    <label
+                        >مربی<select
+                            v-model="filters.coach_id"
+                            name="directory_coach_id"
+                        >
+                            <option value="">همه مربی‌ها</option>
+                            <option
+                                v-if="missingCoachFilter"
+                                :value="String(filters.coach_id)"
+                            >
+                                انتخاب قبلی · شناسه {{ fa(filters.coach_id) }}
+                            </option>
+                            <option
+                                v-for="coach in coaches"
+                                :key="coach.id"
+                                :value="String(coach.id)"
+                            >
+                                {{ coach.name }}
+                            </option>
+                        </select></label
+                    >
+                </template>
+                <template v-else>
+                    <label
+                        >نوع سازمان<select
+                            v-model="filters.type"
+                            name="directory_type"
+                        >
+                            <option value="all">همه سازمان‌ها</option>
+                            <option value="university">دانشگاه</option>
+                            <option value="company">شرکت</option>
+                        </select></label
+                    >
+                    <label
+                        >وضعیت<select
+                            v-model="filters.status"
+                            name="directory_status"
+                        >
+                            <option value="all">همه وضعیت‌ها</option>
+                            <option value="active">فعال</option>
+                            <option value="suspended">معلق</option>
+                        </select></label
+                    >
+                </template>
+                <div class="button-row directory-actions">
+                    <button class="btn primary" :disabled="filters.processing">
+                        جست‌وجو</button
+                    ><button
+                        type="button"
+                        class="btn secondary"
+                        data-clear-directory-filters
+                        :disabled="filters.processing"
+                        @click="clearFilters"
+                    >
+                        پاک‌کردن فیلترها
+                    </button>
+                </div>
+                <p
+                    v-for="(error, key) in filters.errors"
+                    :key="key"
+                    class="field-error"
+                    role="alert"
+                >
+                    {{ error }}
+                </p>
+            </form>
+            <p class="caption muted directory-count" data-directory-count>
+                {{
+                    pagination.total
+                        ? pagination.from
+                            ? `${fa(pagination.from)} تا ${fa(pagination.to)} از ${fa(pagination.total)} مورد`
+                            : `${fa(pagination.total)} مورد در فهرست وجود دارد؛ این صفحه خالی است.`
+                        : "موردی برای نمایش وجود ندارد."
+                }}
+            </p>
+            <Link
+                v-if="pagination.total && !pagination.from"
+                :href="pagination.first_page_url"
+                preserve-state
+                class="text-link"
+                >بازگشت به صفحه اول این فهرست</Link
+            >
         </section>
         <section v-if="open" class="glass panel-card">
             <h2>
@@ -272,8 +468,20 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 ><Empty
                     v-if="!courses.length"
                     icon="BookOpen"
-                    title="هنوز دوره‌ای ساخته نشده"
-                    text="از دکمه دوره جدید، اولین دوره را تعریف کنید." />
+                    :title="
+                        pagination.total
+                            ? 'این صفحه از فهرست خالی است'
+                            : filtered
+                              ? 'دوره‌ای با این شرایط پیدا نشد'
+                              : 'هنوز دوره‌ای ساخته نشده'
+                    "
+                    :text="
+                        pagination.total
+                            ? 'به صفحه اول فهرست برگردید.'
+                            : filtered
+                              ? 'فیلترها را تغییر دهید یا پاک کنید.'
+                              : 'از دکمه دوره جدید، اولین دوره را تعریف کنید.'
+                    " />
                 <div
                     v-for="c in courses"
                     :key="c.id"
@@ -343,13 +551,26 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 ><Empty
                     v-if="!organizations.length"
                     icon="Building2"
-                    title="هنوز سازمانی تعریف نشده"
-                    text="دانشگاه یا شرکت را با مدیر مشخص اضافه کنید."
+                    :title="
+                        pagination.total
+                            ? 'این صفحه از فهرست خالی است'
+                            : filtered
+                              ? 'سازمانی با این شرایط پیدا نشد'
+                              : 'هنوز سازمانی تعریف نشده'
+                    "
+                    :text="
+                        pagination.total
+                            ? 'به صفحه اول فهرست برگردید.'
+                            : filtered
+                              ? 'فیلترها را تغییر دهید یا پاک کنید.'
+                              : 'دانشگاه یا شرکت را با مدیر مشخص اضافه کنید.'
+                    "
                 />
                 <div
                     v-for="o in organizations"
                     :key="o.id"
                     class="simple-row"
+                    :data-admin-organization-row="o.id"
                     style="flex-wrap: wrap"
                 >
                     <span class="row-icon gold"><Icon name="Building2" /></span>
@@ -376,10 +597,26 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 </div></template
             >
         </section>
+        <Pagination :page="pagination" preserve-state />
     </Shell>
 </template>
 
 <style scoped>
+.admin-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 18px;
+}
+.admin-directory-filters label {
+    min-width: 0;
+}
+.directory-actions {
+    align-self: end;
+}
+.directory-count {
+    margin-top: 18px;
+}
+
 .admin-course-row {
     display: block;
 }
