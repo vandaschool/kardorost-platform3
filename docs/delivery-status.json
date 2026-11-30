@@ -1,5 +1,5 @@
 {
-  "phase": "current-source-reviewed-course-catalogue-management",
+  "phase": "reviewed-organization-management-with-current-capacity-reactivation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -472,7 +472,8 @@
     "idempotent-source-bound-cohort-creation",
     "cohort-capacity-guard-current-personal-and-organization-commitments",
     "encrypted-immutable-cohort-change-history",
-    "exact-Tehran-Jalali-cohort-start-time-roundtrip"
+    "exact-Tehran-Jalali-cohort-start-time-roundtrip",
+    "reviewed-organization-name-type-status-with-encrypted-history-and-capacity-safe-reactivation"
   ],
   "tests": {
     "postgresql": {
@@ -2218,7 +2219,6 @@
       "SQLite_PG_real_capacity_license_enrollment_current_role_races_Pint_dates_build_native8054_and_legacy8053_or8051_readonly_before_PR_merge"
     ],
     "pending": [
-      "PR_merge",
       "actual_current_image_recovery_acceptance_pending_safe_capacity"
     ],
     "native_resources": {
@@ -2284,9 +2284,136 @@
       "legacy8052_FAQ_readonly_after_final_shared_CSS": "passed_no_source_history_draft_reason_audit_or11hash_changes",
       "legacy8053_catalogue_readonly": "passed_no_enrollment_invoice_history_audit_deadline_or11hash_changes_no_new_reservation_or_reset"
     },
-    "initial_tool_failures": "wrong_existing_organization_test_filename_aborted_before_execution_then_correct_files_passed; browser_clear_calendar_button_selected_as_submit_then_primary_selector_corrected_no_reset; wrapper_with_undefined_button_row_style_not_enough_then_common_style_defined_built_and_visually_verified"
+    "initial_tool_failures": "wrong_existing_organization_test_filename_aborted_before_execution_then_correct_files_passed; browser_clear_calendar_button_selected_as_submit_then_primary_selector_corrected_no_reset; wrapper_with_undefined_button_row_style_not_enough_then_common_style_defined_built_and_visually_verified",
+    "pr": 101,
+    "merge": "726114e52baf444b64aee4daa977f8effd1b0678",
+    "external_preview": {
+      "context": "gerdoo/deploy",
+      "state": "SUCCESS",
+      "target": "https://kardorost-next-pr-101.gerdoo.app",
+      "reported_before_merge": true,
+      "provider_or_current_image_recovery_acceptance": false
+    }
   },
   "cohort_management_complete": true,
   "cohort_management_production_acceptance_complete": false,
-  "cohort_management_scope": "full_admin_create_and_edit_course_cohorts_title_format_capacity_optional_start_registration_visibility_current_source_revision_and_encrypted_history_idempotent_creation_no_plan_invoice_learning_or_session_overwrite"
+  "cohort_management_scope": "full_admin_create_and_edit_course_cohorts_title_format_capacity_optional_start_registration_visibility_current_source_revision_and_encrypted_history_idempotent_creation_no_plan_invoice_learning_or_session_overwrite",
+  "phase106": {
+    "complete": true,
+    "base_merge": "726114e52baf444b64aee4daa977f8effd1b0678",
+    "scope": "full_admin_organization_name_type_active_suspended_reviewed_edit_current_source_revision_encrypted_history_reason_pause_existing_organization_manager_and_group_enrollment_gates_preserve_prior_learning_memberships_invoices_payments_and_frozen_names_reactivation_rechecks_unused_valid_license_capacity",
+    "plan": [
+      "first_obtain_safe_native_test_headroom_by_lossless_dictionary_recompression_only_owned_archives_verify_raw_tar_all_file_hashes_sizes_modes_commit_manifest_before_retiring_previous_representation_keep_nested_proofs",
+      "two_separate_management_state_and_encrypted_history_tables_no_new_organization_columns_no_seed_dependencies",
+      "name_type_status_only_manager_accounts_and_membership_history_remain_separate_current_active_full_admin_after_locks_source_fingerprint_and_revision",
+      "suspension_requires_private_reason_does_not_cancel_enrollments_revoke_membership_or_rewrite_financial_documents",
+      "reactivation_requires_explicit_review_current_valid_active_licenses_unused_seat_commitments_fit_CohortCapacity_existing_occupied_and_other_reserved_after_sorted_cohort_locks_then_organization_then_admin_recheck_parent_set_before_status_change",
+      "read_private_history_fresh_authorization_bounded_selected_change_no_mutation_on_GET",
+      "SQLite_PG_actual_role_capacity_parent_set_and_status_races_Pint_dates_build_native8055_and_previous8054_or8053_readonly_before_PR_merge"
+    ],
+    "pending": [
+      "PR_merge"
+    ],
+    "native_resources": {
+      "postgres_manifest": "/tmp/kardorost-phase106-native-postgres-manifest.json",
+      "files": 1311,
+      "raw_file_bytes": 205559294,
+      "archive_bytes": 14693240,
+      "all_file_SHA_sizes_modes_verified_before_source_removal": true,
+      "Node_manifest": "/tmp/kardorost-phase106-ui-final-native-node-manifest.json",
+      "original_Node_entries": 8620,
+      "original_phase90_archive_and_package_lock_unchanged": true,
+      "next_restore_requires_headroom_for_raw_files_new_WAL_and_new_archive": true,
+      "initial_preserver_filters_API_failure_then_standard_lzma_stream_repair_verified": true
+    },
+    "archive_preservation": {
+      "native82": {
+        "saved_bytes": 36471216,
+        "retained_checksum_proof": true,
+        "same_raw_tar_and_archive_entries_verified": 1317,
+        "archived_control_state": "shut down",
+        "index_derived_from_retained_archive": true,
+        "retrospective_original_source_file_verification_claimed": false,
+        "runtime_restore_acceptance_claimed": false
+      },
+      "dict64_phases": [
+        "88",
+        "90",
+        "92",
+        "94",
+        "96",
+        "98",
+        "99",
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "105-final"
+      ],
+      "dict64_saved_bytes": 15682892,
+      "all_raw_tar_and_original_file_SHA_sizes_modes_verified": true,
+      "nested_previous_compression_proofs_retained": true,
+      "manifest_committed_before_previous_representation_retired": true,
+      "total_saved_bytes": 52154108,
+      "outside_Docker_cleanup": false
+    },
+    "implementation": "Locally accepted: reviewed name/type/status management, encrypted private history, private suspension reason, current manager portal authorization and capacity-safe reviewed reactivation. PR merge pending.",
+    "tests": {
+      "SQLite": {
+        "tests": 150,
+        "assertions": 954
+      },
+      "PostgreSQL": {
+        "tests": 180,
+        "assertions": 1102,
+        "new_real_races": 17,
+        "existing_cohort_real_races": 13
+      },
+      "full_php_suite_current": false,
+      "full_php_suite_last_baseline": 73,
+      "PHP_syntax_files": 10,
+      "Pint": "passed",
+      "JavaScript_syntax": "passed",
+      "dates": 6,
+      "native_build": "passed",
+      "diff_check": "passed"
+    },
+    "initial_test_fixture_errors": "paused enrollment expected validation instead of actual403; concurrency snapshot used nonexistent invoice_allocations then actualpayment_allocations+organization_payment_allocations; account activity fixture used mass-assignment guarded field and now raw query update confirms current account rejection. Final related suites passed.",
+    "migration_count": 64,
+    "browser": {
+      "port": 8055,
+      "initially_empty_isolated_SQLite": true,
+      "synthetic_users": 5,
+      "synthetic_license_seats": 3,
+      "used_seats": 1,
+      "unused_seats": 2,
+      "synthetic_draft_invoice": 1,
+      "actual_sales_funds_or_sessions": false,
+      "organization_revision": 3,
+      "encrypted_organization_history_rows": 3,
+      "cohort_revision": 2,
+      "positive_flow": "completed_before_initial_manager_header_overflow_failure",
+      "final_completed_readonly": "passed_after_scoped_header_wrap_and_final_build_same_sources_no_reset",
+      "independent_hashes_unchanged": 16,
+      "private_reason_not_in_manager_portal": true,
+      "prior_learning_memberships_license_deadlines_frozen_invoice_name_preserved": true,
+      "insufficient_capacity_forced_request_422": true,
+      "roles_GET_PATCH_403": 3,
+      "stale_revision_422": true,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "screenshots_viewed": 3,
+      "legacy8054_readonly": "passed_no_source_history_deadline_contract_audit_or12hash_changes"
+    }
+  },
+  "organization_management_complete": true,
+  "organization_management_production_acceptance_complete": false,
+  "organization_management_scope": "full_admin_organization_name_type_active_suspended_reviewed_edit_current_source_revision_encrypted_history_reason_pause_existing_organization_manager_and_group_enrollment_gates_preserve_prior_learning_memberships_invoices_payments_and_frozen_names_reactivation_rechecks_unused_valid_license_capacity"
 }

@@ -4,12 +4,17 @@ import Shell from "../Layouts/Shell.vue";
 import Empty from "../Components/Empty.vue";
 import MembershipEnd from "../Components/MembershipEnd.vue";
 import Icon from "../Components/Icon.vue";
-defineProps({ organization: Object, organizations: Array, members: Array });
+defineProps({
+    organization: Object,
+    organizations: Array,
+    members: Array,
+    inactiveOrganizations: Array,
+});
 const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
 </script>
 <template>
     <Head title="سازمان من" /><Shell title="سازمان من" role="org_admin"
-        ><section class="page-intro">
+        ><section class="page-intro organization-intro">
             <div>
                 <span class="eyebrow">همراه رشد اعضای مجموعه</span>
                 <h1>{{ organization?.name || "پنل سازمان" }}</h1>
@@ -38,6 +43,18 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 </option>
             </select>
         </section>
+        <aside
+            v-for="item in inactiveOrganizations"
+            :key="item.id"
+            class="notice"
+            data-inactive-organization
+            style="overflow-wrap: anywhere"
+        >
+            <p>
+                دسترسی مدیریتی {{ item.name }} در وضعیت تعلیق است. برای پیگیری
+                با پشتیبانی هماهنگ کنید.
+            </p>
+        </aside>
         <Empty
             v-if="!organization"
             icon="Building2"
@@ -116,3 +133,17 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 </article></section></template
     ></Shell>
 </template>
+
+<style scoped>
+.organization-intro {
+    overflow-wrap: anywhere;
+}
+.organization-intro > div {
+    min-width: 0;
+    max-width: 100%;
+}
+.organization-intro select {
+    min-width: 0;
+    max-width: 100%;
+}
+</style>

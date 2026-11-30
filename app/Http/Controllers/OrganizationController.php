@@ -32,9 +32,23 @@ class OrganizationController extends Controller
 
     public function index(Request $request): Response
     {
-        $org = $this->selected($request);
+        $selected = $this->selected($request);
 
-        return Inertia::render('Organization', ['organization' => $org, 'organizations' => $request->user()->organizations()->wherePivot('kind', 'manager')->where('status', 'active')->get(['organizations.id', 'name']), 'members' => $org?->members()->get(['users.id', 'name', 'phone', 'is_active']) ?? []]);
+        return DB::transaction(function () use ($request, $selected): Response {
+            $org = $selected ? Organization::whereKey($selected->id)->sharedLock()->first() : null;
+            $actor = User::whereKey($request->user()->id)->sharedLock()->firstOrFail();
+            abort_unless($actor->is_active && $actor->hasRole('org_admin'), 403);
+            if ($org && ($org->status !== 'active' || ! $org->members()->where('users.id', $actor->id)->wherePivot('kind', 'manager')->exists())) {
+                $org = null;
+            }
+
+            return Inertia::render('Organization', [
+                'organization' => $org?->only('id', 'name', 'type', 'status'),
+                'organizations' => $actor->organizations()->wherePivot('kind', 'manager')->where('status', 'active')->get(['organizations.id', 'name']),
+                'inactiveOrganizations' => $actor->organizations()->wherePivot('kind', 'manager')->where('status', '!=', 'active')->get(['organizations.id', 'name', 'status'])->map(fn ($row) => $row->only('id', 'name', 'status')),
+                'members' => $org?->members()->get(['users.id', 'name', 'phone', 'is_active']) ?? [],
+            ]);
+        });
     }
 
     public function switch(Request $request): RedirectResponse

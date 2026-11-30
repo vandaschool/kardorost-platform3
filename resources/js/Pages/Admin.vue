@@ -257,7 +257,12 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     title="هنوز سازمانی تعریف نشده"
                     text="دانشگاه یا شرکت را با مدیر مشخص اضافه کنید."
                 />
-                <div v-for="o in organizations" :key="o.id" class="simple-row">
+                <div
+                    v-for="o in organizations"
+                    :key="o.id"
+                    class="simple-row"
+                    style="flex-wrap: wrap"
+                >
                     <span class="row-icon gold"><Icon name="Building2" /></span>
                     <div class="grow">
                         <strong>{{ o.name }}</strong
@@ -268,9 +273,17 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                             · {{ fa(o.members_count) }} عضو</small
                         >
                     </div>
-                    <span class="badge teal">{{
-                        o.status === "active" ? "فعال" : "معلق"
-                    }}</span>
+                    <Link
+                        :href="'/admin/organizations/' + o.id + '/edit'"
+                        class="text-link"
+                        data-organization-management-edit
+                        >مشخصات و وضعیت</Link
+                    >
+                    <span
+                        class="badge"
+                        :class="o.status === 'active' ? 'teal' : 'gold'"
+                        >{{ o.status === "active" ? "فعال" : "معلق" }}</span
+                    >
                 </div></template
             >
         </section>
