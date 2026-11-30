@@ -8,10 +8,12 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Organization;
 use App\Models\User;
+use App\Services\CourseCoachAssignments;
 use App\Services\LearningProgress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -85,7 +87,15 @@ class PanelController extends Controller
     {
         abort_unless(in_array($section, ['courses', 'organizations']), 404);
 
-        return Inertia::render('Admin', ['section' => $section, 'courses' => $section === 'courses' ? Course::with('cohorts.installmentPlan', 'cohorts.consultationBenefit')->latest()->get() : [],
+        $available = $section === 'courses' && Schema::hasTable('course_coach_states');
+        $courses = $section === 'courses' ? Course::with('cohorts.installmentPlan', 'cohorts.consultationBenefit')->when($available, fn ($query) => $query->with('coachAssignmentState'))->latest()->get()->map(function (Course $course) use ($available) {
+            $data = $course->toArray();
+            unset($data['coach_assignment_state']);
+
+            return [...$data, 'coach_assignment' => app(CourseCoachAssignments::class)->editor($course, $available)];
+        }) : [];
+
+        return Inertia::render('Admin', ['section' => $section, 'courses' => $courses,
             'organizations' => $section === 'organizations' ? Organization::withCount('members')->latest()->get() : [],
             'coaches' => $section === 'courses' ? User::where('is_active', true)->whereHas('roles', fn ($q) => $q->where('key', 'coach'))->get(['id', 'name']) : []]);
     }

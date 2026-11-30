@@ -6,6 +6,7 @@ use App\Models\AuditEvent;
 use App\Models\Course;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CourseCoachAssignments;
 use App\Services\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,23 +98,9 @@ class AdminUserController extends Controller
 
     public function assignCoach(Request $request, Course $course): RedirectResponse
     {
-        $data = $request->validate(['coach_id' => 'present|nullable|integer|exists:users,id']);
-        $actorId = $request->user()?->id;
-        abort_unless($actorId, 403);
-        DB::transaction(function () use ($course, $data, $actorId) {
-            $course = Course::whereKey($course->id)->lockForUpdate()->firstOrFail();
-            $accounts = User::whereIn('id', array_filter([$actorId, $data['coach_id']]))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $this->authorizeAdmin($accounts->get($actorId));
-            if ($data['coach_id'] !== null) {
-                $coach = $accounts->get($data['coach_id']);
-                if (! $coach?->is_active || ! $coach->hasRole('coach')) {
-                    throw ValidationException::withMessages(['coach_id' => 'کاربر انتخاب‌شده باید مربی فعال باشد.']);
-                }
-            }
-            $course->update(['coach_id' => $data['coach_id']]);
-            AuditEvent::create(['actor_id' => $actorId, 'action' => 'course.coach_assigned', 'subject_type' => 'course', 'subject_id' => $course->id, 'metadata' => $data]);
-        }, 3);
+        $data = $request->validate(['coach_id' => 'present|nullable|integer|exists:users,id', 'revision' => 'required|integer|min:0', 'fingerprint' => ['required', 'string', 'regex:/\A[a-f0-9]{64}\z/D'], 'reviewed' => 'required|accepted']);
+        app(CourseCoachAssignments::class)->assign($request->user(), $course, (int) $data['revision'], $data['fingerprint'], $data['coach_id'] === null ? null : (int) $data['coach_id'], (bool) $data['reviewed']);
 
-        return back()->with('success', 'مربی دوره تعیین شد.');
+        return back()->with('success', 'انتخاب مربی بررسی و ثبت شد.');
     }
 }

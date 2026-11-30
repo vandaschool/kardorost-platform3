@@ -1,5 +1,5 @@
 {
-  "phase": "certificate-private-read-current-authority-and-serialized-verification-consent",
+  "phase": "reviewed-revision-and-source-guarded-course-coach-assignment",
   "completed": [
     "phone-verification",
     "password-login",
@@ -477,7 +477,8 @@
     "actor-scoped-idempotent-reviewed-organization-creation-with-current-verified-manager",
     "actor-scoped-idempotent-reviewed-course-and-first-cohort-creation",
     "certificate-mutations-current-authorization-and-parent-binding",
-    "certificate-private-reads-current-authority-and-serialized-consent-verification"
+    "certificate-private-reads-current-authority-and-serialized-consent-verification",
+    "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry"
   ],
   "tests": {
     "postgresql": {
@@ -2902,8 +2903,134 @@
       "unchanged_package_lock": true,
       "Node_source_archived_after_all_entries_verified": true
     },
-    "PR_pending": true
+    "PR_pending": false,
+    "merge": {
+      "pr": 106,
+      "head": "939a91de46967e43264faa2e7d46a71cbbe1fc34",
+      "sha": "fd40d998ed3f89de74ca8b925e00b3e1fd229e11",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
   },
   "certificate_current_private_read_authorization_complete": true,
-  "certificate_current_private_read_authorization_production_acceptance_complete": false
+  "certificate_current_private_read_authorization_production_acceptance_complete": false,
+  "phase111": {
+    "complete": true,
+    "base_merge": "fd40d998ed3f89de74ca8b925e00b3e1fd229e11",
+    "scope": "reviewed_revision_and_source_guarded_course_coach_assignment_with_idempotent_noop_retry_current_admin_and_coach_authority_and_preserved_learning_finance",
+    "implementation": {
+      "one_course_coach_state_table_with_protected_rollback": true,
+      "reviewed_revision_source_and_actor_bound_last_request_hash": true,
+      "GET_does_not_create_state": true,
+      "same_actor_exact_retry_no_audit_or_role_regrant": true,
+      "stale_retry_does_not_restore_after_later_choice": true,
+      "away_and_back_revision_guard": true,
+      "legacy_admin_access_and_concurrency_payloads_updated": true,
+      "Vue_explicit_selection_review_form_written_not_built_yet": false,
+      "Vue_explicit_selection_review_and_error_refresh_built_and_verified": true
+    },
+    "schema": 67,
+    "validation": {
+      "red_SQLite": {
+        "tests": 13,
+        "passed": 2,
+        "failed": 11
+      },
+      "initial_green_SQLite": {
+        "tests": 13,
+        "assertions": 52
+      },
+      "SQLite_related": {
+        "tests": 77,
+        "assertions": 361
+      },
+      "PostgreSQL_related": {
+        "main_tests": 104,
+        "main_assertions": 493,
+        "legacy_races_tests": 5,
+        "legacy_races_assertions": 30,
+        "distinct_tests": 109,
+        "assertions": 523,
+        "new_actual_races": 27,
+        "total_actual_races": 32
+      },
+      "peer_administrator_fixture_refinement_rerun": {
+        "SQLite_tests": 22,
+        "SQLite_assertions": 104,
+        "PG_tests": 22,
+        "PG_assertions": 104,
+        "not_added_to_distinct_total": true
+      },
+      "Pint": true,
+      "PHP_syntax_files": 11,
+      "browser_JS_syntax": true,
+      "diff": true,
+      "date_tests": 6,
+      "build": true,
+      "full_php_suite_last_baseline": 73
+    },
+    "browser": {
+      "base": "http://127.0.0.1:8060",
+      "database": "/tmp/kardorost-phase111-course-coach-browser.sqlite",
+      "synthetic_users": 7,
+      "courses_and_cohorts": 2,
+      "free_active_enrollment": 1,
+      "synthetic_self_reported_lesson": 1,
+      "initial_assignment_states": 0,
+      "final_assignment_states": 1,
+      "final_first_assignment_revision": 3,
+      "assignment_audits": 3,
+      "first_coach_final": null,
+      "second_course_original_coach_and_revision_zero_preserved": true,
+      "positive_and_completed_readonly_passed": true,
+      "exact_actor_scoped_retry_no_duplicate_audit_touch_or_role_grant": true,
+      "actual_stale_UI_form_refused_and_current_choice_shown": true,
+      "away_and_back_revision_refused": true,
+      "actual_role_change_by_backup_admin_UI_and_restore": true,
+      "teaching_access_tracks_current_assignment": true,
+      "active_owner_learning_preserved": true,
+      "independent_hashes": 16,
+      "other_roles_GET_PATCH_403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "mobile_screenshots_viewed": 3,
+      "source_state_assignment_audit_and_roles_unchanged_on_readonly": true,
+      "HTTP_helper_session_XSRF_and_referer_only_owned_origin_admin_redirect_GET": true,
+      "initial_helper_405_opaque_0_419_missing_referer_failures_preserved_without_data_reset": true,
+      "actual_funds_or_official_credentials": false,
+      "prior_course108_readonly": {
+        "passed": true,
+        "independent_hashes": 15,
+        "no_old_fixture_migration_or_assignment_claim": true
+      }
+    },
+    "native_resources": {
+      "latest_pg_manifest": "/tmp/kardorost-phase111-final-native-postgres-manifest.json",
+      "latest_node_manifest": "/tmp/kardorost-phase111-native-node-manifest.json",
+      "PG_initial_restore_phase": 110,
+      "PG_initial_exact_files": 1850,
+      "PG_checkpoint_vacuum_between_batches": true,
+      "PG_replay_restore_phase": 111,
+      "PG_replay_exact_files": 1217,
+      "PG_final_files": 1854,
+      "PG_final_raw_bytes": 89854918,
+      "PG_final_archive_bytes": 6070100,
+      "PG_all_files_verified_before_source_removal": true,
+      "only_native_test_PG_55432_stopped": true,
+      "restore_helper": "/workspace/work/kardorost-native-postgres-archive.py",
+      "Node_entries": 8620,
+      "Node_original_phase90_archive_reused": true,
+      "unchanged_package_lock": true,
+      "Node_source_archived_after_full_verification": true
+    },
+    "PR_pending": true
+  },
+  "course_coach_assignment_review_complete": true,
+  "course_coach_assignment_production_acceptance_complete": false
 }

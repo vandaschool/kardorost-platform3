@@ -7,6 +7,7 @@ use App\Models\AuditEvent;
 use App\Models\Course;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CourseCoachAssignments;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -41,6 +42,13 @@ class AdminAccessMutationTest extends TestCase
         return $request;
     }
 
+    private function assignmentData(Course $course, ?int $coachId): array
+    {
+        $editor = app(CourseCoachAssignments::class)->editor($course->fresh());
+
+        return ['coach_id' => $coachId, 'revision' => $editor['revision'], 'fingerprint' => $editor['fingerprint'], 'reviewed' => true];
+    }
+
     private function rejectsStaleActor(bool $assignment, bool $deactivate): void
     {
         $admin = $this->user('admin');
@@ -53,7 +61,7 @@ class AdminAccessMutationTest extends TestCase
         } else {
             $admin->roles()->detach();
         }
-        $request = $this->request($actor, $assignment ? ['coach_id' => $coach->id] : ['revision' => $student->access_revision, 'roles' => ['student', 'coach'], 'is_active' => true]);
+        $request = $this->request($actor, $assignment ? $this->assignmentData($course, $coach->id) : ['revision' => $student->access_revision, 'roles' => ['student', 'coach'], 'is_active' => true]);
         try {
             $controller = app(AdminUserController::class);
             if ($assignment) {
@@ -97,7 +105,7 @@ class AdminAccessMutationTest extends TestCase
         $course = Course::factory()->create(['coach_id' => $coach->id]);
         $this->actingAs($admin)->patchJson('/admin/courses/'.$course->id.'/coach', [])->assertUnprocessable();
         $this->assertSame($coach->id, $course->fresh()->coach_id);
-        $this->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => null])->assertSessionHasNoErrors();
+        $this->patch('/admin/courses/'.$course->id.'/coach', $this->assignmentData($course, null))->assertSessionHasNoErrors();
         $this->assertNull($course->fresh()->coach_id);
         $this->assertDatabaseHas('audit_events', ['action' => 'course.coach_assigned', 'subject_id' => $course->id]);
     }
@@ -113,10 +121,11 @@ class AdminAccessMutationTest extends TestCase
             }
         });
         try {
-            app(AdminUserController::class)->assignCoach($this->request($admin, ['coach_id' => $coach->id]), $course);
+            app(AdminUserController::class)->assignCoach($this->request($admin, $this->assignmentData($course, $coach->id)), $course);
             $this->fail('The synthetic database failure must abort the assignment.');
         } catch (\RuntimeException $exception) {
             $this->assertSame('Synthetic audit persistence failure', $exception->getMessage());
+            $this->assertDatabaseCount('course_coach_states', 0);
         }
         $this->assertNull($course->fresh()->coach_id);
         $this->assertSame(0, AuditEvent::count());
@@ -127,7 +136,7 @@ class AdminAccessMutationTest extends TestCase
         $admin = $this->user('admin');
         $admin->roles()->attach(Role::where('key', 'coach')->value('id'));
         $course = Course::factory()->create(['coach_id' => null]);
-        $this->actingAs($admin)->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => $admin->id])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->patch('/admin/courses/'.$course->id.'/coach', $this->assignmentData($course, $admin->id))->assertSessionHasNoErrors();
         $this->assertSame($admin->id, $course->fresh()->coach_id);
         $this->assertTrue($admin->hasRole('admin'));
     }

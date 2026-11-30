@@ -6,6 +6,7 @@ import Icon from "../Components/Icon.vue";
 import Empty from "../Components/Empty.vue";
 import CourseBenefitEditor from "../Components/CourseBenefitEditor.vue";
 import BillingPlanEditor from "../Components/BillingPlanEditor.vue";
+import CourseCoachEditor from "../Components/CourseCoachEditor.vue";
 const props = defineProps({
     section: String,
     courses: Array,
@@ -17,11 +18,6 @@ const labels = {
     organizations: "دانشگاه‌ها و شرکت‌ها",
 };
 const open = ref(false);
-const assignment = useForm({ coach_id: null });
-function assignCoach(c, id) {
-    assignment.coach_id = id ? Number(id) : null;
-    assignment.patch("/admin/courses/" + c.id + "/coach");
-}
 const course = useForm({
     request_key: crypto.randomUUID(),
     reviewed: false,
@@ -327,22 +323,8 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                                     :size="15"
                             /></Link>
                         </div>
-                        <select
-                            class="coach-select"
-                            aria-label="مربی دوره"
-                            :value="c.coach_id || ''"
-                            @change="assignCoach(c, $event.target.value)"
-                        >
-                            <option value="">بدون مربی</option>
-                            <option
-                                v-for="coach in coaches"
-                                :key="coach.id"
-                                :value="coach.id"
-                            >
-                                {{ coach.name }}
-                            </option>
-                        </select>
                     </div>
+                    <CourseCoachEditor :course="c" :coaches="coaches" />
                     <BillingPlanEditor
                         v-for="cohort in c.cohorts"
                         :key="cohort.id"
@@ -422,10 +404,5 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
     align-items: center;
     gap: 0.75rem;
     margin-block: 1rem;
-}
-.admin-course-tools .coach-select {
-    margin-inline-start: auto;
-    min-width: 0;
-    max-width: 100%;
 }
 </style>
