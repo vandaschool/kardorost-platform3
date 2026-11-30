@@ -1,7 +1,11 @@
 <script setup>
 import { Link } from "@inertiajs/vue3";
 import { fa } from "../dates";
-defineProps({ page: Object, links: Array });
+defineProps({
+    page: Object,
+    links: Array,
+    preserveState: { type: Boolean, default: false },
+});
 function label(link, index, total) {
     if (index === 0) return "صفحه قبل";
     if (index === total - 1) return "صفحه بعد";
@@ -17,6 +21,7 @@ function label(link, index, total) {
         <Link
             v-if="page.prev_page_url"
             :href="page.prev_page_url"
+            :preserve-state="preserveState"
             class="btn secondary"
             >صفحه قبل</Link
         ><span class="caption muted"
@@ -24,6 +29,7 @@ function label(link, index, total) {
         ><Link
             v-if="page.next_page_url"
             :href="page.next_page_url"
+            :preserve-state="preserveState"
             class="btn secondary"
             >صفحه بعد</Link
         >
@@ -38,6 +44,7 @@ function label(link, index, total) {
             ><Link
                 v-if="link.url"
                 :href="link.url"
+                :preserve-state="preserveState"
                 class="btn"
                 :class="link.active ? 'primary' : 'secondary'"
                 :aria-current="link.active ? 'page' : undefined"
