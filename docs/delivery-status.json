@@ -1,5 +1,5 @@
 {
-  "phase": "bounded-stable-admin-course-organization-directories",
+  "phase": "bounded-student-home-preview-with-exact-enrollment-counts",
   "completed": [
     "phone-verification",
     "password-login",
@@ -479,7 +479,8 @@
     "certificate-mutations-current-authorization-and-parent-binding",
     "certificate-private-reads-current-authority-and-serialized-consent-verification",
     "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry",
-    "bounded-stable-filterable-admin-course-and-organization-directories-with-current-private-reader-authority"
+    "bounded-stable-filterable-admin-course-and-organization-directories-with-current-private-reader-authority",
+    "three-minimal-latest-active-student-home-cards-with-full-owner-counts-and-current-reader-authority"
   ],
   "tests": {
     "postgresql": {
@@ -867,6 +868,15 @@
       "passed": 109,
       "assertions": 611,
       "actual_new_races": 13
+    },
+    "student_home_related_sqlite": {
+      "passed": 83,
+      "assertions": 638
+    },
+    "student_home_related_postgresql": {
+      "passed": 76,
+      "assertions": 604,
+      "new_actual_races_included": 4
     }
   },
   "browser_qa": true,
@@ -1255,7 +1265,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase112_validated_PR_merge_pending_then_next_independent_panel_work_phase96_PR92_capacity_blocked",
+    "current_work": "phase113_validated_83_SQLite_76_PG_native_and_previous112_readonly_PR_merge_pending_then_next_independent_work_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -3046,11 +3056,9 @@
     "complete": true,
     "base_merge": "6b73575076940969a14d46bf3f6cc3e70f6e3293",
     "scope": "bounded_stable_admin_course_and_organization_lists_with_literal_search_validated_filters_and_current_private_reader_authority_preserving_existing_forms_and_records",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "schema_change_planned": false,
-    "PR_pending": true,
+    "PR_pending": false,
     "validation": {
       "red_SQLite": {
         "tests": 33,
@@ -3153,8 +3161,137 @@
     "new_actual_PG_races": 7,
     "snapshot_tables": 17,
     "primary_rows_per_page": 20,
-    "nested_cohorts_and_active_coach_chooser_not_fully_bounded": true
+    "nested_cohorts_and_active_coach_chooser_not_fully_bounded": true,
+    "merge": {
+      "pr": 108,
+      "head": "ede2a13e742fbccad9bb7879dd4f558da76c6fe3",
+      "sha": "a3b3bb22e94e651ffbc7d92289d78f2a983fef03",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
   },
   "admin_course_organization_directories_complete": true,
-  "admin_course_organization_directories_production_acceptance_complete": false
+  "admin_course_organization_directories_production_acceptance_complete": false,
+  "phase113": {
+    "complete": true,
+    "base_merge": "a3b3bb22e94e651ffbc7d92289d78f2a983fef03",
+    "scope": "student_home_exact_all_enrollment_counts_and_three_latest_active_previews_with_minimal_fields_current_reader_authority_and_preserved_learning_finance",
+    "schema_change_planned": false,
+    "pending": [
+      "PR_merge"
+    ],
+    "new_feature_tests": 10,
+    "new_actual_PG_races": 4,
+    "welcome_art_fix": {
+      "cause": "descendant_svg_rules_resized_nested17px_label_icon_to_large_hero_dimensions",
+      "direct_child_selector_fix": true,
+      "negative_geometry_before_fix": "failed_as_expected",
+      "final_geometry_pending": false,
+      "final_geometry_all_viewports_passed": true
+    },
+    "PR_pending": true,
+    "schema": 67,
+    "dependencies_added": false,
+    "validation": {
+      "red_SQLite": {
+        "tests": 10,
+        "passed": 3,
+        "failed": 7
+      },
+      "SQLite_related": {
+        "tests": 72,
+        "assertions": 579
+      },
+      "SQLite_account_regression": {
+        "tests": 11,
+        "assertions": 59,
+        "distinct_from_related": true
+      },
+      "PG_features": {
+        "tests": 72,
+        "assertions": 579
+      },
+      "PG_actual_races": {
+        "tests": 4,
+        "assertions": 25
+      },
+      "PG_distinct_total": {
+        "tests": 76,
+        "assertions": 604
+      },
+      "Pint": true,
+      "syntax_PHP_files": 3,
+      "syntax_browser_JS": true,
+      "date_tests": 6,
+      "build_initial_and_final": true,
+      "full_php_suite_last_baseline": 73,
+      "SQLite_distinct_total": {
+        "tests": 83,
+        "assertions": 638
+      },
+      "initial_PG_discovery_failure": {
+        "test_cases_executed": 0,
+        "accepted": false,
+        "cause": "helper_output_overrode_final_PHPUnit_method_renamed_processOutput_before_successful_four_races"
+      }
+    },
+    "browser": {
+      "passed": true,
+      "independent_hashes": 18,
+      "owner_counts": {
+        "active": 5,
+        "pending": 4,
+        "total": 12
+      },
+      "preview_cards": 3,
+      "other_owner_pending_only_and_zero_cases": true,
+      "other_roles_403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "initial_mobile_images_viewed": 3,
+      "initial_and_final_readonly_runs": true,
+      "mobile_images_viewed": 5,
+      "actual_learning_links_200": 4,
+      "actual_funds_or_official_credentials": false,
+      "whole_18_hashes_unchanged": true,
+      "synthetic_users": 7,
+      "synthetic_courses_cohorts": 15,
+      "free_service_enrollments": 6,
+      "synthetic_unpaid_or_terminal_records": 9,
+      "no_deadline_reset": true,
+      "prior112_readonly": {
+        "passed": true,
+        "courses": 42,
+        "organizations": 42,
+        "creation_ledgers_each": 1,
+        "independent_hashes": 16,
+        "old_prefix_hashes": 5,
+        "no_migration_reset_deadline_changes": true
+      }
+    },
+    "native_resources": {
+      "PG_manifest": "/tmp/kardorost-phase113-native-postgres-manifest.json",
+      "Node_manifest": "/tmp/kardorost-phase113-final-native-node-manifest.json",
+      "PG_files": 1202,
+      "PG_raw_bytes": 100119101,
+      "PG_archive_bytes": 8108536,
+      "PG_all_files_SHA_size_modes_verified_before_source_removal": true,
+      "only_test_55432_stopped": true,
+      "Node_intermediate_manifest": "/tmp/kardorost-phase113-native-node-manifest.json",
+      "Node_entries": 8620,
+      "original_phase90_archive_reused": true,
+      "package_lock_unchanged": true,
+      "failed112_fixture_compressed_source_bytes_verified": 1261568,
+      "failed112_fixture_compressed_bytes": 29131,
+      "other_fixtures_archives_and_Docker_untouched": true
+    }
+  },
+  "student_home_bounded_preview_complete": true,
+  "student_home_production_acceptance_complete": false
 }

@@ -16,9 +16,8 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
 const active = computed(() =>
     props.enrollments.filter((e) => e.status === "active"),
 );
-const pending = computed(() =>
-    props.enrollments.filter((e) => e.status === "pending_payment"),
-);
+const activeCount = computed(() => props.stats.active || 0);
+const pendingCount = computed(() => props.stats.pending || 0);
 const steps = [
     ["Fingerprint", "خودشناسی شغلی", "خودتان را عمیق‌تر بشناسید", "teal"],
     ["Signpost", "تصمیم‌گیری شغلی", "گزینه‌ها را آگاهانه بسنجید", "gold"],
@@ -58,33 +57,33 @@ const steps = [
                     <span class="section-kicker">قدم بعدی شما</span>
                     <h2>
                         {{
-                            active.length
+                            activeCount
                                 ? "به مسیر یادگیری‌تان برگردید"
-                                : pending.length
+                                : pendingCount
                                   ? "ثبت‌نامتان را کامل کنید"
                                   : "یک شروع آگاهانه، یک مسیر تازه"
                         }}
                     </h2>
                     <p>
                         {{
-                            active.length
+                            activeCount
                                 ? "دوره‌های شما آماده‌اند. مسیر یادگیری و وضعیت ثبت‌نامتان را ببینید."
-                                : pending.length
+                                : pendingCount
                                   ? "یک ثبت‌نام در انتظار پرداخت دارید. وضعیت آن را در یادگیری من بررسی کنید."
                                   : "برای شروع، دوره‌ها را ببینید و مسیری متناسب با نیاز امروزتان انتخاب کنید."
                         }}
                     </p>
                     <Link
                         :href="
-                            active.length || pending.length
+                            activeCount || pendingCount
                                 ? '/learning'
                                 : '/courses'
                         "
                         class="btn primary"
                         >{{
-                            active.length
+                            activeCount
                                 ? "رفتن به یادگیری من"
-                                : pending.length
+                                : pendingCount
                                   ? "مشاهده ثبت‌نام"
                                   : "کشف دوره‌ها"
                         }}<Icon name="ArrowLeft" :size="19" /></Link
@@ -154,7 +153,9 @@ const steps = [
                 <div class="stat-card glass">
                     <span class="stat-icon teal"><Icon name="BookOpen" /></span>
                     <div>
-                        <strong>{{ fa(active.length) }}</strong
+                        <strong data-student-active-count>{{
+                            fa(activeCount)
+                        }}</strong
                         ><span>دوره فعال</span>
                     </div>
                     <Link
@@ -167,14 +168,18 @@ const steps = [
                 <div class="stat-card glass">
                     <span class="stat-icon gold"><Icon name="Clock3" /></span>
                     <div>
-                        <strong>{{ fa(pending.length) }}</strong
+                        <strong data-student-pending-count>{{
+                            fa(pendingCount)
+                        }}</strong
                         ><span>ثبت‌نام در انتظار پرداخت</span>
                     </div>
                 </div>
                 <div class="stat-card glass">
                     <span class="stat-icon navy"><Icon name="Compass" /></span>
                     <div>
-                        <strong>{{ fa(enrollments.length) }}</strong
+                        <strong data-student-total-count>{{
+                            fa(stats.courses)
+                        }}</strong
                         ><span>کل ثبت‌نام‌ها</span>
                     </div>
                 </div>
@@ -207,7 +212,7 @@ const steps = [
                         /></Link>
                     </div>
                     <Empty
-                        v-if="!active.length"
+                        v-if="!activeCount"
                         icon="BookOpen"
                         title="جای اولین دوره شما اینجاست"
                         text="پس از ثبت‌نام، دوره‌هایتان را همین‌جا پیدا می‌کنید."
@@ -219,6 +224,7 @@ const steps = [
                         v-for="e in active.slice(0, 3)"
                         :key="e.id"
                         :href="'/learning/' + e.id"
+                        :data-student-course-preview="e.id"
                         class="simple-row"
                         ><span class="row-icon teal"
                             ><Icon name="BookOpen"
