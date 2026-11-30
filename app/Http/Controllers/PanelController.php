@@ -57,11 +57,35 @@ class PanelController extends Controller
             }, 3);
         }
 
+        if ($role === 'coach') {
+            return DB::transaction(function () use ($request) {
+                $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+                abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('coach'), 403);
+                $filters = array_intersect_key($this->directoryFilters($request, 'courses'), array_flip(['q', 'id', 'stage', 'publication']));
+                $query = Course::where('coach_id', $actor->id);
+                $this->directoryText($query, 'title', $filters['q']);
+                if ($filters['id'] !== '') {
+                    $query->whereKey((int) $filters['id']);
+                }
+                if ($filters['stage'] !== '') {
+                    $query->where('stage', (int) $filters['stage']);
+                }
+                if ($filters['publication'] !== 'all') {
+                    $query->where('is_published', $filters['publication'] === 'published');
+                }
+                $appends = array_filter($filters, fn ($value, $key) => $value !== '' && ($key !== 'publication' || $value !== 'all'), ARRAY_FILTER_USE_BOTH);
+                $page = $query->orderByDesc('id')->paginate(20, ['id', 'title', 'stage', 'is_published'])->appends($appends);
+
+                return Inertia::render('Dashboard', ['role' => 'coach', 'enrollments' => [], 'courses' => $page->getCollection()->map(fn ($course) => $course->toArray())->all(), 'stats' => ['courses' => Course::where('coach_id', $actor->id)->count()], 'filters' => $filters,
+                    'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'first_page_url' => $page->url(1), 'prev_page_url' => $page->previousPageUrl(), 'next_page_url' => $page->nextPageUrl()]]);
+            }, 3);
+        }
+
         return Inertia::render('Dashboard', ['role' => $role, 'enrollments' => [],
             'stats' => match ($role) {
-                'admin' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()], 'coach' => ['courses' => Course::where('coach_id', $request->user()->id)->count()],default => ['courses' => 0]
+                'admin' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()], default => ['courses' => 0]
             },
-            'courses' => $role === 'coach' ? Course::where('coach_id', $request->user()->id)->get() : [],
+            'courses' => [],
         ]);
     }
 

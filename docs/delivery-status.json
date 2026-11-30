@@ -1,5 +1,5 @@
 {
-  "phase": "bounded-filterable-owned-learning-directory-with-page-only-progress",
+  "phase": "bounded-minimal-assigned-coach-course-directory",
   "completed": [
     "phone-verification",
     "password-login",
@@ -481,7 +481,8 @@
     "reviewed-course-coach-assignment-with-source-revision-and-actor-scoped-idempotent-retry",
     "bounded-stable-filterable-admin-course-and-organization-directories-with-current-private-reader-authority",
     "three-minimal-latest-active-student-home-cards-with-full-owner-counts-and-current-reader-authority",
-    "bounded-filterable-student-learning-directory-with-page-only-progress-and-preserved-financial-organization-sources"
+    "bounded-filterable-student-learning-directory-with-page-only-progress-and-preserved-financial-organization-sources",
+    "bounded-minimal-filterable-coach-course-directory-with-current-account-authority"
   ],
   "tests": {
     "postgresql": {
@@ -887,6 +888,15 @@
       "passed": 64,
       "assertions": 628,
       "new_actual_races_included": 4
+    },
+    "coach_directory_related_sqlite": {
+      "passed": 87,
+      "assertions": 826
+    },
+    "coach_directory_related_postgresql": {
+      "passed": 91,
+      "assertions": 854,
+      "new_actual_races_included": 4
     }
   },
   "browser_qa": true,
@@ -1275,7 +1285,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase114_validated_PR_merge_pending_then_coach_directory_phase96_PR92_capacity_blocked",
+    "current_work": "phase115_validated_PR_merge_pending_then_organization_member_directory_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -3315,9 +3325,7 @@
     "base_merge": "0b1ee5d602888b4f3885f8189e51fc1b99491690",
     "scope": "bounded_filterable_owned_learning_list_with_page_only_progress_and_preserved_original_enrollment_financial_and_organization_sources",
     "schema_change_planned": false,
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "cold_PG_pack": {
       "initial_complete": true,
       "phases": [
@@ -3371,7 +3379,7 @@
     "dependencies_added": false,
     "new_feature_tests": 18,
     "new_actual_PG_races": 4,
-    "PR_pending": true,
+    "PR_pending": false,
     "validation": {
       "red_SQLite": {
         "tests": 18,
@@ -3454,8 +3462,114 @@
       "original_phase90_archive_reused": true,
       "unchanged_package_lock": true,
       "small_caches_preserved": true
+    },
+    "merge": {
+      "pr": 110,
+      "head": "6abc3b9ca08de009ed66ff6eb4e2383ad616b320",
+      "sha": "b45be01ecca8eed3ff93654c5f0bc550af38756d",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "student_learning_directory_complete": true,
-  "student_learning_directory_production_acceptance_complete": false
+  "student_learning_directory_production_acceptance_complete": false,
+  "phase115": {
+    "complete": true,
+    "base_merge": "b45be01ecca8eed3ff93654c5f0bc550af38756d",
+    "scope": "bounded_minimal_assigned_coach_courses_with_literal_search_validated_filters_current_coach_authority_and_preserved_learning_finance",
+    "schema_change_planned": false,
+    "pending": [
+      "PR_merge"
+    ],
+    "schema": 67,
+    "dependencies_added": false,
+    "new_feature_tests": 22,
+    "new_actual_PG_races": 4,
+    "PR_pending": true,
+    "validation": {
+      "red_SQLite": {
+        "tests": 22,
+        "passed": 4,
+        "failed": 18
+      },
+      "SQLite_related": {
+        "tests": 87,
+        "assertions": 826
+      },
+      "PostgreSQL_related": {
+        "tests": 91,
+        "assertions": 854,
+        "feature_tests": 87,
+        "feature_assertions": 826,
+        "actual_race_tests": 4,
+        "actual_race_assertions": 28
+      },
+      "Pint": true,
+      "date_tests": 6,
+      "build": true,
+      "syntax_new_browser_JS": true,
+      "full_php_suite_last_baseline": 73,
+      "syntax_PHP_files": 3,
+      "diff": true
+    },
+    "browser": {
+      "database": "/tmp/kardorost-phase115-coach-directory-browser.sqlite",
+      "base": "http://127.0.0.1:8064",
+      "synthetic_users": 7,
+      "assigned": 45,
+      "other_coach": 2,
+      "unassigned": 1,
+      "free_service_enrollment": 1,
+      "hashes": 25,
+      "browser_not_run_yet": false,
+      "no_actual_funds_or_official_credentials": true,
+      "passed_readonly": true,
+      "pages": [
+        20,
+        20,
+        5
+      ],
+      "minimal_fields_and_total_unfiltered_count": true,
+      "malicious_scope_parameters_do_not_expand_or_echo": true,
+      "own_teaching_200_foreign_unassigned403_student_learning200": true,
+      "other_coach_and_zero_coach": true,
+      "roles_GET_403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "title_geometry_min60percent": true,
+      "mobile_images_viewed": 3,
+      "hashes_unchanged": 25,
+      "prior111_readonly": {
+        "passed": true,
+        "courses": 2,
+        "assignment_states": 1,
+        "assignment_revision": 3,
+        "assignment_audits": 3,
+        "independent_hashes": 16,
+        "source_state_roles_and_second_course_unchanged": true,
+        "no_migration_reset_or_deadline_changes": true
+      }
+    },
+    "native_resources": {
+      "PG_manifest": "/tmp/kardorost-phase115-native-postgres-manifest.json",
+      "PG_files": 1216,
+      "PG_raw_bytes": 83654421,
+      "PG_archive_bytes": 5922860,
+      "PG_all_file_SHA_size_modes_verified_before_source_removal": true,
+      "only_test_55432_stopped": true,
+      "Node_manifest": "/tmp/kardorost-phase115-native-node-manifest.json",
+      "Node_entries": 8620,
+      "original_phase90_archive_reused": true,
+      "package_lock_unchanged": true,
+      "small_cache_preserved": true
+    }
+  },
+  "coach_course_directory_complete": true,
+  "coach_course_directory_production_acceptance_complete": false
 }

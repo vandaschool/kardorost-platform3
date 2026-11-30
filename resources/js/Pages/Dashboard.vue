@@ -1,15 +1,41 @@
 <script setup>
-import { computed } from "vue";
-import { Head, Link, usePage } from "@inertiajs/vue3";
+import { computed, watch } from "vue";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/vue3";
 import Shell from "../Layouts/Shell.vue";
 import Icon from "../Components/Icon.vue";
+import Pagination from "../Components/Pagination.vue";
 import Empty from "../Components/Empty.vue";
 const props = defineProps({
     role: String,
     enrollments: Array,
     stats: Object,
     courses: Array,
+    filters: Object,
+    pagination: Object,
 });
+const coachFilters = useForm({ ...props.filters });
+const coachFiltered = computed(() =>
+    Object.entries(props.filters || {}).some(
+        ([key, value]) =>
+            value != null &&
+            value !== "" &&
+            !(key === "publication" && value === "all"),
+    ),
+);
+watch(
+    () => props.filters,
+    (next) => {
+        if (!next) return;
+        coachFilters.defaults(next);
+        Object.assign(coachFilters, next);
+    },
+);
+function searchCoachCourses() {
+    coachFilters.get("/coach", { preserveState: true, preserveScroll: true });
+}
+function clearCoachFilters() {
+    router.get("/coach", {}, { preserveState: true, preserveScroll: true });
+}
 const page = usePage();
 const labels = { student: "خانه", admin: "خانه مدیریت", coach: "خانه مربی" };
 const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
@@ -324,25 +350,185 @@ const steps = [
                     /></Link>
                 </div></section
         ></template>
-        <section v-else class="glass panel-card">
-            <div class="section-heading">
-                <h2>دوره‌های تخصیص‌یافته به شما</h2>
-                <span class="small-chip">{{ fa(stats.courses) }} دوره</span>
-            </div>
-            <Empty
-                v-if="!courses.length"
-                icon="Presentation"
-                title="هنوز دوره‌ای به شما اختصاص داده نشده"
-                text="پس از تخصیص دوره توسط مدیریت، اطلاعات آن در این بخش نمایش داده می‌شود."
-            />
-            <div v-for="course in courses" :key="course.id" class="simple-row">
-                <Icon name="BookOpen" /><Link
-                    :href="'/teaching/' + course.id"
+        <template v-else
+            ><section class="glass panel-card">
+                <div class="section-heading">
+                    <h2>دوره‌های تخصیص‌یافته به شما</h2>
+                    <span class="small-chip" data-coach-assigned-count
+                        >{{ fa(stats.courses) }} دوره</span
+                    >
+                </div>
+                <form
+                    class="coach-directory-filters"
+                    data-coach-course-filters
+                    @submit.prevent="searchCoachCourses"
+                >
+                    <label
+                        >بخشی از عنوان دوره<input
+                            v-model="coachFilters.q"
+                            name="coach_q"
+                            type="search"
+                            maxlength="150"
+                    /></label>
+                    <label
+                        >شناسه دوره<input
+                            v-model="coachFilters.id"
+                            name="coach_id_filter"
+                            inputmode="numeric"
+                            maxlength="20"
+                            dir="ltr"
+                    /></label>
+                    <label
+                        >مرحله<select
+                            v-model="coachFilters.stage"
+                            name="coach_stage"
+                        >
+                            <option value="">همه مراحل</option>
+                            <option value="1">مرحله اول</option>
+                            <option value="2">مرحله دوم</option>
+                            <option value="3">مرحله سوم</option>
+                        </select></label
+                    >
+                    <label
+                        >انتشار<select
+                            v-model="coachFilters.publication"
+                            name="coach_publication"
+                        >
+                            <option value="all">همه دوره‌ها</option>
+                            <option value="published">منتشرشده</option>
+                            <option value="draft">پیش‌نویس</option>
+                        </select></label
+                    >
+                    <div class="button-row">
+                        <button
+                            class="btn primary"
+                            :disabled="coachFilters.processing"
+                        >
+                            جست‌وجو</button
+                        ><button
+                            class="btn secondary"
+                            type="button"
+                            data-clear-coach-filters
+                            :disabled="coachFilters.processing"
+                            @click="clearCoachFilters"
+                        >
+                            پاک‌کردن فیلترها
+                        </button>
+                    </div>
+                    <p
+                        v-for="(error, key) in coachFilters.errors"
+                        :key="key"
+                        class="field-error"
+                        role="alert"
+                    >
+                        {{ error }}
+                    </p>
+                </form>
+                <p
+                    class="caption muted coach-directory-count"
+                    data-coach-directory-count
+                >
+                    {{
+                        pagination.total
+                            ? pagination.from
+                                ? `${fa(pagination.from)} تا ${fa(pagination.to)} از ${fa(pagination.total)} دوره`
+                                : `${fa(pagination.total)} دوره در فهرست وجود دارد؛ این صفحه خالی است.`
+                            : "موردی برای نمایش وجود ندارد."
+                    }}
+                </p>
+                <Link
+                    v-if="pagination.total && !pagination.from"
+                    :href="pagination.first_page_url"
                     class="text-link"
-                    ><strong>{{ course.title }}</strong
-                    ><Icon name="ChevronLeft" :size="16"
-                /></Link>
-            </div>
-        </section>
+                    data-first-coach-page
+                    >بازگشت به صفحه اول این فهرست</Link
+                >
+                <Empty
+                    v-if="!courses.length"
+                    icon="Presentation"
+                    :title="
+                        pagination.total
+                            ? 'این صفحه از فهرست خالی است'
+                            : coachFiltered
+                              ? 'دوره‌ای با این شرایط پیدا نشد'
+                              : 'هنوز دوره‌ای به شما اختصاص داده نشده'
+                    "
+                    :text="
+                        pagination.total
+                            ? 'به صفحه اول فهرست برگردید.'
+                            : coachFiltered
+                              ? 'فیلترها را تغییر دهید یا پاک کنید.'
+                              : 'پس از تخصیص دوره توسط مدیریت، اطلاعات آن در این بخش نمایش داده می‌شود.'
+                    "
+                />
+                <div
+                    v-for="course in courses"
+                    :key="course.id"
+                    class="simple-row coach-course-row"
+                    :data-coach-course-row="course.id"
+                >
+                    <Icon name="BookOpen" />
+                    <div class="grow">
+                        <Link
+                            :href="'/teaching/' + course.id"
+                            class="text-link coach-course-title"
+                            ><strong>{{ course.title }}</strong
+                            ><Icon name="ChevronLeft" :size="16"
+                        /></Link>
+                        <div class="coach-course-meta">
+                            <span class="badge"
+                                >مرحله {{ fa(course.stage) }}</span
+                            ><span
+                                class="badge"
+                                :class="course.is_published ? 'teal' : 'gold'"
+                                >{{
+                                    course.is_published
+                                        ? "منتشرشده"
+                                        : "پیش‌نویس"
+                                }}</span
+                            >
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <Pagination :page="pagination"
+        /></template>
     </Shell>
 </template>
+
+<style scoped>
+.coach-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 16px;
+}
+.coach-directory-filters > * {
+    min-width: 0;
+}
+.coach-directory-filters .button-row {
+    align-self: end;
+    flex-wrap: wrap;
+}
+.coach-directory-count {
+    margin: 16px 0;
+}
+.coach-course-row {
+    align-items: flex-start;
+}
+.coach-course-row > svg,
+.coach-course-title > svg {
+    flex-shrink: 0;
+}
+.coach-course-title {
+    align-items: flex-start;
+}
+.coach-course-title strong {
+    overflow-wrap: anywhere;
+}
+.coach-course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+</style>
