@@ -56,6 +56,7 @@ const menus = computed(() => {
                 ],
                 ["سابقه امتیاز کاربران", "History", "/admin/learning-rewards"],
                 ["نظرسنجی دوره‌ها", "FileText", "/admin/surveys"],
+                ["نظرهای دوره", "MessagesSquare", "/admin/course-reviews"],
                 ["گفت‌وگوی دوره‌ها", "MessagesSquare", "/discussions"],
             ]),
             group("خودشناسی و مسیر شغلی", "Fingerprint", [
@@ -168,6 +169,7 @@ const menus = computed(() => {
             ["گواهی‌های من", "GraduationCap", "/certificates"],
             ["گفت‌وگوی دوره‌ها", "MessagesSquare", "/discussions"],
             ["نظرسنجی دوره‌ها", "FileText", "/surveys"],
+            ["نظرهای من درباره دوره‌ها", "MessagesSquare", "/course-reviews"],
         ]),
         group("خودشناسی و مسیر شغلی", "Fingerprint", [
             ["ابزارهای خودشناسی", "Fingerprint", "/assessments"],
