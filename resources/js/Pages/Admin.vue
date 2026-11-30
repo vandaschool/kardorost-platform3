@@ -204,6 +204,12 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                         >
                     </div>
                     <Link
+                        :href="'/admin/courses/' + c.id + '/cohorts'"
+                        class="text-link"
+                        data-course-cohorts
+                        >نوبت‌های برگزاری</Link
+                    >
+                    <Link
                         :href="'/admin/courses/' + c.id + '/edit'"
                         class="text-link"
                         data-course-catalog-edit

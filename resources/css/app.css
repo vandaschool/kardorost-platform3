@@ -2908,3 +2908,9 @@ progress::-moz-progress-bar {
     padding-inline: 10px;
     gap: 8px;
 }
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}

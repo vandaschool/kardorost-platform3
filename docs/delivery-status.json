@@ -467,7 +467,12 @@
     "reviewed-admin-course-catalogue-editing",
     "source-fingerprint-and-revision-course-edit-guards",
     "encrypted-immutable-course-catalogue-change-history",
-    "serialized-course-price-and-cohort-installment-plan-validation"
+    "serialized-course-price-and-cohort-installment-plan-validation",
+    "reviewed-admin-cohort-creation-and-metadata-editing",
+    "idempotent-source-bound-cohort-creation",
+    "cohort-capacity-guard-current-personal-and-organization-commitments",
+    "encrypted-immutable-cohort-change-history",
+    "exact-Tehran-Jalali-cohort-start-time-roundtrip"
   ],
   "tests": {
     "postgresql": {
@@ -846,6 +851,15 @@
       "assertions": 202,
       "overlap_catalogue_cases": 25,
       "newly_included_existing_authorization_cases": 17
+    },
+    "cohort_management_related_sqlite": {
+      "passed": 96,
+      "assertions": 545
+    },
+    "cohort_management_related_postgresql": {
+      "passed": 109,
+      "assertions": 611,
+      "actual_new_races": 13
     }
   },
   "browser_qa": true,
@@ -2114,7 +2128,6 @@
       "SQLite_PG_features_and_real_waiting_admin_stale_source_races_build_dates_Pint_native8053_and_old8051_readonly_before_PR_merge"
     ],
     "pending": [
-      "PR_merge",
       "actual_current_image_recovery_acceptance_pending_safe_capacity"
     ],
     "native_resources": {
@@ -2177,9 +2190,103 @@
       "three_screenshots_viewed": true,
       "legacy8051_readonly_with_new_build_and_public_course": "passed_no_old_source_financial_history_audit_or_deadline_rewrite_no_migration"
     },
-    "initial_failures": "factory_stage_DB_default_not_loaded_fixed_with_fresh; nested_HTTP_validation_only_returned_price_fixed_explicit_all_five_fields_then_retested"
+    "initial_failures": "factory_stage_DB_default_not_loaded_fixed_with_fresh; nested_HTTP_validation_only_returned_price_fixed_explicit_all_five_fields_then_retested",
+    "pr": 100,
+    "merge": "76cf9a6d6d0895f5182199b8c8128b4515fcdaaf",
+    "external_preview": {
+      "context": "gerdoo/deploy",
+      "state": "SUCCESS",
+      "target": "https://kardorost-next-pr-100.gerdoo.app",
+      "reported_before_merge": true,
+      "provider_or_current_image_recovery_acceptance": false
+    }
   },
   "course_catalog_management_complete": true,
   "course_catalog_management_production_acceptance_complete": false,
-  "course_catalog_management_scope": "full_admin_course_catalogue_text_stage_price_visibility_edit_with_current_source_fingerprint_revision_and_encrypted_immutable_change_history_existing_holds_invoices_learning_preserved_price_changes_future_reservations_only_no_slug_or_coach_overwrite"
+  "course_catalog_management_scope": "full_admin_course_catalogue_text_stage_price_visibility_edit_with_current_source_fingerprint_revision_and_encrypted_immutable_change_history_existing_holds_invoices_learning_preserved_price_changes_future_reservations_only_no_slug_or_coach_overwrite",
+  "phase105_validation": {
+    "complete": true,
+    "base_merge": "76cf9a6d6d0895f5182199b8c8128b4515fcdaaf",
+    "scope": "full_admin_create_and_edit_course_cohorts_title_format_capacity_optional_start_registration_visibility_current_source_revision_and_encrypted_history_idempotent_creation_no_plan_invoice_learning_or_session_overwrite",
+    "plan": [
+      "two_separate_state_and_immutable_encrypted_change_tables_no_new_columns_on_existing_cohorts_no_seed_dependencies",
+      "create_dedicated_per_course_form_UUID_idempotency_key_same_payload_replay_no_duplicate_row_or_audit_different_payload_rejected",
+      "update_lock_course_shared_then_cohort_then_current_active_admin_then_state_source_fingerprint_and_revision",
+      "capacity_must_cover_existing_CohortCapacity_occupied_plus_reserved_under_cohort_lock_including_valid_holds_and_unused_active_organization_license_seats",
+      "only_title_format_capacity_optional_canonical_UTC_start_and_registration_open_no_course_id_financial_flags_billing_revision_teacher_actual_session_or_frozen_contract_overwrite",
+      "GET_does_not_create_state_bounded_history_staff_only_with_current_authorization_after_parent_locks",
+      "SQLite_PG_real_capacity_license_enrollment_current_role_races_Pint_dates_build_native8054_and_legacy8053_or8051_readonly_before_PR_merge"
+    ],
+    "pending": [
+      "PR_merge",
+      "actual_current_image_recovery_acceptance_pending_safe_capacity"
+    ],
+    "native_resources": {
+      "node": "original90archive8620entries_exact_restore_final_build_dates_then_preserved_manifest105-ui-final; all earlier node proofs/cache retained",
+      "postgres": "only55432_restored1928files_from104_preserved1051942files14415340bytes_then_exact_restore_for_final_guard_and_stopped1940verifiedfiles_in105-final.tar.xz15279028bytes",
+      "restore": "Read /tmp/kardorost-phase105-ui-final-native-node-manifest.json and /tmp/kardorost-phase105-final-native-postgres-manifest.json archive/SHA; PG tarfile r:*; retain earlier archives/proofs/cache"
+    },
+    "implementation": "models_migration_service_controller_routes_forms_and_creation_idempotency_capacity_history_guards_implemented",
+    "schema_migrations": 63,
+    "tests": {
+      "sqlite_related": 96,
+      "sqlite_assertions": 545,
+      "postgres_related": 109,
+      "postgres_assertions": 611,
+      "new_feature_cases": 25,
+      "actual_new_postgres_races": 13,
+      "final_localized_label_subset_each_DB": {
+        "tests": 25,
+        "assertions": 162,
+        "included_in_related_total": true
+      },
+      "pint": "passed",
+      "php_syntax_files": 9,
+      "syntax_js_and_diff": "passed",
+      "dates": 6,
+      "build": "passed_ui_final",
+      "full_suite_rerun": false,
+      "full_suite_baseline_phase": 73
+    },
+    "browser": {
+      "port": 8054,
+      "database": "/tmp/kardorost-cohort-management-browser.sqlite",
+      "positive": "passed_resumed_same_free_enrollment_after_wrong_submit_selector_fix",
+      "completed_readonly_ui_and_backend_final": "passed",
+      "synthetic_users": 5,
+      "courses": 1,
+      "cohorts": 2,
+      "legacy_revision": 1,
+      "new_revision": 5,
+      "encrypted_history_rows": 6,
+      "creation_same_key_replay": "one_cohort_no_duplicate_history_audit",
+      "changed_payload_422": true,
+      "synthetic_unused_license_seats": 2,
+      "license_fixture_method": "factory_software_only_no_sale",
+      "capacity_below_occupied_plus_reserved_422": true,
+      "capacity_and_closure_keep_learning_and_contracts": true,
+      "free_active_enrollments": 2,
+      "actual_sales_funds_or_sessions": false,
+      "exact_Jalali_Tehran_seconds_UTC_roundtrip": true,
+      "all_cohort_history_enrollment_related_audit_unchanged_on_readonly": true,
+      "independent_table_hashes": 12,
+      "roles_GET_POST_PATCH_403": 3,
+      "stale_revision_fingerprint_422": true,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "two_final_screenshots_viewed": true,
+      "shared_button_row_spacing": "defined_base_flex_wrap_gap_after_wrapper_only_failed_visual_recheck_final_artifact_and_image_confirmed",
+      "legacy8052_FAQ_readonly_after_final_shared_CSS": "passed_no_source_history_draft_reason_audit_or11hash_changes",
+      "legacy8053_catalogue_readonly": "passed_no_enrollment_invoice_history_audit_deadline_or11hash_changes_no_new_reservation_or_reset"
+    },
+    "initial_tool_failures": "wrong_existing_organization_test_filename_aborted_before_execution_then_correct_files_passed; browser_clear_calendar_button_selected_as_submit_then_primary_selector_corrected_no_reset; wrapper_with_undefined_button_row_style_not_enough_then_common_style_defined_built_and_visually_verified"
+  },
+  "cohort_management_complete": true,
+  "cohort_management_production_acceptance_complete": false,
+  "cohort_management_scope": "full_admin_create_and_edit_course_cohorts_title_format_capacity_optional_start_registration_visibility_current_source_revision_and_encrypted_history_idempotent_creation_no_plan_invoice_learning_or_session_overwrite"
 }
