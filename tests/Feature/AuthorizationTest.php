@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -35,7 +36,7 @@ class AuthorizationTest extends TestCase
             $this->get($url)->assertForbidden();
         }
         $this->post('/panel/role', ['role' => 'admin'])->assertForbidden();
-        $this->post('/admin/courses', ['title' => 'هک'])->assertForbidden();
+        $this->post('/admin/courses', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'title' => 'هک'])->assertForbidden();
     }
 
     public function test_guest_is_redirected_and_student_home_renders(): void
@@ -82,7 +83,7 @@ class AuthorizationTest extends TestCase
 
     public function test_admin_can_create_course_and_price_is_converted_from_toman_to_rial(): void
     {
-        $this->actingAs($this->user('admin'))->post('/admin/courses', ['title' => 'خودشناسی', 'description' => 'مسیر آموزش', 'price' => 2500000, 'capacity' => 20, 'format' => 'hybrid', 'stage' => 1, 'is_published' => true])->assertSessionHasNoErrors();
+        $this->actingAs($this->user('admin'))->post('/admin/courses', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'title' => 'خودشناسی', 'description' => 'مسیر آموزش', 'price' => 2500000, 'capacity' => 20, 'format' => 'hybrid', 'stage' => 1, 'is_published' => true])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('courses', ['title' => 'خودشناسی', 'price' => 25000000]);
         $this->assertDatabaseHas('cohorts', ['capacity' => 20, 'format' => 'hybrid']);
     }

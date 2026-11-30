@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
@@ -33,7 +34,7 @@ class CourseCreationCurrentAuthorizationTest extends TestCase
             $actor->load('roles');
             $actor->roles()->sync([Role::where('key', 'student')->value('id')]);
         }
-        $request = Request::create('/admin/courses', 'POST', ['title' => 'دوره صرفاً آزمایشی', 'description' => 'بررسی نرم‌افزاری مجوز جاری ساخت دوره', 'stage' => 1, 'price' => 100000, 'capacity' => 5, 'format' => 'hybrid', 'is_published' => true]);
+        $request = Request::create('/admin/courses', 'POST', ['request_key' => (string) Str::uuid(), 'reviewed' => true, 'title' => 'دوره صرفاً آزمایشی', 'description' => 'بررسی نرم‌افزاری مجوز جاری ساخت دوره', 'stage' => 1, 'price' => 100000, 'capacity' => 5, 'format' => 'hybrid', 'is_published' => true]);
         $request->setUserResolver(fn () => $actor);
         $before = DB::table('users')->where('id', $actor->id)->first();
         try {
