@@ -1,5 +1,5 @@
 {
-  "phase": "current-account-directory-authorization",
+  "phase": "student-next-live-class",
   "completed": [
     "phone-verification",
     "password-login",
@@ -507,7 +507,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 121
+      "phase": 122
     },
     "production_build": true,
     "operational_javascript": {
@@ -954,6 +954,15 @@
       "passed": 37,
       "assertions": 401,
       "actual_races_included": 7
+    },
+    "student_next_live_class_related_sqlite": {
+      "passed": 49,
+      "assertions": 578
+    },
+    "student_next_live_class_related_postgresql": {
+      "passed": 53,
+      "assertions": 611,
+      "existing_actual_races_extended_with_next_class": 4
     }
   },
   "browser_qa": true,
@@ -4240,9 +4249,7 @@
     "base_merge": "c5d0a6145701425de7f031fa5a9d3aa6a0632984",
     "latest_pg_manifest": "/tmp/kardorost-phase121-native-postgres-manifest.json",
     "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "host_node_proof": "/tmp/kardorost-phase121-native-node-host-manifest.json",
     "production_acceptance": false,
     "validation": {
@@ -4329,6 +4336,120 @@
       "node_original_archive_entries_verified": 8620,
       "omitted_only_two_musl_packages": true,
       "package_lock_unchanged": true
+    },
+    "merge": {
+      "pr": 117,
+      "head": "5d68767bd608d5b67050baa0f1efc2a2e96b6860",
+      "sha": "a3a6112b5d8c34cb0ded4290c45c4f2ae84a3a18",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
-  }
+  },
+  "phase122_student_next_live_class": {
+    "complete": true,
+    "scope": "nearest_published_ongoing_or_future_live_class_on_active_owned_student_enrollment_without_meeting_or_recording_URLs",
+    "base_merge": "a3a6112b5d8c34cb0ded4290c45c4f2ae84a3a18",
+    "latest_pg_manifest": "/tmp/kardorost-phase122-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [
+      "PR_merge"
+    ],
+    "host_node_proof": "/tmp/kardorost-phase122-classroom-native-node-host-manifest.json",
+    "production_acceptance": false,
+    "definition": {
+      "scope": "published_live_classes_of_all_owned_active_enrollments_with_matching_course_and_cohort",
+      "time": "ends_at>=now_and_ends_at>=starts_at",
+      "order": [
+        "starts_at_ASC",
+        "session_id_ASC",
+        "enrollment_id_ASC"
+      ],
+      "fields": 10,
+      "meeting_and_recording_URLs": false,
+      "link": "internal_learning_room_sessions_tab_and_session_anchor",
+      "zero_no_sample_class": true,
+      "ongoing_matches_inclusive_end_boundary": true,
+      "catalog_unpublication_does_not_revoke_active_enrollment": true
+    },
+    "validation": {
+      "red_valid": {
+        "tests": 11,
+        "failed": 11
+      },
+      "sqlite_related": {
+        "passed": 49,
+        "assertions": 578
+      },
+      "postgres_related": {
+        "passed": 49,
+        "assertions": 578
+      },
+      "postgres_actual_existing_races_extended_with_next_class": {
+        "passed": 4,
+        "assertions": 33
+      },
+      "postgres_distinct": {
+        "passed": 53,
+        "assertions": 611
+      },
+      "native_browser": {
+        "result": "passed",
+        "independent_hashes": 26,
+        "attendance_rows": 0,
+        "payments": 0,
+        "enrollments": 7,
+        "owned_active_enrollments": 5,
+        "preview_cards": 3,
+        "next_class_outside_previews": true,
+        "internal_link_opens_sessions_tab": true,
+        "tehran_datetime_in_new_york_browser": true,
+        "private_URLs_excluded": true,
+        "zero_and_pending_only_no_fabricated_class": true,
+        "foreign_cohort_scoped": true,
+        "roles_student403": 3,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 3,
+        "actual_live_provider_calls_or_attendance": false,
+        "no_migration_reset_or_deadline_changes": true
+      },
+      "screenshots_inspected": 3,
+      "pint": true,
+      "php_syntax": 4,
+      "prettier": true,
+      "browser_syntax": true,
+      "diff_check": true,
+      "dates": 6,
+      "accepted_build_seconds": 1.65,
+      "full_suite_baseline": 119,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "postgres_restored_phase": 121,
+      "postgres_restored_files": 1201,
+      "restore_reserve_MiB": 72,
+      "postgres_final_files": 1202,
+      "postgres_final_raw_bytes": 83481149,
+      "postgres_archive_bytes": 5748264,
+      "all_files_hash_size_mode_verified_before_source_removal": true,
+      "identical_node_metadata118_119_now_shared_with100_bytes_mode_owner_preserved": true,
+      "original_metadata_timestamps_in_proof_not_unchanged_on_shared_inode": true,
+      "metadata_updates_require_atomic_rename": true,
+      "allocated_bytes_saved": 2891776,
+      "original_node90_excluded": true,
+      "node_host_entries": 8613,
+      "node_original_archive_entries_verified": 8620,
+      "omitted_only_two_musl_packages": true,
+      "package_lock_unchanged": true,
+      "restore_block_estimate_plus_reserve_MiB": 4
+    }
+  },
+  "student_next_live_class_complete": true,
+  "student_next_live_class_production_acceptance_complete": false
 }

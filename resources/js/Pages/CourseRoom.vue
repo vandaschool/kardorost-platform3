@@ -364,3 +364,12 @@ onBeforeUnmount(() => {
         </section>
     </Shell>
 </template>
+
+<style scoped>
+.live-session-card .section-heading > div {
+    min-width: 0;
+}
+.live-session-card h3 {
+    overflow-wrap: anywhere;
+}
+</style>
