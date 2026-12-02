@@ -14,6 +14,7 @@ const props = defineProps({
     filters: Object,
     pagination: Object,
     next_session: Object,
+    next_consultation: Object,
     assignment_deadline: Object,
 });
 const coachFilters = useForm({ ...props.filters });
@@ -179,9 +180,46 @@ const steps = [
                 </div>
             </section>
             <div
-                v-if="next_session || assignment_deadline"
+                v-if="next_consultation || next_session || assignment_deadline"
                 class="student-upcoming"
             >
+                <section
+                    v-if="next_consultation"
+                    class="glass panel-card"
+                    data-student-next-consultation
+                >
+                    <div class="section-heading">
+                        <h2>جلسهٔ مشاورهٔ بعدی شما</h2>
+                    </div>
+                    <div class="simple-row">
+                        <span class="row-icon teal"
+                            ><Icon name="CalendarDays"
+                        /></span>
+                        <div class="next-action-details">
+                            <strong data-next-consultation-title
+                                >با {{ next_consultation.coach_name }}</strong
+                            >
+                            <small
+                                >{{ dateTime(next_consultation.starts_at) }} تا
+                                {{ dateTime(next_consultation.ends_at) }}</small
+                            >
+                            <small
+                                >{{ providers[next_consultation.provider] }} ·
+                                {{
+                                    next_consultation.ongoing
+                                        ? "در حال برگزاری"
+                                        : "رزرو قطعی"
+                                }}</small
+                            >
+                        </div>
+                    </div>
+                    <Link
+                        :href="next_consultation.url"
+                        class="btn secondary"
+                        data-next-consultation-link
+                        >جزئیات رزرو<Icon name="ArrowLeft" :size="17"
+                    /></Link>
+                </section>
                 <section
                     v-if="next_session"
                     class="glass panel-card"
