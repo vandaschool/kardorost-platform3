@@ -1,5 +1,5 @@
 {
-  "phase": "current-admin-home-authorization",
+  "phase": "current-own-account-and-password-mutations",
   "completed": [
     "phone-verification",
     "password-login",
@@ -492,7 +492,8 @@
     "current-reader-authority-and-scoped-focused-consultation-directory",
     "minimal-next-confirmed-owned-student-consultation-with-scoped-internal-focus",
     "minimal_next_confirmed_owned_coach_consultation_and_shared_student_coach_card",
-    "current_active_verified_full_admin_home_aggregate_authorization"
+    "current_active_verified_full_admin_home_aggregate_authorization",
+    "fresh_active_self_profile_password_recheck_atomic_database_security_change_and_current_session_rotation"
   ],
   "tests": {
     "postgresql": {
@@ -1375,7 +1376,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase131_verified_PR_merge_pending_then_current_profile_and_password_mutations; phase96_PR92_capacity_blocked",
+    "current_work": "phase132_verified_PR_merge_pending_then_full_current_PHP_regression_baseline; phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -5768,8 +5769,212 @@
       "Node_omitted_only_7_musl_entries": true,
       "Node_lock_unchanged": true,
       "host_node_proof": "/tmp/kardorost-phase131-native-node-host-manifest.json"
+    },
+    "merge": {
+      "pr": 127,
+      "head": "1a0c9384732739514d7374433467faf8f4d82a6f",
+      "sha": "21472a5be8a9bce2c725cd878d5aed93e72c8382",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "admin_home_current_authorization_complete": true,
-  "admin_home_current_authorization_production_acceptance_complete": false
+  "admin_home_current_authorization_production_acceptance_complete": false,
+  "phase132_current_account_mutations": {
+    "complete": true,
+    "base_merge": "21472a5be8a9bce2c725cd878d5aed93e72c8382",
+    "scope": "fresh_active_own_account_and_current_password_inside_exclusive_account_lock_atomic_password_audit_and_database_sessions",
+    "pending": [],
+    "full_suite_baseline": 127,
+    "latest_pg_manifest": "/tmp/kardorost-phase132-final-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "production_acceptance": false,
+    "definition": {
+      "fresh_active_own_user_exclusive_before_name_or_password_write": true,
+      "current_password_rechecked_against_locked_hash": true,
+      "password_remember_token_other_database_sessions_and_audit_atomic": true,
+      "request_user_raw_attributes_synced_after_commit_for_auth_session_middleware": true,
+      "current_session_regenerated_with_old_identifier_destroyed_after_commit": true,
+      "no_new_role_or_phone_verification_restriction": true,
+      "session_handler_IO_not_claimed_atomic_with_DB_transaction": true,
+      "other_password_reset_or_registration_flows_unchanged": true
+    },
+    "validation": {
+      "initial_red": {
+        "tests": 9,
+        "passed": 5,
+        "failed": 4,
+        "assertions": 37
+      },
+      "database_session_handler_red": {
+        "tests": 1,
+        "passed": 0,
+        "failed": 1,
+        "assertions": 2
+      },
+      "SQLite_final": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 33,
+        "passed": 33,
+        "assertions": 222,
+        "duration_ms": 2092
+      },
+      "PG_final": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 33,
+        "passed": 33,
+        "assertions": 222,
+        "duration_ms": 2961
+      },
+      "PG_actual_races": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 5,
+        "passed": 5,
+        "assertions": 48,
+        "duration_ms": 5466
+      },
+      "PG_distinct": {
+        "passed": 38,
+        "assertions": 270
+      },
+      "prior_related_32_not_counted_again": true,
+      "browser_final_positive": {
+        "result": "passed",
+        "readonly": false,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "name_updated": true,
+        "password_updated": true,
+        "password_audits": 1,
+        "target_sessions": 1,
+        "foreign_sessions": 1,
+        "actual_name_form_this_run": true,
+        "actual_password_form_this_run": true,
+        "other_target_database_session_removed_this_run": true,
+        "foreign_real_session_retained_this_run": true,
+        "current_authenticated_session_retained_this_run": true,
+        "old_cookie_denied_this_run": true,
+        "old_password_login_rejected_this_run": true,
+        "new_password_login_passed": true,
+        "form_passwords_cleared_after_success": true,
+        "literal_name_script_safe": true,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "screenshots": 2,
+        "no_created_enrollment_payment_progress_or_credential": true
+      },
+      "browser_initial_completed_readonly": {
+        "result": "passed",
+        "readonly": true,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "name_updated": true,
+        "password_updated": true,
+        "password_audits": 1,
+        "target_sessions": 3,
+        "foreign_sessions": 1,
+        "actual_name_form_this_run": false,
+        "actual_password_form_this_run": false,
+        "other_target_database_session_removed_this_run": false,
+        "foreign_real_session_retained_this_run": false,
+        "current_authenticated_session_retained_this_run": false,
+        "old_cookie_denied_this_run": false,
+        "old_password_login_rejected_this_run": false,
+        "new_password_login_passed": true,
+        "form_passwords_cleared_after_success": false,
+        "literal_name_script_safe": true,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "screenshots": 1,
+        "no_created_enrollment_payment_progress_or_credential": true
+      },
+      "browser_final_completed_readonly": {
+        "result": "passed",
+        "readonly": true,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "name_updated": true,
+        "password_updated": true,
+        "password_audits": 1,
+        "target_sessions": 2,
+        "foreign_sessions": 1,
+        "actual_name_form_this_run": false,
+        "actual_password_form_this_run": false,
+        "other_target_database_session_removed_this_run": false,
+        "foreign_real_session_retained_this_run": false,
+        "current_authenticated_session_retained_this_run": false,
+        "old_cookie_denied_this_run": false,
+        "old_password_login_rejected_this_run": false,
+        "new_password_login_passed": true,
+        "form_passwords_cleared_after_success": false,
+        "literal_name_script_safe": true,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "screenshots": 1,
+        "no_created_enrollment_payment_progress_or_credential": true
+      },
+      "initial_baseline_helper_error": "factory boolean and email_verified_at timezone/date serialization differed from persisted SQLite raw attributes; original config preserved and exact DB bytes unchanged while fixing only protected config baseline",
+      "initial_positive_real_writes": "one name and one password change with one audit; old current DB session row persisted because regenerate default destroy false; state retained, handler regression red, changed to regenerate(true), separate fresh final fixture used",
+      "two_independent_fixtures_two_actual_password_changes_one_each_no_reset_or_duplicate": "true",
+      "inspected_screenshots": 4,
+      "pint": true,
+      "PHP_syntax": 3,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.2,
+      "full_suite_baseline": 127,
+      "current_full_suite_claimed": false
+    },
+    "resources": {
+      "initial_restore_131_guard_failed_before_write": true,
+      "failed_compression_exit": 137,
+      "four_original_archives_and_manifests_128_through_131_untouched": true,
+      "failed_own_derived_partial_retired_only_after_full_4804_file_map_and_raw_tar_reverification": "/tmp/kardorost-phase132-derived-partial-retirement-proof.json",
+      "failed_compression_code_log_and_OOM_record_retained": true,
+      "git_repack_proof": "/tmp/kardorost-phase132-git-repack-proof.json",
+      "all_4208_objects_including_unreachable_refs_index_worktree_modes_hashes_preserved_fsck_passed": true,
+      "PG_new_isolated_test_cluster_not_original_restore": true,
+      "PG_version": "17.11",
+      "PG_wal_segment_MiB": 1,
+      "PG_start_max_wal_MiB": 8,
+      "PG_start_min_wal_MiB": 2,
+      "PG_start_checkpoint_timeout_seconds": 30,
+      "PG_reserve_MiB": 72,
+      "prior_132_snapshot_restored_exactly_1199_files_for_final_gates": true,
+      "final_PG_files": 1197,
+      "final_PG_raw_bytes": 38779267,
+      "final_PG_archive_bytes": 1300384,
+      "all_final_PG_bytes_modes_verified_before_source_removal": true,
+      "only_owned_55432_stopped": true,
+      "unified_verify_passed": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_omitted_only_7_musl_entries": true,
+      "Node_lock_unchanged": true,
+      "Node_proof": "/tmp/kardorost-phase132-native-node-host-manifest.json"
+    }
+  },
+  "own_profile_password_current_authorization_complete": true,
+  "own_profile_password_current_authorization_production_acceptance_complete": false
 }
