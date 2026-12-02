@@ -14,9 +14,12 @@ use App\Services\LearningProgress;
 use App\Services\OrganizationCreation;
 use App\Services\OrganizationLearningExports;
 use App\Services\OrganizationMembership;
+use App\Services\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -25,7 +28,7 @@ class OrganizationController extends Controller
 {
     public function selected(Request $request): ?Organization
     {
-        return $request->user()->organizations()->wherePivot('kind', 'manager')->where('status', 'active')->when($request->session()->has('organization_id'), fn ($q) => $q->where('organizations.id', $request->session()->get('organization_id')))->first();
+        return $request->user()->organizations()->wherePivot('kind', 'manager')->where('status', 'active')->when($request->session()->has('organization_id'), fn ($q) => $q->where('organizations.id', $request->session()->get('organization_id')))->orderBy('organizations.id')->first();
     }
 
     public function index(Request $request): Response
@@ -35,27 +38,84 @@ class OrganizationController extends Controller
         return DB::transaction(function () use ($request, $selected): Response {
             $org = $selected ? Organization::whereKey($selected->id)->sharedLock()->first() : null;
             $actor = User::whereKey($request->user()->id)->sharedLock()->firstOrFail();
-            abort_unless($actor->is_active && $actor->hasRole('org_admin'), 403);
+            abort_unless($actor->is_active && $actor->phone_verified_at && $actor->hasRole('org_admin'), 403);
             if ($org && ($org->status !== 'active' || ! $org->members()->where('users.id', $actor->id)->wherePivot('kind', 'manager')->exists())) {
                 $org = null;
             }
+
+            $filters = $this->memberFilters($request);
+            $memberCount = $org ? $org->members()->count() : 0;
+            if ($org) {
+                $query = $org->members();
+                if ($filters['id'] !== '') {
+                    $query->where('users.id', (int) $filters['id']);
+                }
+                if ($filters['kind'] !== 'all') {
+                    $query->wherePivot('kind', $filters['kind']);
+                }
+                if ($filters['activity'] !== 'all') {
+                    $query->where('users.is_active', $filters['activity'] === 'active');
+                }
+                if ($filters['q'] !== '') {
+                    $digits = array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), str_split('01234567890123456789'));
+                    $phone = preg_replace('/[\s()\-]/u', '', strtr($filters['q'], $digits));
+                    if (preg_match('/\A(?:\+98|0098|98|0)?9[0-9]{9}\z/D', $phone)) {
+                        $phone = Phone::normalize($phone);
+                    }
+                    $phone = ltrim($phone, '+');
+                    $literal = fn ($value) => '%'.strtr(mb_strtolower($value, 'UTF-8'), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+                    $query->where(function ($names) use ($filters, $phone, $literal) {
+                        $names->whereRaw("lower(users.name) like ? escape '!'", [$literal($filters['q'])]);
+                        if (preg_match('/\A[0-9]+\z/D', $phone)) {
+                            $names->orWhereRaw("users.phone like ? escape '!'", [$literal($phone)]);
+                        }
+                    });
+                }
+                $page = $query->orderByDesc('users.id')->paginate(20, ['users.id', 'name', 'phone', 'is_active']);
+            } else {
+                $page = new LengthAwarePaginator([], 0, 20, (int) $request->input('page', 1), ['path' => $request->url()]);
+            }
+            $page->appends(array_filter($filters, fn ($value, $key) => $value !== '' && (! in_array($key, ['kind', 'activity'], true) || $value !== 'all'), ARRAY_FILTER_USE_BOTH));
 
             return Inertia::render('Organization', [
                 'organization' => $org?->only('id', 'name', 'type', 'status'),
                 'organizations' => $actor->organizations()->wherePivot('kind', 'manager')->where('status', 'active')->get(['organizations.id', 'name']),
                 'inactiveOrganizations' => $actor->organizations()->wherePivot('kind', 'manager')->where('status', '!=', 'active')->get(['organizations.id', 'name', 'status'])->map(fn ($row) => $row->only('id', 'name', 'status')),
-                'members' => $org?->members()->get(['users.id', 'name', 'phone', 'is_active']) ?? [],
+                'members' => $page->getCollection()->map(fn ($member) => $member->toArray())->all(), 'memberCount' => $memberCount, 'filters' => $filters,
+                'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'first_page_url' => $page->url(1), 'prev_page_url' => $page->previousPageUrl(), 'next_page_url' => $page->nextPageUrl()],
             ]);
         });
+    }
+
+    private function memberFilters(Request $request): array
+    {
+        $digits = array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY), str_split('01234567890123456789'));
+        foreach (['id', 'page'] as $field) {
+            $value = $request->input($field);
+            if (is_string($value)) {
+                $request->merge([$field => strtr(trim($value), $digits)]);
+            }
+        }
+        $data = $request->validate(['q' => 'nullable|string|max:150', 'id' => 'nullable|integer|min:1', 'page' => 'nullable|integer|between:1,1000000', 'kind' => 'nullable|in:all,member,manager', 'activity' => 'nullable|in:all,active,inactive'], [], ['q' => 'نام یا موبایل', 'id' => 'شناسه عضو', 'page' => 'شماره صفحه', 'kind' => 'نوع عضویت', 'activity' => 'وضعیت حساب']);
+        $query = (string) ($data['q'] ?? '');
+        if (! mb_check_encoding($query, 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/u', $query)) {
+            throw ValidationException::withMessages(['q' => 'متن جست‌وجوی معتبر وارد کنید.']);
+        }
+
+        return ['q' => trim($query), 'id' => isset($data['id']) && $data['id'] !== '' ? (string) (int) $data['id'] : '', 'kind' => $data['kind'] ?? 'all', 'activity' => $data['activity'] ?? 'all'];
     }
 
     public function switch(Request $request): RedirectResponse
     {
         $data = $request->validate(['organization_id' => 'required|integer']);
-        abort_unless($request->user()->organizations()->wherePivot('kind', 'manager')->where('organizations.id', $data['organization_id'])->where('status', 'active')->exists(), 403);
-        $request->session()->put('organization_id', $data['organization_id']);
+        DB::transaction(function () use ($request, $data) {
+            $organization = Organization::whereKey($data['organization_id'])->sharedLock()->first();
+            $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+            abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('org_admin') && $organization?->status === 'active' && $organization->members()->where('users.id', $actor->id)->wherePivot('kind', 'manager')->exists(), 403);
+            $request->session()->put('organization_id', (int) $organization->id);
+        }, 3);
 
-        return back();
+        return redirect()->route('panel.org_admin');
     }
 
     public function store(Request $request): RedirectResponse
