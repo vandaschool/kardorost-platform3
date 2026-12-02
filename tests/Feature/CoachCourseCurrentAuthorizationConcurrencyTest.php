@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Consultation;
+use App\Models\ConsultationSlot;
 use App\Models\Course;
 use App\Models\CourseCoachState;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ConsultationService;
 use App\Services\CourseCoachAssignments;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +24,8 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
 
     private Course $course;
 
+    private Consultation $consultation;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -30,12 +35,15 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
         $this->coach = User::factory()->create();
         $this->coach->roles()->attach(Role::where('key', 'coach')->value('id'));
         $this->course = Course::factory()->create(['coach_id' => $this->coach->id]);
+        $student = User::factory()->create();
+        $student->roles()->attach(Role::where('key', 'student')->value('id'));
+        $this->consultation = app(ConsultationService::class)->book($student, ConsultationSlot::factory()->create(['coach_id' => $this->coach->id]), 'SOFTWARE-ONLY-COACH-HOME-130');
     }
 
     private function snapshot(): array
     {
         $out = [];
-        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'enrollments', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
+        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'consultation_slots', 'consultations', 'consultation_requests', 'consultation_grants', 'consultation_grant_uses', 'package_purchases', 'notifications', 'enrollments', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
             $rows = DB::table($table)->get()->map(fn ($row) => json_encode($row, JSON_THROW_ON_ERROR))->all();
             sort($rows);
             $out[$table] = hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
@@ -47,7 +55,7 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
     private function process(): Process
     {
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/coach','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'coach')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'courses'=>$data['props']['courses'],'total'=>$data['props']['pagination']['total']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/coach','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'coach')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'courses'=>$data['props']['courses'],'total'=>$data['props']['pagination']['total'],'next_consultation'=>$data['props']['next_consultation']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
 CODE;
 
         return new Process([PHP_BINARY, '-r', $code, (string) $this->coach->id], base_path(), null, null, 20);
@@ -135,9 +143,38 @@ CODE;
         }
         $out = $this->processOutput($process);
         $this->assertStringStartsWith('OK:', $out);
-        $this->assertSame(['stats' => ['courses' => 0], 'courses' => [], 'total' => 0], json_decode(substr($out, 3), true));
+        $data = json_decode(substr($out, 3), true);
+        $this->assertSame($this->consultation->id, $data['next_consultation']['id']);
+        $this->assertCount(7, $data['next_consultation']);
+        unset($data['next_consultation']);
+        $this->assertSame(['stats' => ['courses' => 0], 'courses' => [], 'total' => 0], $data);
         $this->assertSame($other->id, $this->course->fresh()->coach_id);
         $this->assertSame(1, CourseCoachState::sole()->revision);
+        $this->assertSame($before, $this->snapshot());
+    }
+
+    public function test_waiting_coach_home_hides_real_cancelled_booking_and_preserves_course_directory(): void
+    {
+        $process = $this->process();
+        DB::beginTransaction();
+        try {
+            User::whereIn('id', [$this->coach->id, $this->consultation->student_id])->orderBy('id')->lockForUpdate()->get();
+            ConsultationSlot::whereKey($this->consultation->consultation_slot_id)->lockForUpdate()->firstOrFail();
+            $this->waitOnAccount($process);
+            app(ConsultationService::class)->change($this->coach, $this->consultation, 1, 'cancel', 'SOFTWARE-ONLY-COACH-CANCELLATION-130', null);
+            $before = $this->snapshot();
+            DB::commit();
+        } finally {
+            if (DB::transactionLevel()) {
+                DB::rollBack();
+            }
+        }
+        $out = $this->processOutput($process);
+        $this->assertStringStartsWith('OK:', $out);
+        $data = json_decode(substr($out, 3), true);
+        $this->assertNull($data['next_consultation']);
+        $this->assertSame(1, $data['stats']['courses']);
+        $this->assertSame($this->course->id, $data['courses'][0]['id']);
         $this->assertSame($before, $this->snapshot());
     }
 

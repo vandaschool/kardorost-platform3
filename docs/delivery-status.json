@@ -1,5 +1,5 @@
 {
-  "phase": "student-next-confirmed-consultation",
+  "phase": "coach-next-confirmed-consultation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -490,7 +490,8 @@
     "current-staff-and-parent-binding-before-atomic-submission-review-history-and-database-notification",
     "current-actor-parent-and-selected-organization-authority-before-prepared-private-submission-download",
     "current-reader-authority-and-scoped-focused-consultation-directory",
-    "minimal-next-confirmed-owned-student-consultation-with-scoped-internal-focus"
+    "minimal-next-confirmed-owned-student-consultation-with-scoped-internal-focus",
+    "minimal_next_confirmed_owned_coach_consultation_and_shared_student_coach_card"
   ],
   "tests": {
     "postgresql": {
@@ -1373,7 +1374,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase115_PR111_merged_8fefb8f_phase116_bounded_organization_member_directory_in_progress_phase96_PR92_capacity_blocked",
+    "current_work": "phase130_verified_PR_merge_pending_then_current_admin_dashboard_authority; phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "safe_structured_rich_CMS_editor_and_public_renderer_with_legacy_plain_text_compatibility",
@@ -5497,8 +5498,174 @@
       "Node_full_original_archive_entries_verified": 8620,
       "Node_omitted_only_7_musl_entries": true,
       "Node_lock_unchanged": true
+    },
+    "merge": {
+      "pr": 125,
+      "head": "e8e2272ad41ad5ee419e6b327396e5de635f7d77",
+      "sha": "ed57ec5b8641455126e8a05f26cb049b26caef05",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "student_next_consultation_complete": true,
-  "student_next_consultation_production_acceptance_complete": false
+  "student_next_consultation_production_acceptance_complete": false,
+  "phase130_coach_next_consultation": {
+    "complete": true,
+    "base_merge": "ed57ec5b8641455126e8a05f26cb049b26caef05",
+    "scope": "minimal_next_confirmed_owned_coach_consultation_with_shared_private_action_card",
+    "full_suite_baseline": 127,
+    "latest_pg_manifest": "/tmp/kardorost-phase130-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [],
+    "production_acceptance": false,
+    "host_node_proof": "/tmp/kardorost-phase130-native-node-host-manifest.json",
+    "definition": {
+      "DTO_fields": [
+        "id",
+        "student_name",
+        "provider",
+        "starts_at",
+        "ends_at",
+        "ongoing",
+        "url"
+      ],
+      "current_verified_coach_shared_lock": true,
+      "confirmed_owned_slot_ends_after_now_and_starts": true,
+      "order": [
+        "starts_at",
+        "slot_id",
+        "consultation_id"
+      ],
+      "no_new_catalog_publication_or_student_activity_condition": true,
+      "no_private_topics_summaries_financial_or_provider_URL_fields": true,
+      "no_expiry_reconciliation": true,
+      "student_seven_field_contract_preserved": true,
+      "shared_presentational_component": true
+    },
+    "validation": {
+      "red_valid": {
+        "tests": 22,
+        "passed": 3,
+        "failed": 19,
+        "assertions": 143
+      },
+      "SQLite_related": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 98,
+        "passed": 98,
+        "assertions": 829,
+        "duration_ms": 2817
+      },
+      "PG_related": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 98,
+        "passed": 98,
+        "assertions": 829,
+        "duration_ms": 5114
+      },
+      "PG_existing_races_extended_and_one_added": {
+        "passed": 5,
+        "assertions": 39,
+        "old_cases": 4,
+        "new_cases": 1
+      },
+      "PG_distinct": {
+        "passed": 103,
+        "assertions": 868
+      },
+      "native_browser_initial": "actual_coach_cancel_completed_then_helper_stale_initial_Inertia_props_failure_on_student_crosscheck; source_fixture_logs_preserved_no_reset_or_repeat_cancel",
+      "native_browser_completed_readonly": {
+        "result": "passed",
+        "readonly": true,
+        "independent_hashes": 32,
+        "prior_private_files_preserved": 11,
+        "old_audits_preserved": 32,
+        "old_notifications_preserved": 30,
+        "actual_cancel_audits": 1,
+        "actual_cancel_notifications": 2,
+        "actual_cancellation_this_run": false,
+        "readonly_whole_mutable_hashes": 4,
+        "initial_confirmed_consultation_outside_page_one_checked_this_run": false,
+        "actual_internal_Link_and_cancel_form_checked_this_run": false,
+        "next_confirmed_replaces_cancelled": true,
+        "other_owner_only_own_next_booking": true,
+        "zero_no_fake_cards": true,
+        "other_roles403": 3,
+        "seven_field_DTO": true,
+        "no_private_topics_summaries_financial_or_meeting_URLs": true,
+        "course_directory_retained": true,
+        "student_card_tracks_coach_cancellation": true,
+        "tehran_dates_in_new_york_browser": true,
+        "literal_counterparty_scripts_safe": true,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 1,
+        "no_learning_completion_payments_or_credentials_created": true
+      },
+      "student129_readonly_regression": {
+        "result": "passed",
+        "readonly": true,
+        "independent_hashes": 32,
+        "prior_private_files_preserved": 11,
+        "old_audits_preserved": 32,
+        "old_notifications_preserved": 30,
+        "actual_cancel_audits": 1,
+        "actual_cancel_notifications": 2,
+        "actual_cancellation_this_run": false,
+        "readonly_whole_mutable_hashes": 4,
+        "initial_confirmed_consultation_outside_page_one_checked_this_run": false,
+        "actual_internal_Link_and_cancel_form_checked_this_run": false,
+        "next_confirmed_replaces_cancelled": true,
+        "other_owner_only_own_next_booking": true,
+        "zero_no_fake_cards": true,
+        "other_roles403": 3,
+        "seven_field_DTO": true,
+        "no_private_topics_summaries_financial_or_meeting_URLs": true,
+        "three_action_cards_retained": true,
+        "tehran_dates_in_new_york_browser": true,
+        "literal_coach_script_safe": true,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 1,
+        "no_learning_completion_payments_or_credentials_created": true
+      },
+      "mobile_screenshots_inspected": 4,
+      "pint": true,
+      "PHP_syntax": 4,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.38,
+      "full_suite_baseline": 127,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "PG_final_files": 1201,
+      "PG_final_raw_bytes": 83497533,
+      "PG_archive_bytes": 6289672,
+      "PG_reserve_MiB": 72,
+      "all_PG_files_verified_before_source_removal": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_omitted_only_7_musl_entries": true,
+      "Node_lock_unchanged": true
+    }
+  },
+  "coach_next_consultation_complete": true,
+  "coach_next_consultation_production_acceptance_complete": false
 }
