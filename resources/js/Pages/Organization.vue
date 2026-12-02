@@ -1,15 +1,46 @@
 <script setup>
-import { Head, Link, router } from "@inertiajs/vue3";
+import { Head, Link, router, useForm } from "@inertiajs/vue3";
+import { computed, watch } from "vue";
+import Pagination from "../Components/Pagination.vue";
 import Shell from "../Layouts/Shell.vue";
 import Empty from "../Components/Empty.vue";
 import MembershipEnd from "../Components/MembershipEnd.vue";
 import Icon from "../Components/Icon.vue";
-defineProps({
+const props = defineProps({
     organization: Object,
     organizations: Array,
     members: Array,
     inactiveOrganizations: Array,
+    memberCount: Number,
+    filters: Object,
+    pagination: Object,
 });
+const filters = useForm({ ...props.filters });
+const filtered = computed(() =>
+    Object.entries(props.filters || {}).some(
+        ([key, value]) =>
+            value != null &&
+            value !== "" &&
+            !(["kind", "activity"].includes(key) && value === "all"),
+    ),
+);
+watch(
+    () => props.filters,
+    (next) => {
+        filters.defaults(next);
+        Object.assign(filters, next);
+    },
+);
+function search() {
+    filters.get("/organization", { preserveState: true, preserveScroll: true });
+}
+function clearFilters() {
+    router.get(
+        "/organization",
+        {},
+        { preserveState: true, preserveScroll: true },
+    );
+}
 const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
 </script>
 <template>
@@ -68,7 +99,9 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                 <div class="stat-card glass">
                     <span class="stat-icon teal"><Icon name="Users" /></span>
                     <div>
-                        <strong>{{ fa(members.length) }}</strong
+                        <strong data-organization-member-total>{{
+                            fa(memberCount)
+                        }}</strong
                         ><span>عضو مجموعه</span>
                     </div>
                 </div>
@@ -110,7 +143,117 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                     ><Icon name="UserPlus" :size="17" />دعوت تکی یا گروهی
                     اعضا</Link
                 >
-                <article v-for="m in members" :key="m.id" :data-member="m.id">
+                <form
+                    class="member-directory-filters"
+                    data-organization-member-filters
+                    @submit.prevent="search"
+                >
+                    <label
+                        >نام یا موبایل<input
+                            v-model="filters.q"
+                            name="member_q"
+                            type="search"
+                            maxlength="150"
+                    /></label>
+                    <label
+                        >شناسه عضو<input
+                            v-model="filters.id"
+                            name="member_id_filter"
+                            inputmode="numeric"
+                            maxlength="20"
+                            dir="ltr"
+                    /></label>
+                    <label
+                        >نوع عضویت<select
+                            v-model="filters.kind"
+                            name="member_kind"
+                        >
+                            <option value="all">همه عضویت‌ها</option>
+                            <option value="member">عضو</option>
+                            <option value="manager">مدیر</option>
+                        </select></label
+                    >
+                    <label
+                        >وضعیت حساب<select
+                            v-model="filters.activity"
+                            name="member_activity"
+                        >
+                            <option value="all">همه حساب‌ها</option>
+                            <option value="active">فعال</option>
+                            <option value="inactive">غیرفعال</option>
+                        </select></label
+                    >
+                    <div class="button-row">
+                        <button
+                            class="btn primary"
+                            :disabled="filters.processing"
+                        >
+                            جست‌وجو</button
+                        ><button
+                            type="button"
+                            class="btn secondary"
+                            data-clear-member-filters
+                            :disabled="filters.processing"
+                            @click="clearFilters"
+                        >
+                            پاک‌کردن فیلترها
+                        </button>
+                    </div>
+                    <p
+                        v-for="(error, key) in filters.errors"
+                        :key="key"
+                        class="field-error"
+                        role="alert"
+                    >
+                        {{ error }}
+                    </p>
+                </form>
+                <p
+                    class="caption muted member-directory-count"
+                    data-member-directory-count
+                >
+                    {{
+                        pagination.total
+                            ? pagination.from
+                                ? `${fa(pagination.from)} تا ${fa(pagination.to)} از ${fa(pagination.total)} عضو`
+                                : `${fa(pagination.total)} عضو در فهرست وجود دارد؛ این صفحه خالی است.`
+                            : "موردی برای نمایش وجود ندارد."
+                    }}
+                </p>
+                <Link
+                    v-if="pagination.total && !pagination.from"
+                    :href="pagination.first_page_url"
+                    class="text-link"
+                    data-first-member-page
+                    >بازگشت به صفحه اول این فهرست</Link
+                >
+                <Empty
+                    v-if="!members.length"
+                    icon="Users"
+                    :title="
+                        pagination.total
+                            ? 'این صفحه از فهرست خالی است'
+                            : filtered
+                              ? 'عضوی با این شرایط پیدا نشد'
+                              : 'عضوی برای نمایش وجود ندارد'
+                    "
+                    :text="
+                        pagination.total
+                            ? 'به صفحه اول فهرست برگردید.'
+                            : 'فیلترها را تغییر دهید یا پاک کنید.'
+                    "
+                />
+                <article
+                    v-for="m in members"
+                    :key="
+                        organization.id +
+                        '-' +
+                        m.id +
+                        '-' +
+                        m.pivot.membership_key
+                    "
+                    :data-member="m.id"
+                >
                     <Link
                         :href="'/organization/members/' + m.id"
                         class="simple-row"
@@ -130,11 +273,30 @@ const fa = (n) => new Intl.NumberFormat("fa-IR").format(n);
                         :membership-key="m.pivot.membership_key"
                         label="پایان عضویت"
                     />
-                </article></section></template
+                </article>
+            </section>
+            <Pagination :page="pagination" preserve-state /></template
     ></Shell>
 </template>
 
 <style scoped>
+.member-directory-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.member-directory-filters > * {
+    min-width: 0;
+}
+.member-directory-filters .button-row {
+    align-self: end;
+    flex-wrap: wrap;
+}
+.member-directory-count {
+    margin: 16px 0;
+}
+
 .organization-intro {
     overflow-wrap: anywhere;
 }
