@@ -1,5 +1,5 @@
 {
-  "phase": "current-submission-file-authorization",
+  "phase": "integrated-current-php-suite-validation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -492,24 +492,24 @@
   ],
   "tests": {
     "postgresql": {
-      "tests": 2553,
-      "passed": 2553,
+      "tests": 2715,
+      "passed": 2715,
       "skipped": 0,
-      "assertions": 18053,
-      "phase": 119,
-      "batches": 198,
+      "assertions": 19017,
+      "phase": 127,
+      "batches": 215,
       "not_single_process": true
     },
     "sqlite": {
-      "tests": 2553,
-      "passed": 1961,
-      "skipped": 592,
-      "assertions": 14929,
-      "phase": 119
+      "tests": 2715,
+      "passed": 2057,
+      "skipped": 658,
+      "assertions": 15407,
+      "phase": 127
     },
     "javascript": {
       "passed": 6,
-      "phase": 124
+      "phase": 127
     },
     "production_build": true,
     "operational_javascript": {
@@ -540,7 +540,7 @@
       "probe_fixture_rows_rolled_back": true,
       "before_backup_and_after_restore_workers_stopped": true
     },
-    "full_php_suite_last_completed_phase": 119,
+    "full_php_suite_last_completed_phase": 127,
     "rich_content_related_sqlite": {
       "passed": 93,
       "assertions": 509
@@ -4161,7 +4161,7 @@
       "live_acceptance": false
     }
   },
-  "current_full_php_suite_verified": false,
+  "current_full_php_suite_verified": true,
   "current_full_php_suite_production_acceptance_complete": false,
   "phase120_current_operational_report_authorization": {
     "complete": true,
@@ -5108,8 +5108,140 @@
       "Node_full_original_archive_entries_verified": 8620,
       "Node_omitted_only_7_musl_entries": true,
       "Node_lock_unchanged": true
+    },
+    "merge": {
+      "pr": 122,
+      "head": "5c2fc74eb74531fe042a95ce7c3714f1c9d5f8ff",
+      "sha": "df9fed85699dc73ee6d22ee826530e6684ea13eb",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "submission_file_current_authorization_complete": true,
-  "submission_file_current_authorization_production_acceptance_complete": false
+  "submission_file_current_authorization_production_acceptance_complete": false,
+  "phase127": {
+    "complete": true,
+    "base_merge": "df9fed85699dc73ee6d22ee826530e6684ea13eb",
+    "scope": "integrated_all_discovered_current_PHP_cases_on_SQLite_and_bounded_actual_PostgreSQL_batches",
+    "latest_pg_manifest": "/tmp/kardorost-phase127-native-postgres-manifest.json",
+    "compact_same_schema_PG_base": "/tmp/kardorost-phase125-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [],
+    "discovery": {
+      "classes": 151,
+      "cases": 2715,
+      "path": "/tmp/kardorost-phase127-phpunit-discovery.xml",
+      "manifest": "/tmp/kardorost-phase127-validation-initial-source-manifest.json"
+    },
+    "full_SQLite": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 2715,
+      "passed": 2057,
+      "assertions": 15407,
+      "duration_ms": 376788,
+      "skipped": 658
+    },
+    "source_manifest_classes": 151,
+    "source_manifest_code_files": 708,
+    "PG_plan": "/tmp/kardorost-phase127-pg-suite-plan.json",
+    "PG_checkpoint": "/tmp/kardorost-phase127-pg-suite-progress.json",
+    "PG_runner": "/tmp/kardorost-phase127-pg-suite-runner.py",
+    "PG_log_root": "/tmp/kardorost-phase127-pg-full-initial",
+    "PG_planned_batches": 215,
+    "PG_max_DDL_cases_per_batch": 8,
+    "runner_direct_resume_supported": false,
+    "on_interruption": "Inspect checkpoint and any pending log, preserve all attempts, and adapt the runner to continue accepted incomplete coverage without overwriting prior logs; do not restart completed batches blindly.",
+    "native_browser": {
+      "result": "passed",
+      "unrelated_business_data_unchanged": true,
+      "whole_table_hashes_unchanged": 28,
+      "prior_audits_preserved": 5,
+      "report_view_audits_this_run": 1,
+      "prior_private_files_preserved": 10,
+      "private_files_unchanged": 11,
+      "actual_fixture_uploads": 1,
+      "actual_uploads_this_browser_run": 0,
+      "authorized_exact_SHA_and_PDF_headers": 4,
+      "unauthorized_current_scopes403": 4,
+      "selected_organization_actual_UI_switch": true,
+      "foreign_member_report403": true,
+      "public_storage403": true,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "screenshots": 3,
+      "no_grades_or_credentials_created": true
+    },
+    "mobile_screenshots_inspected": 3,
+    "dates": 6,
+    "build_seconds": 2.11,
+    "pint": true,
+    "Node_host_proof": "/tmp/kardorost-phase127-native-node-host-manifest.json",
+    "full_php_suite_last_completed_phase": 127,
+    "production_acceptance": false,
+    "SQLite": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 2715,
+      "passed": 2057,
+      "assertions": 15407,
+      "duration_ms": 376788,
+      "skipped": 658
+    },
+    "PG": {
+      "tests": 2715,
+      "passed": 2715,
+      "skipped": 0,
+      "assertions": 19017,
+      "batches": 215,
+      "not_single_process": true,
+      "maximum_DDL_cases_per_batch": 8,
+      "case_ids_partitioned_exactly_once": true
+    },
+    "coverage_proof": "/tmp/kardorost-phase127-full-pg-coverage-proof.json",
+    "SQLite_coverage_proof": "/tmp/kardorost-phase127-full-sqlite-coverage-proof.json",
+    "post_full_PG_native_preservation": {
+      "result": "passed",
+      "independent_business_hashes": 25,
+      "all_private_files_unchanged": 11,
+      "original_fixture_audits_preserved": 3,
+      "expected_report_views_retained": 3,
+      "total_audits": 6,
+      "original_submission_unchanged": true,
+      "no_browser_or_business_mutation_this_verification": true
+    },
+    "application_schema_UI_and_dependencies_unchanged": true,
+    "all_initial_source_hashes_unchanged": true,
+    "all_tracked_test_support_and_dependency_files_unchanged_from_start_commit": true,
+    "validation": {
+      "pint": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 2.11,
+      "mobile_screenshots_inspected": 3,
+      "all_full_PHP_cases_verified": true,
+      "full_suite_failures": 0
+    },
+    "native_resources": {
+      "PG_restored_compact_phase": 125,
+      "PG_restored_files": 1202,
+      "PG_reserve_MiB": 72,
+      "PG_final_files": 1856,
+      "PG_final_raw_bytes": 106818974,
+      "PG_archive_bytes": 6005180,
+      "all_PG_files_verified_before_source_removal": true,
+      "independent_archive_verify": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_omitted_only_7_musl_entries": true,
+      "Node_lock_unchanged": true
+    }
+  }
 }
