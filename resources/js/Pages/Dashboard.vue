@@ -5,6 +5,7 @@ import Shell from "../Layouts/Shell.vue";
 import Icon from "../Components/Icon.vue";
 import Pagination from "../Components/Pagination.vue";
 import Empty from "../Components/Empty.vue";
+import NextConsultationCard from "../Components/NextConsultationCard.vue";
 import { dateTime, providers } from "../dates";
 const props = defineProps({
     role: String,
@@ -183,43 +184,12 @@ const steps = [
                 v-if="next_consultation || next_session || assignment_deadline"
                 class="student-upcoming"
             >
-                <section
+                <NextConsultationCard
                     v-if="next_consultation"
-                    class="glass panel-card"
+                    :consultation="next_consultation"
+                    :participant-name="next_consultation.coach_name"
                     data-student-next-consultation
-                >
-                    <div class="section-heading">
-                        <h2>جلسهٔ مشاورهٔ بعدی شما</h2>
-                    </div>
-                    <div class="simple-row">
-                        <span class="row-icon teal"
-                            ><Icon name="CalendarDays"
-                        /></span>
-                        <div class="next-action-details">
-                            <strong data-next-consultation-title
-                                >با {{ next_consultation.coach_name }}</strong
-                            >
-                            <small
-                                >{{ dateTime(next_consultation.starts_at) }} تا
-                                {{ dateTime(next_consultation.ends_at) }}</small
-                            >
-                            <small
-                                >{{ providers[next_consultation.provider] }} ·
-                                {{
-                                    next_consultation.ongoing
-                                        ? "در حال برگزاری"
-                                        : "رزرو قطعی"
-                                }}</small
-                            >
-                        </div>
-                    </div>
-                    <Link
-                        :href="next_consultation.url"
-                        class="btn secondary"
-                        data-next-consultation-link
-                        >جزئیات رزرو<Icon name="ArrowLeft" :size="17"
-                    /></Link>
-                </section>
+                />
                 <section
                     v-if="next_session"
                     class="glass panel-card"
@@ -475,8 +445,15 @@ const steps = [
                     /></Link>
                 </div></section
         ></template>
-        <template v-else
-            ><section class="glass panel-card">
+        <template v-else>
+            <div v-if="next_consultation" class="student-upcoming">
+                <NextConsultationCard
+                    :consultation="next_consultation"
+                    :participant-name="next_consultation.student_name"
+                    data-coach-next-consultation
+                />
+            </div>
+            <section class="glass panel-card">
                 <div class="section-heading">
                     <h2>دوره‌های تخصیص‌یافته به شما</h2>
                     <span class="small-chip" data-coach-assigned-count
