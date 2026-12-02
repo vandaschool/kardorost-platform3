@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Assignment;
 use App\Models\AuditEvent;
 use App\Models\Cohort;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Submission;
 use App\Models\User;
@@ -63,13 +64,21 @@ class SubmissionController extends Controller
     public function review(Request $request, Submission $submission, LearningAccess $access): RedirectResponse
     {
         $access->manage($request->user(), $submission->assignment->cohort->course);
+        $courseId = $submission->assignment->cohort->course_id;
+        $cohortId = $submission->assignment->cohort_id;
+        $assignmentId = $submission->assignment_id;
+        $enrollmentId = $submission->enrollment_id;
         $data = $request->validate(['status' => 'required|in:reviewed,revision_requested', 'score' => 'nullable|required_if:status,reviewed|integer|min:0|max:'.$submission->assignment->max_score, 'feedback' => 'nullable|required_if:status,revision_requested|string|max:12000', 'expected_review_version' => 'required|integer|min:0']);
-        DB::transaction(function () use ($request, $submission, $data, $access) {
-            $enrollment = Enrollment::whereKey($submission->enrollment_id)->lockForUpdate()->firstOrFail();
-            $assignment = Assignment::whereKey($submission->assignment_id)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($request, $submission, $data, $access, $courseId, $cohortId, $assignmentId, $enrollmentId) {
+            $course = Course::whereKey($courseId)->sharedLock()->firstOrFail();
+            $cohort = Cohort::whereKey($cohortId)->sharedLock()->firstOrFail();
+            $enrollment = Enrollment::whereKey($enrollmentId)->lockForUpdate()->firstOrFail();
+            $assignment = Assignment::whereKey($assignmentId)->lockForUpdate()->firstOrFail();
             $submission = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
-            $access->manage($request->user(), $enrollment->course);
-            abort_unless($enrollment->status === 'active', 403);
+            $actor = User::whereKey($request->user()->id)->sharedLock()->first();
+            abort_unless($actor?->phone_verified_at, 403);
+            $access->manage($actor, $course);
+            abort_unless($submission->enrollment_id === $enrollment->id && $submission->assignment_id === $assignment->id && $assignment->cohort_id === $cohort->id && $enrollment->cohort_id === $cohort->id && $cohort->course_id === $course->id && $enrollment->course_id === $course->id && $enrollment->status === 'active', 403);
             $latest = Submission::where('assignment_id', $submission->assignment_id)->where('enrollment_id', $enrollment->id)->max('version');
             if ((int) $latest !== $submission->version || $submission->review_version !== (int) $data['expected_review_version']) {
                 throw ValidationException::withMessages(['score' => 'پاسخ یا بازخورد جدیدتری ثبت شده است. صفحه را به‌روز کنید.']);
@@ -77,10 +86,10 @@ class SubmissionController extends Controller
             if ($data['status'] === 'reviewed' && (int) $data['score'] > $assignment->max_score) {
                 throw ValidationException::withMessages(['score' => 'نمره از سقف فعلی تمرین بیشتر است.']);
             }
-            $submission->update(['status' => $data['status'], 'score' => $data['status'] === 'reviewed' ? $data['score'] : null, 'feedback' => $data['feedback'] ?? null, 'reviewed_by' => $request->user()->id, 'reviewed_at' => now(), 'review_version' => $submission->review_version + 1]);
-            $submission->reviews()->create(['reviewer_id' => $request->user()->id, 'revision' => $submission->review_version, 'status' => $submission->status, 'score' => $submission->score, 'feedback' => $submission->feedback]);
+            $submission->update(['status' => $data['status'], 'score' => $data['status'] === 'reviewed' ? $data['score'] : null, 'feedback' => $data['feedback'] ?? null, 'reviewed_by' => $actor->id, 'reviewed_at' => now(), 'review_version' => $submission->review_version + 1]);
+            $submission->reviews()->create(['reviewer_id' => $actor->id, 'revision' => $submission->review_version, 'status' => $submission->status, 'score' => $submission->score, 'feedback' => $submission->feedback]);
             $enrollment->user->notify(new AssignmentReviewed($submission));
-            AuditEvent::create(['actor_id' => $request->user()->id, 'action' => 'assignment.reviewed', 'subject_type' => 'submission', 'subject_id' => $submission->id, 'metadata' => ['status' => $data['status'], 'version' => $submission->version]]);
+            AuditEvent::create(['actor_id' => $actor->id, 'action' => 'assignment.reviewed', 'subject_type' => 'submission', 'subject_id' => $submission->id, 'metadata' => ['status' => $data['status'], 'version' => $submission->version]]);
         });
 
         return back()->with('success', 'بازخورد ذخیره شد و دانشجو اعلان دریافت کرد.');
