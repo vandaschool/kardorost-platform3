@@ -76,6 +76,7 @@ const security = useForm({
                         type="password"
                         dir="ltr"
                         autocomplete="current-password"
+                        maxlength="200"
                         required /></label
                 ><label
                     >رمز جدید<input
@@ -84,6 +85,7 @@ const security = useForm({
                         dir="ltr"
                         autocomplete="new-password"
                         minlength="8"
+                        maxlength="200"
                         required /></label
                 ><label
                     >تکرار رمز جدید<input
@@ -92,6 +94,7 @@ const security = useForm({
                         dir="ltr"
                         autocomplete="new-password"
                         minlength="8"
+                        maxlength="200"
                         required
                 /></label>
                 <p
