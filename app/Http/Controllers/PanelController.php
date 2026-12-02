@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -138,18 +139,35 @@ class PanelController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $data = $request->validate(['name' => 'required|string|max:100']);
-        $request->user()->update($data);
+        $actor = DB::transaction(function () use ($request, $data) {
+            $actor = User::whereKey($request->user()?->id)->lockForUpdate()->first();
+            abort_unless($actor?->is_active, 403);
+            $actor->update($data);
+
+            return $actor;
+        }, 3);
+        $request->user()->setRawAttributes($actor->getAttributes(), true);
 
         return back()->with('success', 'نام شما به‌روز شد.');
     }
 
     public function changePassword(Request $request): RedirectResponse
     {
-        $data = $request->validate(['current_password' => ['required', 'current_password:web'], 'password' => ['required', 'confirmed', Password::min(8)]]);
-        $request->user()->forceFill(['password' => $data['password'], 'remember_token' => null])->save();
-        DB::table('sessions')->where('user_id', $request->user()->id)->where('id', '!=', $request->session()->getId())->delete();
-        $request->session()->regenerate();
-        AuditEvent::create(['actor_id' => $request->user()->id, 'action' => 'password.changed']);
+        $data = $request->validate(['current_password' => ['required', 'string', 'max:200', 'current_password:web'], 'password' => ['required', 'confirmed', Password::min(8)]]);
+        $actor = DB::transaction(function () use ($request, $data) {
+            $actor = User::whereKey($request->user()?->id)->lockForUpdate()->first();
+            abort_unless($actor?->is_active, 403);
+            if (! Hash::check($data['current_password'], $actor->password)) {
+                throw ValidationException::withMessages(['current_password' => 'رمز فعلی درست نیست.']);
+            }
+            $actor->forceFill(['password' => $data['password'], 'remember_token' => null])->save();
+            DB::table('sessions')->where('user_id', $actor->id)->where('id', '!=', $request->session()->getId())->delete();
+            AuditEvent::create(['actor_id' => $actor->id, 'action' => 'password.changed']);
+
+            return $actor;
+        }, 3);
+        $request->user()->setRawAttributes($actor->getAttributes(), true);
+        $request->session()->regenerate(true);
 
         return back()->with('success', 'رمز عبور تغییر کرد و نشست‌های دیگر بسته شدند.');
     }
