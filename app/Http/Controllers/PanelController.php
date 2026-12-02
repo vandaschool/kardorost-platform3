@@ -10,6 +10,7 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Services\CourseCoachAssignments;
 use App\Services\LearningProgress;
+use App\Services\StudentNextLiveSession;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,7 +54,7 @@ class PanelController extends Controller
                 $counts = Enrollment::where('user_id', $actor->id)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
                 $previews = Enrollment::where('user_id', $actor->id)->where('status', 'active')->with('course:id,title', 'cohort:id,title')->orderByDesc('id')->limit(3)->get(['id', 'course_id', 'cohort_id'])->map(fn ($enrollment) => ['id' => $enrollment->id, 'status' => 'active', 'course' => ['title' => $enrollment->course->title], 'cohort' => ['title' => $enrollment->cohort->title]])->all();
 
-                return Inertia::render('Dashboard', ['role' => 'student', 'enrollments' => $previews, 'courses' => [], 'stats' => ['courses' => (int) $counts->sum(), 'active' => (int) ($counts['active'] ?? 0), 'pending' => (int) ($counts['pending_payment'] ?? 0)]]);
+                return Inertia::render('Dashboard', ['role' => 'student', 'next_session' => app(StudentNextLiveSession::class)->preview($actor), 'enrollments' => $previews, 'courses' => [], 'stats' => ['courses' => (int) $counts->sum(), 'active' => (int) ($counts['active'] ?? 0), 'pending' => (int) ($counts['pending_payment'] ?? 0)]]);
             }, 3);
         }
 
