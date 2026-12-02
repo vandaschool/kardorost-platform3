@@ -100,6 +100,11 @@ const menus = computed(() => {
             group("مالی", "ReceiptText", [
                 ["مالی و رسیدها", "ReceiptText", "/admin/finance"],
                 ["گزارش و خروجی‌ها", "Activity", "/admin/reports"],
+                [
+                    "تکرار ثبت‌نام",
+                    "Activity",
+                    "/admin/reports/enrollment-repeat",
+                ],
                 ["بازپرداخت‌ها", "ReceiptText", "/refunds?view=admin"],
             ]),
             group("سازمان‌ها", "Building2", [

@@ -1,5 +1,5 @@
 {
-  "phase": "current-organization-member-report-authorization",
+  "phase": "admin-enrollment-repeat-record-report",
   "completed": [
     "phone-verification",
     "password-login",
@@ -484,7 +484,8 @@
     "bounded-filterable-student-learning-directory-with-page-only-progress-and-preserved-financial-organization-sources",
     "bounded-minimal-filterable-coach-course-directory-with-current-account-authority",
     "bounded-selected-organization-member-directory",
-    "current-organization-member-report-authorization"
+    "current-organization-member-report-authorization",
+    "admin-enrollment-repeat-record-report"
   ],
   "tests": {
     "postgresql": {
@@ -917,6 +918,15 @@
       "passed": 83,
       "assertions": 841,
       "actual_races_included": 8
+    },
+    "enrollment_repeat_report_related_sqlite": {
+      "passed": 25,
+      "assertions": 423
+    },
+    "enrollment_repeat_report_related_postgresql": {
+      "passed": 32,
+      "assertions": 468,
+      "actual_races_included": 7
     }
   },
   "browser_qa": true,
@@ -3732,9 +3742,7 @@
     "scope": "atomic_current_organization_member_report_authorization_and_fresh_member_projection_with_audit_after_authorization",
     "latest_pg_manifest": "/tmp/kardorost-phase117-native-postgres-manifest.json",
     "latest_node_manifest": "/tmp/kardorost-phase117-native-node-manifest.json",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "validation": {
       "red_SQLite": {
         "tests": 12,
@@ -3825,8 +3833,129 @@
       "Node_entries": 8620,
       "package_lock_unchanged": true,
       "original90_reused": true
+    },
+    "merge": {
+      "pr": 113,
+      "head": "c3ab4516e1bc3391b254216acc480f969fa83b99",
+      "sha": "fe0719522106fcf97ae5cf07a1cc55a481e38a64",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "organization_member_report_current_authorization_complete": true,
-  "organization_member_report_production_acceptance_complete": false
+  "organization_member_report_production_acceptance_complete": false,
+  "phase118": {
+    "complete": true,
+    "base_merge": "fe0719522106fcf97ae5cf07a1cc55a481e38a64",
+    "scope": "admin_repeat_distinct_course_enrollment_record_metric_with_explicit_formula_period_status_bounded_rows_and_current_authority",
+    "latest_pg_manifest": "/tmp/kardorost-phase118-final-native-postgres-manifest.json",
+    "latest_node_manifest": "/tmp/kardorost-phase118-native-node-manifest.json",
+    "pending": [
+      "PR_merge"
+    ],
+    "validation": {
+      "red_features": {
+        "tests": 11,
+        "failures": 8,
+        "errors": 3
+      },
+      "SQLite_related": {
+        "passed": 25,
+        "assertions": 423
+      },
+      "PostgreSQL_related": {
+        "passed": 32,
+        "assertions": 468,
+        "features": 25,
+        "feature_assertions": 423,
+        "actual_races": 7,
+        "race_assertions": 45
+      },
+      "timestamp_red_PHP_and_browser_then_fixed": true,
+      "Pint": true,
+      "syntax_PHP_files": 5,
+      "browser_syntax": true,
+      "diff": true,
+      "dates_passed": 6,
+      "build": true,
+      "full_php_suite_last_baseline": 73
+    },
+    "browser": {
+      "result": "passed",
+      "synthetic_users": 49,
+      "period_accounts": 43,
+      "period_records": 45,
+      "repeated_accounts": 15,
+      "repeat_percent": 34.88,
+      "pages": [
+        20,
+        20,
+        3
+      ],
+      "status_filter_and_live_Jalali_empty_period": true,
+      "zero_denominator_null_and_dash": true,
+      "CSV_all43_filtered_and_empty_formula_escaped": true,
+      "new_view_audits": 12,
+      "new_export_preparations": 3,
+      "prior_audits_preserved": 16,
+      "independent_hashes": 25,
+      "roles_GET_export403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "actual_funds_or_official_credentials": false,
+      "no_migration_reset_or_deadline_changes": true,
+      "mobile_images_viewed": 8,
+      "timestamp_offset_and_midnight_Tehran_in_UTC_browser": true,
+      "final_total_report_audits": 31,
+      "prior117": {
+        "result": "passed",
+        "mode": "current_member_report_authorized_views_and_readonly_business_state",
+        "synthetic_users": 51,
+        "authorized_views_added": 4,
+        "previous_views_preserved": 8,
+        "independent_hashes_including_preexisting_audit": 25,
+        "current_organization_scope_and_own_empty_report": true,
+        "personal_and_organization_historical_learning_preserved": true,
+        "no_fabricated_assessment_or_credentials": true,
+        "roles_GET403": 3,
+        "foreign_member_and_no_organization403": true,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "no_migration_reset_or_deadline_changes": true
+      }
+    },
+    "fixture_calendar_failure": {
+      "old_database_config_source_logs_preserved": true,
+      "no_acceptance_claim": true,
+      "proof": "/tmp/kardorost-phase118-calendar-fixture-preservation-proof.json",
+      "corrected_immutable_date_and_independent_period_count_assertion": true
+    },
+    "native_resources": {
+      "initial_PG_files": 1201,
+      "initial_PG_raw_bytes": 100184637,
+      "initial_PG_archive_bytes": 8365032,
+      "final_PG_files": 1854,
+      "final_PG_raw_bytes": 90075117,
+      "final_PG_archive_bytes": 7167520,
+      "final_restore_reserve_MiB": 72,
+      "all_files_SHA_size_modes_verified_before_source_removal": true,
+      "only_test_55432_stopped": true,
+      "Node_entries": 8620,
+      "package_lock_unchanged": true,
+      "original90_reused": true
+    }
+  },
+  "enrollment_repeat_record_metric_complete": true,
+  "enrollment_repeat_record_metric_production_acceptance_complete": false
 }

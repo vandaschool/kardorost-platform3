@@ -70,6 +70,11 @@ function apply() {
                 </p>
             </div>
         </section>
+        <Link
+            href="/admin/reports/enrollment-repeat"
+            class="text-link consultation-section"
+            >گزارش تکرار ثبت‌نام در دورهٔ دیگر</Link
+        >
         <form
             class="panel glass consultation-card stack-form report-filter"
             @submit.prevent="apply"

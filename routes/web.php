@@ -29,6 +29,7 @@ use App\Http\Controllers\CourseReviewController;
 use App\Http\Controllers\DiscussionAttachmentController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\EnrollmentRepeatReportController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LearningRewardController;
@@ -293,6 +294,8 @@ Route::middleware(['auth', 'account.active', 'auth.session'])->group(function ()
         Route::post('/admin/announcements/{announcement}/stop', [AnnouncementController::class, 'stop']);
         Route::post('/admin/announcements/{announcement}/retry', [AnnouncementController::class, 'retry']);
         Route::get('/admin/reports', [OperationalReportController::class, 'index'])->name('admin.reports');
+        Route::get('/admin/reports/enrollment-repeat', [EnrollmentRepeatReportController::class, 'index'])->name('admin.reports.enrollment-repeat');
+        Route::get('/admin/reports/enrollment-repeat/export', [EnrollmentRepeatReportController::class, 'export'])->middleware('throttle:10,1')->name('admin.reports.enrollment-repeat.export');
         Route::get('/admin/reports/export', [OperationalReportController::class, 'export'])->middleware('throttle:10,1')->name('admin.reports.export');
         Route::get('/admin/communications', [CommunicationController::class, 'index'])->name('admin.communications');
         Route::post('/admin/communications/{delivery}/query', [CommunicationController::class, 'retry'])->middleware('throttle:20,1');
