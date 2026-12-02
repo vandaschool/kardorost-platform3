@@ -130,3 +130,17 @@ function save() {
         </form>
     </article>
 </template>
+
+<style scoped>
+.review-card > .section-heading {
+    flex-wrap: wrap;
+}
+.review-card > .section-heading > div {
+    min-width: 0;
+}
+.review-card > .section-heading h3,
+.review-card > .section-heading .caption {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+</style>

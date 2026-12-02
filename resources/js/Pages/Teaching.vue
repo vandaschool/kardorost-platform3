@@ -571,7 +571,11 @@ const assignmentOf = (id) => props.assignments.find((a) => a.id === id);
                 title="هنوز تمرینی تعریف نشده"
                 text="تمرین نوبت انتخاب‌شده را بسازید و بعد پاسخ‌های دانشجویان را بررسی کنید."
             />
-            <div v-for="a in assignments" :key="a.id" class="simple-row">
+            <div
+                v-for="a in assignments"
+                :key="a.id"
+                class="simple-row teaching-assignment"
+            >
                 <Icon name="FileText" />
                 <div class="grow">
                     <strong>{{ a.title }}</strong
@@ -677,3 +681,9 @@ const assignmentOf = (id) => props.assignments.find((a) => a.id === id);
         </section>
     </Shell>
 </template>
+
+<style scoped>
+.teaching-assignment strong {
+    overflow-wrap: anywhere;
+}
+</style>

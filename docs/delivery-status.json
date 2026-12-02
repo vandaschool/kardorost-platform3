@@ -1,5 +1,5 @@
 {
-  "phase": "current-submission-authorization",
+  "phase": "current-submission-review-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -486,7 +486,8 @@
     "bounded-selected-organization-member-directory",
     "current-organization-member-report-authorization",
     "admin-enrollment-repeat-record-report",
-    "integrated-current-php-suite-validation"
+    "integrated-current-php-suite-validation",
+    "current-staff-and-parent-binding-before-atomic-submission-review-history-and-database-notification"
   ],
   "tests": {
     "postgresql": {
@@ -4651,9 +4652,7 @@
     "latest_pg_manifest": "/tmp/kardorost-phase124-final-native-postgres-manifest.json",
     "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
     "Node_archive_format": "tar.xz_read_current_manifest_with_auto_format",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "compact_same_schema_PG_base_if_capacity_limited": "/tmp/kardorost-phase123-native-postgres-manifest.json",
     "host_node_proof": "/tmp/kardorost-phase124-native-node-host-manifest.json",
     "production_acceptance": false,
@@ -4837,8 +4836,148 @@
       "Node_full_archive_entries_verified": 8620,
       "Node_lock_unchanged": true,
       "Node_musl_omitted_only_7_entries": true
+    },
+    "merge": {
+      "pr": 120,
+      "head": "0e08829f7877b24c03f1f1ee9e62fb200238477d",
+      "sha": "85d05fdd311580b82caf809ac0a3350571869e20",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "student_submission_current_authorization_complete": true,
-  "student_submission_current_authorization_production_acceptance_complete": false
+  "student_submission_current_authorization_production_acceptance_complete": false,
+  "phase125_current_submission_review_authorization": {
+    "complete": true,
+    "base_merge": "85d05fdd311580b82caf809ac0a3350571869e20",
+    "scope": "current_verified_coach_or_full_admin_and_fresh_parent_binding_before_review_history_notification_and_audit",
+    "latest_pg_manifest": "/tmp/kardorost-phase125-native-postgres-manifest.json",
+    "compact_same_schema_PG_base": "/tmp/kardorost-phase123-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "Node_archive_format": "tar.xz_read_current_manifest_with_auto_format",
+    "pending": [],
+    "capacity_so_far": {
+      "available_bytes": 150970368,
+      "minimum_compact_restore_bytes": 158888509,
+      "restore_reserve_MiB_not_reduced": 72
+    },
+    "production_acceptance": false,
+    "host_node_proof": "/tmp/kardorost-phase125-final-native-node-host-manifest.json",
+    "scope_limits": [
+      "review_write_only_private_file_read_current_authorization_pending",
+      "fresh_active_verified_staff_and_complete_parent_chain",
+      "Course_shared_Cohort_shared_Enrollment_exclusive_Assignment_exclusive_Submission_exclusive_User_shared",
+      "schema67_no_new_dependencies",
+      "database_notifications_only"
+    ],
+    "validation": {
+      "red_valid": {
+        "tests": 16,
+        "passed": 7,
+        "failed": 9,
+        "assertions": 45
+      },
+      "SQLite_related": {
+        "passed": 68,
+        "assertions": 465
+      },
+      "PG_related": {
+        "passed": 68,
+        "assertions": 465
+      },
+      "PG_actual_races": {
+        "passed": 14,
+        "assertions": 108,
+        "batches": [
+          {
+            "passed": 6,
+            "assertions": 42
+          },
+          {
+            "passed": 7,
+            "assertions": 49
+          },
+          {
+            "passed": 1,
+            "assertions": 17
+          }
+        ]
+      },
+      "PG_distinct": {
+        "passed": 82,
+        "assertions": 573
+      },
+      "browser_initial_actual_zero_grade_before_helper_route_failure": true,
+      "browser_completed_readonly": {
+        "result": "passed",
+        "readonly": true,
+        "actual_zero_grade_this_run": false,
+        "current_review_version": 1,
+        "review_history_rows": 1,
+        "database_notifications": 1,
+        "grade_audits": 1,
+        "independent_hashes": 25,
+        "readonly_whole_table_hashes": 29,
+        "prior_private_files_preserved": 10,
+        "stale_retry422": true,
+        "unauthorized_roles403": 3,
+        "admin_current_grade_visible": true,
+        "student_zero_feedback_and_own_notification": true,
+        "other_student_notifications_empty": true,
+        "literal_script_not_executed": true,
+        "tehran_datetime_in_new_york_browser": true,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "screenshots": 2,
+        "real_educational_grades_or_credentials": false
+      },
+      "browser_geometry_failures_preserved": [
+        454,
+        329
+      ],
+      "scoped_title_caption_wrapping_fixed": true,
+      "mobile_screenshots_inspected": 3,
+      "PHP_syntax": 3,
+      "browser_syntax": true,
+      "pint": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.9,
+      "full_suite_baseline": 119,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "capacity_guard_refused_before_writes": true,
+      "cold_inactive_profiles_preserved": 5,
+      "cold_entries_verified": 2627,
+      "cold_files": 2017,
+      "cold_raw_file_bytes": 135211478,
+      "cold_archive_bytes": 58708032,
+      "cold_manifest_additional_bytes_not_in_archive_sum": true,
+      "cold_full_roundtrip_verified_entries": 494,
+      "cold_all_profiles_runtime_started_claimed": false,
+      "active_support_profile_untouched": true,
+      "initial_helper_empty_output_preserved": true,
+      "PG_restored_compact_phase": 123,
+      "PG_reserve_MiB": 72,
+      "PG_final_files": 1202,
+      "PG_final_raw_bytes": 83440189,
+      "PG_archive_bytes": 6717780,
+      "all_PG_files_verified_before_source_removal": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_lock_unchanged": true,
+      "Node_musl_omitted_only_7_entries": true
+    }
+  },
+  "submission_review_current_authorization_complete": true,
+  "submission_review_current_authorization_production_acceptance_complete": false
 }
