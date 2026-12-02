@@ -1,5 +1,5 @@
 {
-  "phase": "student-assignment-submission-deadline",
+  "phase": "current-submission-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -507,7 +507,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 123
+      "phase": 124
     },
     "production_build": true,
     "operational_javascript": {
@@ -972,6 +972,15 @@
       "passed": 65,
       "assertions": 733,
       "existing_actual_races_extended": 4
+    },
+    "submission_current_authorization_related_sqlite": {
+      "passed": 52,
+      "assertions": 397
+    },
+    "submission_current_authorization_related_postgresql": {
+      "passed": 61,
+      "assertions": 470,
+      "actual_races_included": 9
     }
   },
   "browser_qa": true,
@@ -4471,9 +4480,7 @@
     "complete": true,
     "base_merge": "aca878f93128a8b6633fe7391022f4bf08672439",
     "scope": "next_available_assignment_deadline_on_student_home_with_current_owner_and_latest_submission_scope",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "latest_pg_manifest": "/tmp/kardorost-phase123-native-postgres-manifest.json",
     "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
     "validation_so_far": {
@@ -4625,8 +4632,213 @@
       "build_seconds": 1.67,
       "full_suite_baseline": 119,
       "full_current_suite_after_changes_claimed": false
+    },
+    "merge": {
+      "pr": 119,
+      "head": "7cb95e6c77c92d2ad8155ba066efad5b7e09352a",
+      "sha": "1c4eb5206f93fddc620ac600e415b8f32efbcb34",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "student_assignment_submission_deadline_complete": true,
-  "student_assignment_submission_deadline_production_acceptance_complete": false
+  "student_assignment_submission_deadline_production_acceptance_complete": false,
+  "phase124_current_submission_authorization": {
+    "complete": true,
+    "base_merge": "1c4eb5206f93fddc620ac600e415b8f32efbcb34",
+    "scope": "current_active_verified_student_and_fresh_parent_binding_at_submission_write",
+    "latest_pg_manifest": "/tmp/kardorost-phase124-final-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "Node_archive_format": "tar.xz_read_current_manifest_with_auto_format",
+    "pending": [
+      "PR_merge"
+    ],
+    "compact_same_schema_PG_base_if_capacity_limited": "/tmp/kardorost-phase123-native-postgres-manifest.json",
+    "host_node_proof": "/tmp/kardorost-phase124-native-node-host-manifest.json",
+    "production_acceptance": false,
+    "scope_limits": [
+      "store_only_review_and_file_read_current_authorization_not_completed_here",
+      "Cohort_shared_Enrollment_exclusive_Assignment_exclusive_User_shared_order",
+      "fresh_active_verified_student_and_current_owner_status_binding_before_file_write",
+      "existing_version_deadline_file_cleanup_and_audit_contract_preserved"
+    ],
+    "validation": {
+      "red_valid": {
+        "tests": 7,
+        "passed": 3,
+        "failed": 4
+      },
+      "SQLite_related": {
+        "passed": 52,
+        "assertions": 397
+      },
+      "PG_related_final": {
+        "passed": 52,
+        "assertions": 397
+      },
+      "PG_actual_races_final": {
+        "passed": 9,
+        "assertions": 73
+      },
+      "PG_distinct": {
+        "passed": 61,
+        "assertions": 470
+      },
+      "initial_partial_browser_retained_without_reset": true,
+      "final_independent_browser": {
+        "result": "passed",
+        "prior_private_files_preserved": 9,
+        "actual_new_private_uploads": 1,
+        "independent_hashes": 27,
+        "old_submissions_preserved": 4,
+        "old_audits_preserved": 7,
+        "actual_new_submissions": 1,
+        "new_audits": 1,
+        "latest_version": 3,
+        "unrelated_files_attendance_payments_and_progress_preserved": true,
+        "readonly": false,
+        "fixture_variant": "final",
+        "readonly_whole_table_hashes": null,
+        "actual_submit_performed_this_run": true,
+        "uploaded_PDF_private_exact_SHA": true,
+        "owner_assigned_coach_admin_download200_others403_public403": true,
+        "readonly_private_files_unchanged": false,
+        "owned_active_enrollments": 5,
+        "preview_cards": 3,
+        "initial_target_outside_previews_checked_this_run": true,
+        "latest_revision_request_then_real_submit_checked_this_run": true,
+        "closing_time_not_suggested_due": true,
+        "internal_assignment_tab_anchor_checked_this_run": true,
+        "tehran_datetime_in_new_york_browser_checked_this_run": true,
+        "private_response_and_feedback_excluded_from_home": true,
+        "zero_pending_foreign_scope": true,
+        "roles_student403": 3,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 3,
+        "no_migration_reset_or_deadline_changes": true
+      },
+      "final_completed_readonly": {
+        "result": "passed",
+        "prior_private_files_preserved": 9,
+        "actual_new_private_uploads": 1,
+        "actual_new_private_uploads_this_run": 0,
+        "pre_run_private_files_preserved": 10,
+        "independent_hashes": 27,
+        "old_submissions_preserved": 4,
+        "old_audits_preserved": 7,
+        "actual_new_submissions": 1,
+        "new_audits": 1,
+        "latest_version": 3,
+        "unrelated_files_attendance_payments_and_progress_preserved": true,
+        "readonly": true,
+        "fixture_variant": "final",
+        "readonly_whole_table_hashes": 29,
+        "actual_submit_performed_this_run": false,
+        "uploaded_PDF_private_exact_SHA": true,
+        "owner_assigned_coach_admin_download200_others403_public403": true,
+        "readonly_private_files_unchanged": true,
+        "owned_active_enrollments": 5,
+        "preview_cards": 3,
+        "initial_target_outside_previews_checked_this_run": false,
+        "latest_revision_request_then_real_submit_checked_this_run": false,
+        "closing_time_not_suggested_due": true,
+        "internal_assignment_tab_anchor_checked_this_run": false,
+        "tehran_datetime_in_new_york_browser_checked_this_run": false,
+        "private_response_and_feedback_excluded_from_home": true,
+        "zero_pending_foreign_scope": true,
+        "roles_student403": 3,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 1,
+        "no_migration_reset_or_deadline_changes": true
+      },
+      "initial_completed_readonly_with_sibling_file_preserved": {
+        "result": "passed",
+        "prior_private_files_preserved": 8,
+        "actual_new_private_uploads": 1,
+        "actual_new_private_uploads_this_run": 0,
+        "pre_run_private_files_preserved": 10,
+        "independent_hashes": 27,
+        "old_submissions_preserved": 4,
+        "old_audits_preserved": 7,
+        "actual_new_submissions": 1,
+        "new_audits": 1,
+        "latest_version": 3,
+        "unrelated_files_attendance_payments_and_progress_preserved": true,
+        "readonly": true,
+        "fixture_variant": "initial",
+        "readonly_whole_table_hashes": 29,
+        "actual_submit_performed_this_run": false,
+        "uploaded_PDF_private_exact_SHA": true,
+        "owner_assigned_coach_admin_download200_others403_public403": true,
+        "readonly_private_files_unchanged": true,
+        "owned_active_enrollments": 5,
+        "preview_cards": 3,
+        "initial_target_outside_previews_checked_this_run": false,
+        "latest_revision_request_then_real_submit_checked_this_run": false,
+        "closing_time_not_suggested_due": true,
+        "internal_assignment_tab_anchor_checked_this_run": false,
+        "tehran_datetime_in_new_york_browser_checked_this_run": false,
+        "private_response_and_feedback_excluded_from_home": true,
+        "zero_pending_foreign_scope": true,
+        "roles_student403": 3,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 1,
+        "no_migration_reset_or_deadline_changes": true
+      },
+      "final_mobile_screenshots_inspected": 3,
+      "PHP_syntax": 3,
+      "pint": true,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.96,
+      "frontend_unchanged_after_final_PHP_cohort_guard": true,
+      "full_suite_baseline": 119,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "PG_base_restored_twice_from_phase123_due_capacity": true,
+      "PG_base_files": 1202,
+      "reserve_MiB": 72,
+      "first_8_race_snapshot_files": 1203,
+      "first_raw_bytes": 100201021,
+      "first_archive_bytes": 8083828,
+      "final_snapshot_files": 1203,
+      "final_raw_bytes": 100201021,
+      "final_archive_bytes": 8371604,
+      "all_files_verified_before_source_removal": true,
+      "only_owned_PG55432_stopped": true,
+      "capacity_guard_refused_before_writing_when_space_insufficient": true,
+      "git_repack_proof": "/tmp/kardorost-phase124-git-repack-proof.json",
+      "git_objects_names_types_sizes_preserved": 4058,
+      "all_refs_HEAD_branch_index_status_tracked_untracked_hashes_modes_preserved_during_repack": true,
+      "git_fsck_passed": true,
+      "Node_host_restored_from_new_XZ_entries": 8613,
+      "Node_full_archive_entries_verified": 8620,
+      "Node_lock_unchanged": true,
+      "Node_musl_omitted_only_7_entries": true
+    }
+  },
+  "student_submission_current_authorization_complete": true,
+  "student_submission_current_authorization_production_acceptance_complete": false
 }
