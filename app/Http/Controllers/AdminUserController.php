@@ -36,37 +36,42 @@ class AdminUserController extends Controller
             'status' => $data['status'] ?? 'all',
             'verification' => $data['verification'] ?? 'all',
         ];
-        $query = User::query()->with('roles:id,key,name');
-        if ($filters['q'] !== '') {
-            $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q']));
-            $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ['%'.$literal.'%']);
-        }
-        foreach (['phone' => 'phone', 'user_id' => 'id'] as $filter => $column) {
-            if ($filters[$filter] !== '') {
-                $query->where($column, $filters[$filter]);
+        $prepared = DB::transaction(function () use ($request, $filters): array {
+            $this->authorizeAdmin(User::whereKey($request->user()?->id)->sharedLock()->first());
+            $query = User::query()->with('roles:id,key,name');
+            if ($filters['q'] !== '') {
+                $literal = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['q']));
+                $query->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", ['%'.$literal.'%']);
             }
-        }
-        if ($filters['role'] !== '') {
-            $query->whereHas('roles', fn ($role) => $role->where('key', $filters['role']));
-        }
-        if ($filters['status'] !== 'all') {
-            $query->where('is_active', $filters['status'] === 'active');
-        }
-        if ($filters['verification'] !== 'all') {
-            $query->whereNull('phone_verified_at', not: $filters['verification'] === 'verified');
-        }
-        $users = $query->orderByDesc('id')->paginate(25, ['id', 'name', 'phone', 'is_active', 'phone_verified_at', 'access_revision'])->appends(array_filter($filters, fn ($value) => $value !== '' && $value !== 'all'))->through(fn ($user) => [
-            'id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'is_active' => $user->is_active, 'phone_verified' => $user->phone_verified_at !== null, 'access_revision' => $user->access_revision,
-            'roles' => $user->roles->map(fn ($role) => $role->only('key', 'name'))->all(),
-        ]);
+            foreach (['phone' => 'phone', 'user_id' => 'id'] as $filter => $column) {
+                if ($filters[$filter] !== '') {
+                    $query->where($column, $filters[$filter]);
+                }
+            }
+            if ($filters['role'] !== '') {
+                $query->whereHas('roles', fn ($role) => $role->where('key', $filters['role']));
+            }
+            if ($filters['status'] !== 'all') {
+                $query->where('is_active', $filters['status'] === 'active');
+            }
+            if ($filters['verification'] !== 'all') {
+                $query->whereNull('phone_verified_at', not: $filters['verification'] === 'verified');
+            }
+            $users = $query->orderByDesc('id')->paginate(25, ['id', 'name', 'phone', 'is_active', 'phone_verified_at', 'access_revision'])->appends(array_filter($filters, fn ($value) => $value !== '' && $value !== 'all'))->through(fn ($user) => [
+                'id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'is_active' => $user->is_active, 'phone_verified' => $user->phone_verified_at !== null, 'access_revision' => $user->access_revision,
+                'roles' => $user->roles->map(fn ($role) => $role->only('key', 'name'))->all(),
+            ]);
 
-        return Inertia::render('AdminUsers', ['filters' => $filters, 'users' => $users]);
+            return ['filters' => $filters, 'users' => $users];
+        }, 3);
+
+        return Inertia::render('AdminUsers', $prepared);
     }
 
-    /** The caller holds the actor account lock through the mutation. */
+    /** The caller holds the actor account lock through the read or mutation. */
     private function authorizeAdmin(?User $actor): void
     {
-        abort_unless($actor?->is_active && $actor->hasRole('admin'), 403);
+        abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('admin'), 403);
     }
 
     public function update(Request $request, User $user): RedirectResponse
