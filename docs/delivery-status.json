@@ -1,5 +1,5 @@
 {
-  "phase": "current-operational-report-authorization",
+  "phase": "current-account-directory-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -507,7 +507,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 120
+      "phase": 121
     },
     "production_build": true,
     "operational_javascript": {
@@ -945,6 +945,15 @@
       "passed": 44,
       "assertions": 511,
       "actual_races_included": 8
+    },
+    "admin_user_current_authorization_related_sqlite": {
+      "passed": 30,
+      "assertions": 357
+    },
+    "admin_user_current_authorization_related_postgresql": {
+      "passed": 37,
+      "assertions": 401,
+      "actual_races_included": 7
     }
   },
   "browser_qa": true,
@@ -4131,9 +4140,7 @@
     "scope": "current_full_admin_operational_report_authorization_and_prepared_CSV_without_deferred_private_queries",
     "latest_pg_manifest": "/tmp/kardorost-phase120-native-postgres-manifest.json",
     "latest_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "latest_full_suite_baseline_phase": 119,
     "validation_so_far": {
       "red_SQLite": {
@@ -4217,6 +4224,111 @@
       "all_original_tar_bytes_and_maps_verified": true,
       "all_manifest_updates_atomic": true,
       "all_versions_booted": false
+    },
+    "merge": {
+      "pr": 116,
+      "head": "43a94d79c4db9fcbb1951ceb9950d008c659bdfb",
+      "sha": "c5d0a6145701425de7f031fa5a9d3aa6a0632984",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
+  },
+  "phase121_current_account_directory_authorization": {
+    "complete": true,
+    "scope": "current_full_admin_user_directory_and_access_update_verified_authority",
+    "base_merge": "c5d0a6145701425de7f031fa5a9d3aa6a0632984",
+    "latest_pg_manifest": "/tmp/kardorost-phase121-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [
+      "PR_merge"
+    ],
+    "host_node_proof": "/tmp/kardorost-phase121-native-node-host-manifest.json",
+    "production_acceptance": false,
+    "validation": {
+      "red_final": {
+        "tests": 6,
+        "passed": 2,
+        "failed": 4
+      },
+      "sqlite_related": {
+        "passed": 30,
+        "assertions": 357
+      },
+      "postgres_related": {
+        "passed": 30,
+        "assertions": 357
+      },
+      "postgres_actual_races": {
+        "passed": 7,
+        "assertions": 44
+      },
+      "postgres_distinct": {
+        "passed": 37,
+        "assertions": 401
+      },
+      "pint": true,
+      "php_syntax": 3,
+      "browser_syntax": true,
+      "dates": 6,
+      "build_seconds": 1.44,
+      "browser_initial": {
+        "result": "passed",
+        "independent_hashes": 24,
+        "synthetic_users": 39,
+        "intended_access_edits": 1,
+        "target_revision": 2,
+        "self_lockout_no_write": true,
+        "screenshots": 4,
+        "external_requests": 0,
+        "checks": [
+          "actual-combined-admin-directory-filter-form-29-active-verified-students",
+          "twenty-five-per-page-preserved-filters-no-duplicate-multirole-user",
+          "escaped-name-and-private-account-payload-exclusion",
+          "actual-grant-coach-deactivate-filter-disappearance-and-persian-phone-lookup",
+          "self-lockout-prevention-error-and-unchanged-admin-access",
+          "empty-clear-no-store-other-three-panels-denied",
+          "320-390-768-1440"
+        ]
+      },
+      "browser_completed_readonly": {
+        "result": "passed",
+        "independent_hashes": 24,
+        "synthetic_users": 39,
+        "intended_access_edits": 1,
+        "target_revision": 2,
+        "self_lockout_no_write": true,
+        "screenshots": 3,
+        "readonly": true,
+        "readonly_all_table_hashes": 25,
+        "external_requests": 0,
+        "checks": [
+          "completed-fixture-all39-accounts-pages25-14",
+          "filtered28-students-pages25-3",
+          "current-inactive-coach-revision2-form-without-save",
+          "empty-directory-and-three-role403",
+          "all25-whole-table-hashes-unchanged",
+          "settled-mobile-animations-list-form-empty",
+          "320-390-768-1440"
+        ]
+      },
+      "final_mobile_screenshots_inspected": 3,
+      "full_suite_baseline": 119,
+      "full_current_suite_after_change_claimed": false
+    },
+    "resources": {
+      "postgres_restored_phase": 119,
+      "postgres_restored_files": 1854,
+      "restore_reserve_MiB": 72,
+      "phase120_preserved": true,
+      "postgres_final_files": 1201,
+      "postgres_final_raw_bytes": 83391037,
+      "postgres_archive_bytes": 6736676,
+      "all_files_hash_size_mode_verified_before_source_removal": true,
+      "node_host_entries": 8613,
+      "node_original_archive_entries_verified": 8620,
+      "omitted_only_two_musl_packages": true,
+      "package_lock_unchanged": true
     }
   }
 }
