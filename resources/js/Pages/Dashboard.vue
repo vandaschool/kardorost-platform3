@@ -14,6 +14,7 @@ const props = defineProps({
     filters: Object,
     pagination: Object,
     next_session: Object,
+    assignment_deadline: Object,
 });
 const coachFilters = useForm({ ...props.filters });
 const coachFiltered = computed(() =>
@@ -177,43 +178,90 @@ const steps = [
                     >
                 </div>
             </section>
-            <section
-                v-if="next_session"
-                class="glass panel-card"
-                data-student-next-session
+            <div
+                v-if="next_session || assignment_deadline"
+                class="student-upcoming"
             >
-                <div class="section-heading"><h2>نزدیک‌ترین کلاس شما</h2></div>
-                <div class="simple-row">
-                    <span class="row-icon teal"><Icon name="Video" /></span>
-                    <div class="next-class-details">
-                        <strong data-next-session-title>{{
-                            next_session.title
-                        }}</strong>
-                        <small
-                            >{{ next_session.course_title }} ·
-                            {{ next_session.cohort_title }}</small
-                        >
-                        <small
-                            >{{ dateTime(next_session.starts_at) }} تا
-                            {{ dateTime(next_session.ends_at) }}</small
-                        >
-                        <small
-                            >{{ providers[next_session.provider] }} ·
-                            {{
-                                next_session.ongoing
-                                    ? "در حال برگزاری"
-                                    : "در برنامهٔ شما"
-                            }}</small
-                        >
+                <section
+                    v-if="next_session"
+                    class="glass panel-card"
+                    data-student-next-session
+                >
+                    <div class="section-heading">
+                        <h2>نزدیک‌ترین کلاس شما</h2>
                     </div>
-                </div>
-                <Link
-                    :href="next_session.url"
-                    class="btn secondary"
-                    data-next-session-link
-                    >مشاهده کلاس<Icon name="ArrowLeft" :size="17"
-                /></Link>
-            </section>
+                    <div class="simple-row">
+                        <span class="row-icon teal"><Icon name="Video" /></span>
+                        <div class="next-action-details">
+                            <strong data-next-session-title>{{
+                                next_session.title
+                            }}</strong>
+                            <small
+                                >{{ next_session.course_title }} ·
+                                {{ next_session.cohort_title }}</small
+                            >
+                            <small
+                                >{{ dateTime(next_session.starts_at) }} تا
+                                {{ dateTime(next_session.ends_at) }}</small
+                            >
+                            <small
+                                >{{ providers[next_session.provider] }} ·
+                                {{
+                                    next_session.ongoing
+                                        ? "در حال برگزاری"
+                                        : "در برنامهٔ شما"
+                                }}</small
+                            >
+                        </div>
+                    </div>
+                    <Link
+                        :href="next_session.url"
+                        class="btn secondary"
+                        data-next-session-link
+                        >مشاهده کلاس<Icon name="ArrowLeft" :size="17"
+                    /></Link>
+                </section>
+                <section
+                    v-if="assignment_deadline"
+                    class="glass panel-card"
+                    data-student-assignment-deadline
+                >
+                    <div class="section-heading">
+                        <h2>نزدیک‌ترین پایان ارسال تمرین</h2>
+                    </div>
+                    <div class="simple-row">
+                        <span class="row-icon gold"
+                            ><Icon name="FileText"
+                        /></span>
+                        <div class="next-action-details">
+                            <strong data-assignment-deadline-title>{{
+                                assignment_deadline.title
+                            }}</strong>
+                            <small
+                                >{{ assignment_deadline.course_title }} ·
+                                {{ assignment_deadline.cohort_title }}</small
+                            >
+                            <small
+                                >پایان ارسال:
+                                {{
+                                    dateTime(assignment_deadline.closes_at)
+                                }}</small
+                            >
+                            <small>{{
+                                assignment_deadline.revision_requested
+                                    ? "نیازمند اصلاح پاسخ"
+                                    : "تمرین منتشرشده"
+                            }}</small>
+                        </div>
+                    </div>
+                    <Link
+                        :href="assignment_deadline.url"
+                        class="btn secondary"
+                        data-assignment-deadline-link
+                        >مشاهده تمرین<Icon name="ArrowLeft" :size="17"
+                    /></Link>
+                </section>
+            </div>
             <section class="stats-grid">
                 <div class="stat-card glass">
                     <span class="stat-icon teal"><Icon name="BookOpen" /></span>
@@ -536,11 +584,21 @@ const steps = [
 </template>
 
 <style scoped>
-.next-class-details {
+.student-upcoming {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+.student-upcoming > section {
+    margin-bottom: 0;
+}
+
+.next-action-details {
     min-width: 0;
     overflow-wrap: anywhere;
 }
-[data-student-next-session] .row-icon {
+.student-upcoming .row-icon {
     flex-shrink: 0;
 }
 
