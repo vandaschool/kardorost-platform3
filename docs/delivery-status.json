@@ -1,5 +1,5 @@
 {
-  "phase": "bounded-selected-organization-member-directory",
+  "phase": "current-organization-member-report-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -483,7 +483,8 @@
     "three-minimal-latest-active-student-home-cards-with-full-owner-counts-and-current-reader-authority",
     "bounded-filterable-student-learning-directory-with-page-only-progress-and-preserved-financial-organization-sources",
     "bounded-minimal-filterable-coach-course-directory-with-current-account-authority",
-    "bounded-selected-organization-member-directory"
+    "bounded-selected-organization-member-directory",
+    "current-organization-member-report-authorization"
   ],
   "tests": {
     "postgresql": {
@@ -907,6 +908,15 @@
       "passed": 93,
       "assertions": 873,
       "actual_races_included": 7
+    },
+    "organization_member_report_related_sqlite": {
+      "passed": 75,
+      "assertions": 790
+    },
+    "organization_member_report_related_postgresql": {
+      "passed": 83,
+      "assertions": 841,
+      "actual_races_included": 8
     }
   },
   "browser_qa": true,
@@ -3595,9 +3605,7 @@
     "schema_change_planned": false,
     "latest_pg_manifest": "/tmp/kardorost-phase116-native-postgres-manifest.json",
     "latest_node_manifest": "/tmp/kardorost-phase116-native-node-manifest.json",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "validation_so_far": {
       "red_SQLite": {
         "tests": 23,
@@ -3706,8 +3714,119 @@
       "Node_entries": 8620,
       "package_lock_unchanged": true,
       "original90_reused": true
+    },
+    "merge": {
+      "pr": 112,
+      "head": "fdf1156d971633174a0a2f14f194ba3be366c27a",
+      "sha": "5b6e5caf24aed11bfa6464dcf2d222db35b1c342",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "organization_member_directory_complete": true,
-  "organization_member_directory_production_acceptance_complete": false
+  "organization_member_directory_production_acceptance_complete": false,
+  "phase117": {
+    "complete": true,
+    "base_merge": "5b6e5caf24aed11bfa6464dcf2d222db35b1c342",
+    "scope": "atomic_current_organization_member_report_authorization_and_fresh_member_projection_with_audit_after_authorization",
+    "latest_pg_manifest": "/tmp/kardorost-phase117-native-postgres-manifest.json",
+    "latest_node_manifest": "/tmp/kardorost-phase117-native-node-manifest.json",
+    "pending": [
+      "PR_merge"
+    ],
+    "validation": {
+      "red_SQLite": {
+        "tests": 12,
+        "passed": 3,
+        "failed": 9
+      },
+      "SQLite_related": {
+        "passed": 75,
+        "assertions": 790
+      },
+      "PostgreSQL_related": {
+        "passed": 83,
+        "assertions": 841,
+        "features": 75,
+        "feature_assertions": 790,
+        "actual_races": 8,
+        "race_assertions": 51
+      },
+      "Pint": true,
+      "syntax_PHP_files": 3,
+      "browser_syntax": true,
+      "diff": true,
+      "dates_passed": 6,
+      "build": true,
+      "full_php_suite_last_baseline": 73
+    },
+    "browser": {
+      "result": "passed",
+      "mode": "current_member_report_authorized_views_and_readonly_business_state",
+      "synthetic_users": 51,
+      "authorized_views_added": 4,
+      "previous_views_preserved": 4,
+      "independent_hashes_including_preexisting_audit": 25,
+      "current_organization_scope_and_own_empty_report": true,
+      "personal_and_organization_historical_learning_preserved": true,
+      "no_fabricated_assessment_or_credentials": true,
+      "roles_GET403": 3,
+      "foreign_member_and_no_organization403": true,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "no_migration_reset_or_deadline_changes": true,
+      "mobile_images_viewed": 4,
+      "first_pass_authorized_audits": 4,
+      "final_total_authorized_audits": 8,
+      "previous_view_rows_all_fields_ids_timestamps_unchanged": true,
+      "prior116": {
+        "result": "passed",
+        "mode": "member_directory_only_session_switches_and_unsent_form",
+        "synthetic_users": 51,
+        "main_members": 46,
+        "second_members": 4,
+        "pages": [
+          20,
+          20,
+          6
+        ],
+        "literal_name_full_mobile_Persian_Arabic_and_partial_phone_search": true,
+        "kind_account_activity_ID_and_out_of_range_filters": true,
+        "total_member_count_independent_of_filter": true,
+        "unchanged_generation_draft_preserved_on_filter": true,
+        "organization_switch_clears_filters_and_old_generation_form": true,
+        "other_manager_no_organization_and_foreign_member_scopes": true,
+        "roles_GET_403": 3,
+        "independent_hashes": 25,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "no_domain_business_mutations_or_deadline_reset": true,
+        "actual_funds_or_official_credentials": false
+      },
+      "initial_helper_wrong_login_path_log_preserved": true
+    },
+    "native_resources": {
+      "PG_files": 1201,
+      "PG_raw_bytes": 100151869,
+      "PG_archive_bytes": 8109168,
+      "all_SHA_size_modes_verified_before_source_removal": true,
+      "only_test_55432_stopped": true,
+      "Node_entries": 8620,
+      "package_lock_unchanged": true,
+      "original90_reused": true
+    }
+  },
+  "organization_member_report_current_authorization_complete": true,
+  "organization_member_report_production_acceptance_complete": false
 }
