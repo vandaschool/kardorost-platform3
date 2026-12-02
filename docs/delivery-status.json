@@ -1,5 +1,5 @@
 {
-  "phase": "integrated-current-php-suite-validation",
+  "phase": "current-focused-consultation-directory",
   "completed": [
     "phone-verification",
     "password-login",
@@ -488,7 +488,8 @@
     "admin-enrollment-repeat-record-report",
     "integrated-current-php-suite-validation",
     "current-staff-and-parent-binding-before-atomic-submission-review-history-and-database-notification",
-    "current-actor-parent-and-selected-organization-authority-before-prepared-private-submission-download"
+    "current-actor-parent-and-selected-organization-authority-before-prepared-private-submission-download",
+    "current-reader-authority-and-scoped-focused-consultation-directory"
   ],
   "tests": {
     "postgresql": {
@@ -4161,7 +4162,7 @@
       "live_acceptance": false
     }
   },
-  "current_full_php_suite_verified": true,
+  "current_full_php_suite_verified": false,
   "current_full_php_suite_production_acceptance_complete": false,
   "phase120_current_operational_report_authorization": {
     "complete": true,
@@ -5242,6 +5243,140 @@
       "Node_full_original_archive_entries_verified": 8620,
       "Node_omitted_only_7_musl_entries": true,
       "Node_lock_unchanged": true
+    },
+    "merge": {
+      "pr": 123,
+      "head": "83dbe96d11a10a6ba553c33485616831b145c420",
+      "sha": "62a3573f3a0fc927e4d713868e828a9a61ae8f9d",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
-  }
+  },
+  "phase128_current_focused_consultation_directory": {
+    "complete": true,
+    "base_merge": "62a3573f3a0fc927e4d713868e828a9a61ae8f9d",
+    "scope": "current_verified_student_coach_admin_consultation_reader_and_owned_booking_focus",
+    "full_suite_baseline": 127,
+    "latest_pg_manifest": "/tmp/kardorost-phase128-native-postgres-manifest.json",
+    "compact_same_schema_PG_base": "/tmp/kardorost-phase125-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [],
+    "production_acceptance": false,
+    "host_node_proof": "/tmp/kardorost-phase128-native-node-host-manifest.json",
+    "definition": {
+      "existing_focus_parameter_now_scoped_and_validated_server_side": true,
+      "forced_focused_page1": true,
+      "foreign_missing404": true,
+      "current_active_verified_role_under_User_shared_before_DTO": true,
+      "existing_expiry_reconciliation_before_reader_account_lock": true,
+      "existing_expiry_side_effect_preserved_not_a_side_effect_free_directory_claim": true,
+      "student_coach_admin_scope_preserved": true,
+      "default_12_row_pagination_and_other_filters_preserved": true,
+      "existing_anchor_and_highlight_use_server_focus": true,
+      "clear_focus_removes_only_focus_and_bookings_page": true,
+      "financial_and_join_policy_unchanged": true,
+      "student_home_next_consultation_not_implemented_here": true
+    },
+    "validation": {
+      "initial_helper_invalid_table_errors": 17,
+      "red_valid": {
+        "tests": 17,
+        "passed": 3,
+        "failed": 14,
+        "assertions": 29
+      },
+      "SQLite_related": {
+        "passed": 113,
+        "assertions": 766
+      },
+      "PG_related": {
+        "passed": 113,
+        "assertions": 766
+      },
+      "PG_actual_races": {
+        "passed": 13,
+        "assertions": 81,
+        "batches": [
+          {
+            "passed": 6,
+            "assertions": 36
+          },
+          {
+            "passed": 3,
+            "assertions": 18
+          },
+          {
+            "passed": 4,
+            "assertions": 27
+          }
+        ]
+      },
+      "PG_distinct": {
+        "passed": 126,
+        "assertions": 847
+      },
+      "native_browser": {
+        "result": "passed",
+        "independent_hashes": 26,
+        "private_files_preserved": 11,
+        "actual_fixture_free_slots": 15,
+        "actual_fixture_free_bookings": 15,
+        "all_bookings_audits_notifications_unchanged": true,
+        "initial_audits": 30,
+        "initial_database_notifications": 30,
+        "owned_bookings": 14,
+        "default_pages": [
+          12,
+          2
+        ],
+        "old_target_outside_first_page": true,
+        "forced_focus_page1": true,
+        "actual_clear_focus_Link_returns_all_bookings": true,
+        "student_and_coach_foreign_scope404": 4,
+        "admin_full_focus_and_missing404": true,
+        "org_role403": true,
+        "zero_no_fake_bookings": true,
+        "student_meeting_URLs_excluded": true,
+        "tehran_dates_in_new_york_browser": true,
+        "script_literal_safe": true,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "screenshots": 3,
+        "real_provider_calls_or_financial_activity": false
+      },
+      "mobile_screenshots_inspected": 3,
+      "pint": true,
+      "PHP_syntax": 3,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.68,
+      "full_suite_baseline": 127,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "PG_base": 125,
+      "PG_base_files": 1202,
+      "PG_reserve_MiB": 72,
+      "PG_final_files": 1201,
+      "PG_final_raw_bytes": 83440189,
+      "PG_archive_bytes": 6698312,
+      "all_PG_files_verified_before_source_removal": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_omitted_only_7_musl_entries": true,
+      "Node_lock_unchanged": true
+    }
+  },
+  "consultation_directory_current_authorization_complete": true,
+  "consultation_focused_booking_directory_complete": true,
+  "consultation_focused_booking_directory_production_acceptance_complete": false
 }
