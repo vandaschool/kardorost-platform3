@@ -11,6 +11,7 @@ import { money, dateOnly } from "../finance";
 import { dateTime } from "../dates";
 const props = defineProps({
     role: String,
+    focused_booking_id: { type: Number, default: null },
     mentor_filter: { type: Object, default: null },
     coordination_filter: { type: Object, default: null },
     grants: { type: Array, default: () => [] },
@@ -21,11 +22,14 @@ const props = defineProps({
     gateway_enabled: Boolean,
 });
 const page = usePage();
-const focusedBooking = computed(() => {
-    const value = new URL(page.url, "http://localhost").searchParams.get(
-        "focus",
-    );
-    return value && /^[1-9][0-9]*$/.test(value) ? value : null;
+const focusedBooking = computed(() =>
+    props.focused_booking_id ? String(props.focused_booking_id) : null,
+);
+const clearFocusUrl = computed(() => {
+    const url = new URL(page.url, "http://localhost");
+    url.searchParams.delete("focus");
+    url.searchParams.delete("bookings_page");
+    return url.pathname + url.search;
 });
 watch(
     focusedBooking,
@@ -329,6 +333,12 @@ const labels = {
             <h2>
                 {{ role === "student" ? "جلسه‌های من" : "جلسه‌ها و پیگیری" }}
             </h2>
+            <div v-if="focusedBooking" class="notice" data-consultation-focus>
+                <p>رزرو انتخاب‌شده</p>
+                <Link :href="clearFocusUrl" class="text-link"
+                    >نمایش همهٔ جلسه‌ها</Link
+                >
+            </div>
             <p v-if="!bookings.data.length" class="muted">
                 هنوز جلسه‌ای ثبت نشده است.
             </p>
