@@ -7,6 +7,7 @@ use App\Models\AuditEvent;
 use App\Models\Cohort;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Organization;
 use App\Models\Submission;
 use App\Models\User;
 use App\Notifications\AssignmentReviewed;
@@ -98,9 +99,46 @@ class SubmissionController extends Controller
     public function file(Request $request, Submission $submission, LearningAccess $access): StreamedResponse
     {
         $organization = $request->user()->hasRole('org_admin') ? app(OrganizationController::class)->selected($request) : null;
-        $access->download($request->user(), $submission, $organization);
-        abort_unless($submission->file_path && Storage::disk('learning')->exists($submission->file_path), 404);
+        $courseId = $submission->assignment->cohort->course_id;
+        $cohortId = $submission->assignment->cohort_id;
+        $assignmentId = $submission->assignment_id;
+        $enrollmentId = $submission->enrollment_id;
+        $stream = null;
+        try {
+            return DB::transaction(function () use ($request, $submission, $access, $organization, $courseId, $cohortId, $assignmentId, $enrollmentId, &$stream): StreamedResponse {
+                $course = Course::whereKey($courseId)->sharedLock()->firstOrFail();
+                $cohort = Cohort::whereKey($cohortId)->sharedLock()->firstOrFail();
+                $enrollment = Enrollment::whereKey($enrollmentId)->sharedLock()->firstOrFail();
+                $assignment = Assignment::whereKey($assignmentId)->sharedLock()->firstOrFail();
+                $submission = Submission::whereKey($submission->id)->sharedLock()->firstOrFail();
+                $organization = $organization ? Organization::whereKey($organization->id)->sharedLock()->first() : null;
+                $accounts = User::whereIn('id', [$request->user()->id, $enrollment->user_id])->orderBy('id')->sharedLock()->get()->keyBy('id');
+                $actor = $accounts->get($request->user()->id);
+                abort_unless($actor?->is_active && $actor->phone_verified_at, 403);
+                abort_unless($submission->enrollment_id === $enrollment->id && $submission->assignment_id === $assignment->id && $assignment->cohort_id === $cohort->id && $enrollment->cohort_id === $cohort->id && $cohort->course_id === $course->id && $enrollment->course_id === $course->id, 403);
+                $enrollment->setRelation('course', $course);
+                $submission->setRelation('enrollment', $enrollment);
+                $access->download($actor, $submission, $organization);
+                $disk = Storage::disk('learning');
+                abort_unless($submission->file_path && $disk->exists($submission->file_path), 404);
+                $response = $disk->download($submission->file_path, $submission->file_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex, nofollow, noarchive']);
+                $stream = $disk->readStream($submission->file_path);
+                abort_unless(is_resource($stream), 404);
+                $response->setCallback(static function () use ($stream): void {
+                    try {
+                        fpassthru($stream);
+                    } finally {
+                        fclose($stream);
+                    }
+                });
 
-        return Storage::disk('learning')->download($submission->file_path, $submission->file_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+                return $response;
+            });
+        } catch (\Throwable $exception) {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            throw $exception;
+        }
     }
 }
