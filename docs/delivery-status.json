@@ -1,5 +1,5 @@
 {
-  "phase": "current-focused-consultation-directory",
+  "phase": "student-next-confirmed-consultation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -489,7 +489,8 @@
     "integrated-current-php-suite-validation",
     "current-staff-and-parent-binding-before-atomic-submission-review-history-and-database-notification",
     "current-actor-parent-and-selected-organization-authority-before-prepared-private-submission-download",
-    "current-reader-authority-and-scoped-focused-consultation-directory"
+    "current-reader-authority-and-scoped-focused-consultation-directory",
+    "minimal-next-confirmed-owned-student-consultation-with-scoped-internal-focus"
   ],
   "tests": {
     "postgresql": {
@@ -5374,9 +5375,130 @@
       "Node_full_original_archive_entries_verified": 8620,
       "Node_omitted_only_7_musl_entries": true,
       "Node_lock_unchanged": true
+    },
+    "merge": {
+      "pr": 124,
+      "head": "ca8245b1a1aa59b1df5e906c76bfad5f2c2f63f3",
+      "sha": "5cdad8060f72a4ea1ddda2df9ba3635c391488af",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "consultation_directory_current_authorization_complete": true,
   "consultation_focused_booking_directory_complete": true,
-  "consultation_focused_booking_directory_production_acceptance_complete": false
+  "consultation_focused_booking_directory_production_acceptance_complete": false,
+  "phase129_student_next_consultation": {
+    "complete": true,
+    "base_merge": "5cdad8060f72a4ea1ddda2df9ba3635c391488af",
+    "scope": "minimal_next_owned_confirmed_consultation_on_current_verified_student_home",
+    "full_suite_baseline": 127,
+    "latest_pg_manifest": "/tmp/kardorost-phase129-native-postgres-manifest.json",
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "pending": [],
+    "production_acceptance": false,
+    "host_node_proof": "/tmp/kardorost-phase129-native-node-host-manifest.json",
+    "definition": {
+      "confirmed_owned_consultation_only": true,
+      "ends_strictly_after_now_and_starts": true,
+      "ongoing_precedes_later_upcoming": true,
+      "order": [
+        "starts_at_ASC",
+        "slot_id_ASC",
+        "consultation_id_ASC"
+      ],
+      "DTO_fields": 7,
+      "private_topics_summaries_financial_and_meeting_URL_fields": false,
+      "internal_scoped_focus_and_anchor": true,
+      "existing_confirmed_booking_rights_not_revoked_by_catalog_unpublication_or_coach_activity": true,
+      "no_fabricated_zero_state": true,
+      "no_expiry_reconciliation_on_home": true,
+      "called_under_current_student_account_shared_lock": true
+    },
+    "validation": {
+      "red_valid": {
+        "tests": 21,
+        "passed": 3,
+        "failed": 18,
+        "assertions": 132
+      },
+      "SQLite_related": {
+        "passed": 64,
+        "assertions": 600
+      },
+      "PG_related": {
+        "passed": 64,
+        "assertions": 600
+      },
+      "PG_existing_races_extended_and_one_added": {
+        "passed": 5,
+        "assertions": 47,
+        "old_cases": 4,
+        "new_cases": 1
+      },
+      "PG_distinct": {
+        "passed": 69,
+        "assertions": 647
+      },
+      "native_browser": {
+        "result": "passed",
+        "readonly": false,
+        "independent_hashes": 32,
+        "prior_private_files_preserved": 11,
+        "old_audits_preserved": 32,
+        "old_notifications_preserved": 30,
+        "actual_cancel_audits": 1,
+        "actual_cancel_notifications": 2,
+        "actual_cancellation_this_run": true,
+        "readonly_whole_mutable_hashes": null,
+        "initial_confirmed_consultation_outside_page_one_checked_this_run": true,
+        "actual_internal_Link_and_cancel_form_checked_this_run": true,
+        "next_confirmed_replaces_cancelled": true,
+        "other_owner_only_own_next_booking": true,
+        "zero_no_fake_cards": true,
+        "other_roles403": 3,
+        "seven_field_DTO": true,
+        "no_private_topics_summaries_financial_or_meeting_URLs": true,
+        "three_action_cards_retained": true,
+        "tehran_dates_in_new_york_browser": true,
+        "literal_coach_script_safe": true,
+        "external_requests": 0,
+        "viewports": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "screenshots": 3,
+        "no_learning_completion_payments_or_credentials_created": true
+      },
+      "mobile_screenshots_inspected": 3,
+      "independent_readonly_replay_claimed": false,
+      "pint": true,
+      "PHP_syntax": 4,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.85,
+      "full_suite_baseline": 127,
+      "full_current_suite_after_changes_claimed": false
+    },
+    "resources": {
+      "PG_base": 128,
+      "PG_base_files": 1201,
+      "PG_reserve_MiB": 72,
+      "PG_final_files": 1201,
+      "PG_final_raw_bytes": 83448381,
+      "PG_archive_bytes": 6305500,
+      "all_PG_files_verified_before_source_removal": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_host_entries": 8613,
+      "Node_full_original_archive_entries_verified": 8620,
+      "Node_omitted_only_7_musl_entries": true,
+      "Node_lock_unchanged": true
+    }
+  },
+  "student_next_consultation_complete": true,
+  "student_next_consultation_production_acceptance_complete": false
 }

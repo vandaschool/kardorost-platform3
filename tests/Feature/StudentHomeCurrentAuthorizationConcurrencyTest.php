@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Assignment;
+use App\Models\Consultation;
+use App\Models\ConsultationSlot;
 use App\Models\Enrollment;
 use App\Models\LiveSession;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ConsultationService;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -22,6 +25,8 @@ class StudentHomeCurrentAuthorizationConcurrencyTest extends TestCase
 
     private Enrollment $enrollment;
 
+    private Consultation $consultation;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,12 +39,13 @@ class StudentHomeCurrentAuthorizationConcurrencyTest extends TestCase
         $this->withoutVite();
         LiveSession::factory()->create(['cohort_id' => $this->enrollment->cohort_id, 'title' => 'Software-only next class122']);
         Assignment::factory()->create(['cohort_id' => $this->enrollment->cohort_id, 'closes_at' => now()->addDay()]);
+        $this->consultation = app(ConsultationService::class)->book($this->student, ConsultationSlot::factory()->create(), 'SOFTWARE-ONLY-HOME-CONSULTATION-129');
     }
 
     private function snapshot(): array
     {
         $out = [];
-        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'enrollments', 'live_sessions', 'attendances', 'assignments', 'submissions', 'submission_reviews', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
+        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'consultation_slots', 'consultations', 'consultation_requests', 'consultation_grants', 'consultation_grant_uses', 'package_purchases', 'notifications', 'enrollments', 'live_sessions', 'attendances', 'assignments', 'submissions', 'submission_reviews', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
             $rows = DB::table($table)->get()->map(fn ($row) => json_encode($row, JSON_THROW_ON_ERROR))->all();
             sort($rows);
             $out[$table] = hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
@@ -51,7 +57,7 @@ class StudentHomeCurrentAuthorizationConcurrencyTest extends TestCase
     private function process(): Process
     {
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/student','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'student')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'previews'=>$data['props']['enrollments'],'next_session'=>$data['props']['next_session'],'assignment_deadline'=>$data['props']['assignment_deadline']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/student','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'student')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'previews'=>$data['props']['enrollments'],'next_session'=>$data['props']['next_session'],'assignment_deadline'=>$data['props']['assignment_deadline'],'next_consultation'=>$data['props']['next_consultation']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
 CODE;
 
         return new Process([PHP_BINARY, '-r', $code, (string) $this->student->id], base_path(), null, null, 20);
@@ -134,7 +140,37 @@ CODE;
         }
         $out = $this->processOutput($process);
         $this->assertStringStartsWith('OK:', $out);
-        $this->assertSame(['stats' => ['courses' => 1, 'active' => 0, 'pending' => 0], 'previews' => [], 'next_session' => null, 'assignment_deadline' => null], json_decode(substr($out, 3), true));
+        $data = json_decode(substr($out, 3), true);
+        $this->assertSame($this->consultation->id, $data['next_consultation']['id']);
+        $this->assertCount(7, $data['next_consultation']);
+        unset($data['next_consultation']);
+        $this->assertSame(['stats' => ['courses' => 1, 'active' => 0, 'pending' => 0], 'previews' => [], 'next_session' => null, 'assignment_deadline' => null], $data);
+        $this->assertSame($before, $this->snapshot());
+    }
+
+    public function test_waiting_home_hides_a_real_cancelled_consultation_without_changing_courses_or_history(): void
+    {
+        $process = $this->process();
+        DB::beginTransaction();
+        try {
+            User::whereIn('id', [$this->student->id, $this->consultation->slot->coach_id])->orderBy('id')->lockForUpdate()->get();
+            ConsultationSlot::whereKey($this->consultation->consultation_slot_id)->lockForUpdate()->firstOrFail();
+            $this->waitOnAccount($process);
+            app(ConsultationService::class)->change($this->student, $this->consultation, 1, 'cancel', 'SOFTWARE-ONLY-HOME-CANCELLATION-129', null);
+            $before = $this->snapshot();
+            DB::commit();
+        } finally {
+            if (DB::transactionLevel()) {
+                DB::rollBack();
+            }
+        }
+        $out = $this->processOutput($process);
+        $this->assertStringStartsWith('OK:', $out);
+        $data = json_decode(substr($out, 3), true);
+        $this->assertNull($data['next_consultation']);
+        $this->assertSame($this->enrollment->id, $data['next_session']['enrollment_id']);
+        $this->assertSame($this->enrollment->id, $data['assignment_deadline']['enrollment_id']);
+        $this->assertSame(1, $data['stats']['active']);
         $this->assertSame($before, $this->snapshot());
     }
 }
