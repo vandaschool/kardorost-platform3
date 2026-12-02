@@ -1,5 +1,5 @@
 {
-  "phase": "admin-enrollment-repeat-record-report",
+  "phase": "integrated-current-php-suite-validation",
   "completed": [
     "phone-verification",
     "password-login",
@@ -485,20 +485,29 @@
     "bounded-minimal-filterable-coach-course-directory-with-current-account-authority",
     "bounded-selected-organization-member-directory",
     "current-organization-member-report-authorization",
-    "admin-enrollment-repeat-record-report"
+    "admin-enrollment-repeat-record-report",
+    "integrated-current-php-suite-validation"
   ],
   "tests": {
     "postgresql": {
-      "passed": 1487,
-      "assertions": 11248
+      "tests": 2553,
+      "passed": 2553,
+      "skipped": 0,
+      "assertions": 18053,
+      "phase": 119,
+      "batches": 198,
+      "not_single_process": true
     },
     "sqlite": {
-      "passed": 1165,
-      "skipped": 322,
-      "assertions": 9542
+      "tests": 2553,
+      "passed": 1961,
+      "skipped": 592,
+      "assertions": 14929,
+      "phase": 119
     },
     "javascript": {
-      "passed": 6
+      "passed": 6,
+      "phase": 119
     },
     "production_build": true,
     "operational_javascript": {
@@ -529,7 +538,7 @@
       "probe_fixture_rows_rolled_back": true,
       "before_backup_and_after_restore_workers_stopped": true
     },
-    "full_php_suite_last_completed_phase": 73,
+    "full_php_suite_last_completed_phase": 119,
     "rich_content_related_sqlite": {
       "passed": 93,
       "assertions": 509
@@ -3851,9 +3860,7 @@
     "scope": "admin_repeat_distinct_course_enrollment_record_metric_with_explicit_formula_period_status_bounded_rows_and_current_authority",
     "latest_pg_manifest": "/tmp/kardorost-phase118-final-native-postgres-manifest.json",
     "latest_node_manifest": "/tmp/kardorost-phase118-native-node-manifest.json",
-    "pending": [
-      "PR_merge"
-    ],
+    "pending": [],
     "validation": {
       "red_features": {
         "tests": 11,
@@ -3954,8 +3961,153 @@
       "Node_entries": 8620,
       "package_lock_unchanged": true,
       "original90_reused": true
+    },
+    "merge": {
+      "pr": 114,
+      "head": "83e87c28548f0085da3e4c992d8762c78c232767",
+      "sha": "635205e46a6b6abe40422dd7085ed4284910928d",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "enrollment_repeat_record_metric_complete": true,
-  "enrollment_repeat_record_metric_production_acceptance_complete": false
+  "enrollment_repeat_record_metric_production_acceptance_complete": false,
+  "phase119": {
+    "complete": true,
+    "base_merge": "635205e46a6b6abe40422dd7085ed4284910928d",
+    "scope": "integrated_current_PHP_suite_validation_and_fix_real_regressions",
+    "latest_pg_manifest": "/tmp/kardorost-phase119-native-postgres-manifest.json",
+    "latest_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "full_php_suite_last_completed_phase": 119,
+    "pending": [
+      "PR_merge"
+    ],
+    "SQLite": {
+      "complete": true,
+      "tests": 2553,
+      "passed": 1961,
+      "skipped_PG_only": 592,
+      "assertions": 14929,
+      "duration_ms": 319048,
+      "initial_passed": 1960,
+      "initial_failed": 1,
+      "initial_skipped": 592,
+      "initial_log": "/tmp/kardorost-phase119-full-sqlite-initial.log",
+      "final_log": "/tmp/kardorost-phase119-full-sqlite-final.log",
+      "only_outdated_assignment_test_contract_updated": true,
+      "application_code_unchanged": true,
+      "related_passed": 48,
+      "related_assertions": 397
+    },
+    "PG_plan": {
+      "path": "/tmp/kardorost-phase119-pg-suite-plan.json",
+      "classes": 139,
+      "cases": 2553,
+      "batches": 198,
+      "max_DDL_cases_per_batch": 8,
+      "complete": true,
+      "source_manifest": "/tmp/kardorost-phase119-validation-final-source-manifest.json",
+      "progress": "/tmp/kardorost-phase119-pg-suite-progress.json",
+      "runner": "/tmp/kardorost-phase119-pg-suite-runner.py",
+      "actual_named_filter_case_ids_verified": 8,
+      "passed": 2553,
+      "skipped": 0,
+      "assertions": 18053,
+      "proof": "/tmp/kardorost-phase119-full-pg-coverage-proof.json",
+      "all_source_and_log_SHA_verified": true,
+      "not_single_process": true
+    },
+    "PG_snapshot_pack": {
+      "phases": [
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "118-final"
+      ],
+      "files": 7909,
+      "archive": "/tmp/kardorost-phase119-native-pgdata-stream-pack-normal.xz",
+      "archive_bytes": 32364248,
+      "index": "/tmp/kardorost-phase119-native-pgdata-stream-pack-normal.index.json",
+      "index_bytes": 1082103,
+      "original_compressed_representations_bytes": 44147108,
+      "net_bytes_saved": 10700757,
+      "all_original_raw_tars_file_maps_SHA_size_modes_verified": true,
+      "all_manifests_committed_before_old_representations_retired": true,
+      "failed_fast_derived_duplicate_also_fully_verified_before_retirement": true,
+      "fast_derived_bytes": 38042788,
+      "fast_proof": "/tmp/kardorost-phase119-fast-derived-pack-retirement-proof.json",
+      "actual_latest_member_restored_files": 1854,
+      "reserve_MiB": 80,
+      "all_six_runtime_startups_claimed": false
+    },
+    "browser_regression": {
+      "result": "passed",
+      "synthetic_users": 49,
+      "period_accounts": 43,
+      "period_records": 45,
+      "repeated_accounts": 15,
+      "repeat_percent": 34.88,
+      "pages": [
+        20,
+        20,
+        3
+      ],
+      "status_filter_and_live_Jalali_empty_period": true,
+      "zero_denominator_null_and_dash": true,
+      "CSV_all43_filtered_and_empty_formula_escaped": true,
+      "new_view_audits": 12,
+      "new_export_preparations": 3,
+      "prior_audits_preserved": 31,
+      "independent_hashes": 25,
+      "roles_GET_export403": 3,
+      "external_requests": 0,
+      "viewports": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "actual_funds_or_official_credentials": false,
+      "no_migration_reset_or_deadline_changes": true,
+      "mobile_images_viewed": 4,
+      "final_total_report_audits": 46
+    },
+    "validation": {
+      "Pint": true,
+      "PHP_syntax_files": 1,
+      "diff": true,
+      "javascript_dates_passed": 6,
+      "build": true,
+      "build_seconds": 2.3,
+      "only_test_request_contract_changed": true,
+      "application_schema_and_dependencies_unchanged": true
+    },
+    "native_resources": {
+      "PG_files": 1854,
+      "PG_raw_bytes": 89836958,
+      "PG_archive_bytes": 4671688,
+      "all_SHA_size_mode_verified_before_source_removal": true,
+      "only_test_55432_stopped": true,
+      "Node_entries": 8620,
+      "original90_reused": true,
+      "package_lock_unchanged": true,
+      "historical_node_paths_deduplicated": [
+        "115",
+        "116",
+        "117"
+      ],
+      "allocated_bytes_saved": 4337664,
+      "historical_manifest_future_writes_require_temp_and_atomic_rename": true,
+      "original90_and_latest118_at_dedup_excluded_new119_independent": true,
+      "node_proof": "/tmp/kardorost-phase119-node-manifest-hardlink-proof.json",
+      "failed118_fixture_preserved_raw_bytes": 1286144,
+      "failed118_fixture_gzip_bytes": 37585,
+      "failed118_fixture_proof": "/tmp/kardorost-phase119-preserved-failed118-calendar-proof.json"
+    }
+  },
+  "current_full_php_suite_verified": true,
+  "current_full_php_suite_production_acceptance_complete": false
 }

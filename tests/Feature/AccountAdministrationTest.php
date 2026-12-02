@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditEvent;
 use App\Models\Course;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\CourseCoachAssignments;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -51,9 +53,13 @@ class AccountAdministrationTest extends TestCase
         $student = $this->user('student');
         $coach = $this->user('coach');
         $course = Course::create(['title' => 'الف', 'slug' => 'one', 'description' => 'توضیح']);
-        $this->actingAs($this->user('admin'))->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => $student->id])->assertSessionHasErrors('coach_id');
+        $source = app(CourseCoachAssignments::class)->editor($course);
+        $this->actingAs($this->user('admin'))->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => $student->id, 'revision' => $source['revision'], 'fingerprint' => $source['fingerprint'], 'reviewed' => true])->assertSessionHasErrors('coach_id');
         $this->assertNull($course->fresh()->coach_id);
-        $this->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => $coach->id])->assertSessionHasNoErrors();
+        $this->assertFalse($student->hasRole('coach'));
+        $this->assertSame(0, AuditEvent::where('action', 'course.coach_assigned')->count());
+        $source = app(CourseCoachAssignments::class)->editor($course->fresh());
+        $this->patch('/admin/courses/'.$course->id.'/coach', ['coach_id' => $coach->id, 'revision' => $source['revision'], 'fingerprint' => $source['fingerprint'], 'reviewed' => true])->assertSessionHasNoErrors();
         $this->assertSame($coach->id, $course->fresh()->coach_id);
     }
 }
