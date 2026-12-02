@@ -197,6 +197,7 @@ function submit() {
                             dir="ltr"
                             autocomplete="new-password"
                             minlength="8"
+                            maxlength="200"
                             required
                     /></label>
                     <Link

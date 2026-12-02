@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\CoachNextConsultation;
 use App\Services\CourseCoachAssignments;
 use App\Services\LearningProgress;
+use App\Services\PasswordRules;
 use App\Services\StudentAssignmentDeadline;
 use App\Services\StudentNextConsultation;
 use App\Services\StudentNextLiveSession;
@@ -20,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -153,7 +153,7 @@ class PanelController extends Controller
 
     public function changePassword(Request $request): RedirectResponse
     {
-        $data = $request->validate(['current_password' => ['required', 'string', 'max:200', 'current_password:web'], 'password' => ['required', 'confirmed', Password::min(8)]]);
+        $data = $request->validate(['current_password' => [...PasswordRules::input(), 'current_password:web'], 'password' => PasswordRules::replacement()]);
         $actor = DB::transaction(function () use ($request, $data) {
             $actor = User::whereKey($request->user()?->id)->lockForUpdate()->first();
             abort_unless($actor?->is_active, 403);

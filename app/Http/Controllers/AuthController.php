@@ -6,13 +6,13 @@ use App\Models\AuditEvent;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Services\PasswordRules;
 use App\Services\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,7 +29,7 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $data = $request->validate(['phone' => 'required|string|max:30', 'password' => 'required|string|max:200']);
+        $data = $request->validate(['phone' => 'required|string|max:30', 'password' => PasswordRules::input()]);
         $phone = Phone::normalize($data['phone']);
         $key = 'login:'.$phone.':'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -88,7 +88,7 @@ class AuthController extends Controller
         if (! $flow || $flow['verified_until'] < time()) {
             throw ValidationException::withMessages(['phone' => 'تأیید شماره منقضی شده است. دوباره شروع کنید.']);
         }
-        $data = $request->validate(['name' => ($flow['mode'] === 'register' ? 'required' : 'nullable').'|string|max:100', 'password' => ['required', 'confirmed', Password::min(8)]]);
+        $data = $request->validate(['name' => ($flow['mode'] === 'register' ? 'required' : 'nullable').'|string|max:100', 'password' => PasswordRules::replacement()]);
         $user = DB::transaction(function () use ($flow, $data) {
             if ($flow['mode'] === 'register') {
                 if (User::where('phone', $flow['phone'])->exists()) {
