@@ -85,12 +85,16 @@ class PanelController extends Controller
             }, 3);
         }
 
-        return Inertia::render('Dashboard', ['role' => $role, 'enrollments' => [],
-            'stats' => match ($role) {
-                'admin' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()], default => ['courses' => 0]
-            },
-            'courses' => [],
-        ]);
+        if ($role === 'admin') {
+            return DB::transaction(function () use ($request) {
+                $actor = User::whereKey($request->user()?->id)->sharedLock()->first();
+                abort_unless($actor?->is_active && $actor->phone_verified_at && $actor->hasRole('admin'), 403);
+
+                return Inertia::render('Dashboard', ['role' => 'admin', 'enrollments' => [], 'courses' => [], 'stats' => ['users' => User::count(), 'courses' => Course::count(), 'organizations' => Organization::count(), 'enrollments' => Enrollment::where('status', 'active')->count()]]);
+            }, 3);
+        }
+
+        return Inertia::render('Dashboard', ['role' => $role, 'enrollments' => [], 'stats' => ['courses' => 0], 'courses' => []]);
     }
 
     public function learning(Request $request): Response
