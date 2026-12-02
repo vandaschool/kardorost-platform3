@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\AuditEvent;
+use App\Models\Cohort;
 use App\Models\Enrollment;
 use App\Models\Submission;
+use App\Models\User;
 use App\Notifications\AssignmentReviewed;
 use App\Services\LearningAccess;
 use Illuminate\Http\RedirectResponse;
@@ -25,9 +27,13 @@ class SubmissionController extends Controller
         $path = null;
         try {
             DB::transaction(function () use ($request, $data, $enrollment, $assignment, $access, &$path) {
+                $cohort = Cohort::whereKey($enrollment->cohort_id)->sharedLock()->firstOrFail();
                 $enrollment = Enrollment::whereKey($enrollment->id)->lockForUpdate()->firstOrFail();
-                $access->learn($request->user(), $enrollment);
                 $assignment = Assignment::whereKey($assignment->id)->lockForUpdate()->firstOrFail();
+                $actor = User::whereKey($request->user()->id)->sharedLock()->first();
+                abort_unless($actor?->phone_verified_at, 403);
+                $access->learn($actor, $enrollment);
+                abort_unless($assignment->cohort_id === $enrollment->cohort_id && $cohort->id === $enrollment->cohort_id && $cohort->course_id === $enrollment->course_id, 403);
                 if (! $assignment->open()) {
                     throw ValidationException::withMessages(['body' => 'مهلت ارسال این تمرین بسته شده است.']);
                 }
@@ -43,7 +49,7 @@ class SubmissionController extends Controller
                 }
                 $name = $request->hasFile('file') ? mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '_', str_replace(['\\', '/'], '_', $request->file('file')->getClientOriginalName())), 0, 200) : null;
                 $submission = Submission::create(['assignment_id' => $assignment->id, 'enrollment_id' => $enrollment->id, 'version' => ($latest?->version ?? 0) + 1, 'body' => $data['body'] ?? null, 'file_path' => $path, 'file_name' => $name]);
-                AuditEvent::create(['actor_id' => $request->user()->id, 'action' => 'assignment.submitted', 'subject_type' => 'submission', 'subject_id' => $submission->id, 'metadata' => ['version' => $submission->version]]);
+                AuditEvent::create(['actor_id' => $actor->id, 'action' => 'assignment.submitted', 'subject_type' => 'submission', 'subject_id' => $submission->id, 'metadata' => ['version' => $submission->version]]);
             });
         } catch (\Throwable $exception) {
             if ($path) {
