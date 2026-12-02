@@ -32,7 +32,7 @@ function submit() {
 }
 </script>
 <template>
-    <article class="assignment-card">
+    <article class="assignment-card" :id="'assignment-' + assignment.id">
         <div class="section-heading">
             <div>
                 <span class="eyebrow"
@@ -155,3 +155,15 @@ function submit() {
         <AttemptHistory :attempts="assignment.attempts.slice(1)" />
     </article>
 </template>
+
+<style scoped>
+.assignment-card .section-heading {
+    flex-wrap: wrap;
+}
+.assignment-card .section-heading > div {
+    min-width: 0;
+}
+.assignment-card h3 {
+    overflow-wrap: anywhere;
+}
+</style>

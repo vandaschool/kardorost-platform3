@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assignment;
 use App\Models\Enrollment;
 use App\Models\LiveSession;
 use App\Models\Role;
@@ -32,12 +33,13 @@ class StudentHomeCurrentAuthorizationConcurrencyTest extends TestCase
         $this->enrollment = Enrollment::factory()->create(['user_id' => $this->student->id]);
         $this->withoutVite();
         LiveSession::factory()->create(['cohort_id' => $this->enrollment->cohort_id, 'title' => 'Software-only next class122']);
+        Assignment::factory()->create(['cohort_id' => $this->enrollment->cohort_id, 'closes_at' => now()->addDay()]);
     }
 
     private function snapshot(): array
     {
         $out = [];
-        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'enrollments', 'live_sessions', 'attendances', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
+        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'enrollments', 'live_sessions', 'attendances', 'assignments', 'submissions', 'submission_reviews', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
             $rows = DB::table($table)->get()->map(fn ($row) => json_encode($row, JSON_THROW_ON_ERROR))->all();
             sort($rows);
             $out[$table] = hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
@@ -49,7 +51,7 @@ class StudentHomeCurrentAuthorizationConcurrencyTest extends TestCase
     private function process(): Process
     {
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/student','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'student')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'previews'=>$data['props']['enrollments'],'next_session'=>$data['props']['next_session']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/student','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'student')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'previews'=>$data['props']['enrollments'],'next_session'=>$data['props']['next_session'],'assignment_deadline'=>$data['props']['assignment_deadline']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
 CODE;
 
         return new Process([PHP_BINARY, '-r', $code, (string) $this->student->id], base_path(), null, null, 20);
@@ -116,7 +118,7 @@ CODE;
 
     public function test_home_waiting_for_a_current_account_reads_the_committed_enrollment_status_without_mutating_history(): void
     {
-        $this->actingAs($this->student)->get('/student')->assertInertia(fn (Assert $page) => $page->where('next_session.enrollment_id', $this->enrollment->id));
+        $this->actingAs($this->student)->get('/student')->assertInertia(fn (Assert $page) => $page->where('next_session.enrollment_id', $this->enrollment->id)->where('assignment_deadline.enrollment_id', $this->enrollment->id));
         $process = $this->process();
         DB::beginTransaction();
         try {
@@ -132,7 +134,7 @@ CODE;
         }
         $out = $this->processOutput($process);
         $this->assertStringStartsWith('OK:', $out);
-        $this->assertSame(['stats' => ['courses' => 1, 'active' => 0, 'pending' => 0], 'previews' => [], 'next_session' => null], json_decode(substr($out, 3), true));
+        $this->assertSame(['stats' => ['courses' => 1, 'active' => 0, 'pending' => 0], 'previews' => [], 'next_session' => null, 'assignment_deadline' => null], json_decode(substr($out, 3), true));
         $this->assertSame($before, $this->snapshot());
     }
 }
