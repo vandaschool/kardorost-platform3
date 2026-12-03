@@ -275,3 +275,24 @@ const overdue = computed(() =>
             <Pagination :page="payments" /></section
     ></Shell>
 </template>
+
+<style scoped>
+.financial-enrollment .section-heading,
+.payment-history-row .section-heading {
+    flex-wrap: wrap;
+}
+.financial-enrollment .section-heading > div,
+.payment-history-row .section-heading > div {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.financial-enrollment .section-heading .caption,
+.payment-history-row .section-heading .caption {
+    white-space: normal;
+}
+.financial-enrollment .section-heading .badge,
+.payment-history-row .section-heading .badge {
+    flex-shrink: 0;
+}
+</style>

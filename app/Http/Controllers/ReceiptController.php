@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Installment;
+use App\Models\Organization;
+use App\Models\OrganizationInvoice;
+use App\Models\Payment;
 use App\Models\PaymentReceipt;
+use App\Models\User;
 use App\Services\OrganizationBilling;
 use App\Services\PackageBilling;
 use App\Services\ReceiptService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -44,14 +49,54 @@ class ReceiptController extends Controller
 
     public function file(Request $request, PaymentReceipt $receipt): StreamedResponse
     {
-        if ($receipt->payment->organization_invoice_id && ! $request->user()->hasRole('admin')) {
-            $org = app(OrganizationController::class)->selected($request);
-            abort_unless($request->user()->hasRole('org_admin') && $org && $org->id === $receipt->payment->organizationInvoice->organization_id, 403);
-        } else {
-            abort_unless($request->user()->hasRole('admin') || $receipt->payment->user_id === $request->user()->id, 403);
-        }
-        abort_unless(Storage::disk('receipts')->exists($receipt->file_path), 404);
+        $paymentId = $receipt->payment_id;
+        $invoiceId = Payment::whereKey($paymentId)->value('organization_invoice_id');
+        $organizationPath = $invoiceId && ! $request->user()->hasRole('admin');
+        $selected = $organizationPath ? app(OrganizationController::class)->selected($request) : null;
+        $stream = null;
 
-        return Storage::disk('receipts')->download($receipt->file_path, $receipt->file_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        try {
+            return DB::transaction(function () use ($request, $receipt, $paymentId, $invoiceId, $organizationPath, $selected, &$stream): StreamedResponse {
+                // Match organization billing and membership: organization, invoice, account, payment, receipt.
+                $organization = $organizationPath && $selected ? Organization::whereKey($selected->id)->sharedLock()->first() : null;
+                $invoice = $organizationPath ? OrganizationInvoice::whereKey($invoiceId)->sharedLock()->first() : null;
+                $actor = User::whereKey($request->user()->id)->sharedLock()->first();
+                abort_unless($actor && $actor->is_active, 403);
+                $payment = Payment::whereKey($paymentId)->sharedLock()->firstOrFail();
+                $current = PaymentReceipt::whereKey($receipt->id)->sharedLock()->firstOrFail();
+                abort_unless($current->payment_id === $payment->id && $payment->organization_invoice_id === $invoiceId, 404);
+
+                if ($organizationPath) {
+                    abort_unless($organization && $organization->status === 'active' && $invoice && $invoice->organization_id === $organization->id && $actor->hasRole('org_admin') && $organization->members()->where('users.id', $actor->id)->wherePivot('kind', 'manager')->exists(), 403);
+                } else {
+                    abort_unless($actor->hasRole('admin') || (! $invoiceId && $payment->user_id === $actor->id), 403);
+                }
+
+                $disk = Storage::disk('receipts');
+                abort_unless($disk->exists($current->file_path), 404);
+                $response = $disk->download($current->file_path, $current->file_name, [
+                    'Cache-Control' => 'private, no-store',
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Referrer-Policy' => 'no-referrer',
+                    'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+                ]);
+                $stream = $disk->readStream($current->file_path);
+                abort_unless(is_resource($stream), 404);
+                $response->setCallback(static function () use ($stream): void {
+                    try {
+                        fpassthru($stream);
+                    } finally {
+                        fclose($stream);
+                    }
+                });
+
+                return $response;
+            });
+        } catch (\Throwable $error) {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            throw $error;
+        }
     }
 }
