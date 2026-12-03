@@ -1,5 +1,5 @@
 {
-  "phase": "coach-next-submission-review",
+  "phase": "coach-next-live-class",
   "completed": [
     "phone-verification",
     "password-login",
@@ -516,7 +516,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 136
+      "phase": 137
     },
     "production_build": true,
     "operational_javascript": {
@@ -1378,7 +1378,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase136_coach_next_submission_review_validated_PR_pending_phase96_PR92_capacity_blocked",
+    "current_work": "phase137_coach_next_live_class_validated_PR_pending_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -6549,13 +6549,11 @@
   "verified_phone_single_use_completion_complete": true,
   "verified_phone_single_use_completion_production_acceptance_complete": false,
   "phase136_in_progress": {
-    "complete": false,
+    "complete": true,
     "base_merge": "094146fe0b00f92096d5aceaf5ca523fa04f1381",
     "scope": "oldest_latest_submitted_assignment_response_preview_on_current_coach_home_and_internal_teaching_assignment_anchor",
     "definition": "only current assigned courses, active enrollment, matching assignment/cohort/course chain, latest version with submitted status; oldest created_at/id; minimal metadata, no response/file/grade/feedback; independent of course filters; closed/draft assignment and unpublished course do not revoke existing coach review rights",
-    "pending": [
-      "docs_PR_merge"
-    ],
+    "pending": [],
     "latest_pg_manifest": "/tmp/kardorost-phase136-native-postgres-manifest.json",
     "PG_restore_reserve_MiB": 72,
     "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
@@ -6753,9 +6751,327 @@
       "failed_partial_database_preserved": "/tmp/kardorost-phase136-coach-review-browser.sqlite"
     },
     "merge": {
-      "pending": true
+      "pending": false,
+      "pr": 132,
+      "head": "d6a35edc9f748b50ed146345ceba4b957082abfd",
+      "sha": "50ee40c311bf48279b1c2048d6f5867179c57975",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "coach_next_submission_review_complete": true,
-  "coach_next_submission_review_production_acceptance_complete": false
+  "coach_next_submission_review_production_acceptance_complete": false,
+  "phase137_in_progress": {
+    "complete": false,
+    "base_merge": "50ee40c311bf48279b1c2048d6f5867179c57975",
+    "scope": "nearest published ongoing or future class in currently assigned coach courses, minimal metadata and internal selected teaching cohort/sessions anchor; reuse student class card without leaking provider URLs or creating attendance",
+    "definition": "ends_at>=now and ends_at>=starts_at as existing student class preview; order starts_at/id; independent of filters/page, enrollment counts or course publication; published session required; no fake zero state",
+    "schema_migrations": 68,
+    "latest_pg_manifest": "/tmp/kardorost-phase137-native-postgres-manifest.json",
+    "PG_restore_reserve_MiB": 72,
+    "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+    "latest_node_host_helper": "/tmp/kardorost-phase136-native-node-host.py",
+    "current_full_suite_baseline": 133,
+    "pending": [
+      "docs_PR_merge"
+    ],
+    "implementation_complete": true,
+    "validated_red": {
+      "tests": 12,
+      "passed": 1,
+      "failed": 11,
+      "assertions": 92
+    },
+    "initial_helper_failure_before_tests": "session helper collided with Laravel TestCase session method; renamed scheduledClass; initial fatal log preserved",
+    "SQLite_related": {
+      "passed": 91,
+      "assertions": 935
+    },
+    "PG_related": {
+      "passed": 91,
+      "assertions": 935
+    },
+    "PG_actual_races": {
+      "passed": 7,
+      "assertions": 70,
+      "six_existing_extended": true,
+      "one_new_real_class_unpublish": true
+    },
+    "PG_distinct": {
+      "passed": 98,
+      "assertions": 1005
+    },
+    "pint": true,
+    "PG_final_files": 1851,
+    "PG_final_raw_bytes": 45474100,
+    "PG_archive_bytes": 1506204,
+    "PG_all_bytes_modes_verified_before_canonical_retirement": true,
+    "PG_independent_verify_passed": true,
+    "owned_browser_fixture_archive_proof": "/tmp/kardorost-phase137-owned-browser-fixtures-proof.json",
+    "owned_archived_fixtures": [
+      "126",
+      "128",
+      "136-initial-partial",
+      "136final-completed"
+    ],
+    "archived_raw_bytes": 5115904,
+    "archive_bytes": 37748,
+    "only_stopped_previously_identified_PHP_ports": [
+      8075,
+      8076,
+      8091
+    ],
+    "native_fixture_created": {
+      "result": "passed",
+      "synthetic_users": 7,
+      "actual_free_enrollments": 2,
+      "actual_submission_stores": 4,
+      "actual_initial_revision_request": 1,
+      "actual_free_consultation": 1,
+      "initial_audits": 12,
+      "initial_notifications": 3,
+      "actual_live_session_saves": 3,
+      "independent_hashes": 34,
+      "private_files": 11
+    },
+    "native_fixture_database": "/tmp/kardorost-phase137-coach-class-browser.sqlite",
+    "native_private_config": "/tmp/kardorost-phase137-browser-config.json",
+    "initial_build_seconds": 1.55,
+    "dates_passed": 6,
+    "browser_first_attempt": "real 320px teaching class-row overflow before edit/save; target still published, no class mutation; diagnostic and original positive log retained",
+    "mobilefix": "scoped flex wrapping and breakable class title in Teaching session row; second verified host restore and build completed; positive browser replay ongoing on same untouched fixture",
+    "native_browser_log": "/tmp/kardorost-phase137-mobilefix-browser-positive.log",
+    "initial_Node_space_guard_before_extraction_failed": true,
+    "git_repack_proof": "/tmp/kardorost-phase137-git-repack-proof.json",
+    "all_4307_objects_and_982_file_names_hashes_modes_refs_index_preserved": true,
+    "Node_first_restore_proof": "/tmp/kardorost-phase137-native-node-host-manifest.json",
+    "Node_mobilefix_proof": "/tmp/kardorost-phase137-mobilefix-native-node-host-manifest.json",
+    "implementation_and_validation_complete": true
+  },
+  "phase137_coach_next_live_class": {
+    "complete": true,
+    "production_acceptance": false,
+    "base_merge": "50ee40c311bf48279b1c2048d6f5867179c57975",
+    "schema_migrations": 68,
+    "definition": {
+      "eligible": "published live session in current coach courses; ends_at>=now and ends_at>=starts_at, matching existing student preview",
+      "order": [
+        "starts_at_ASC",
+        "session_id_ASC"
+      ],
+      "coach_metadata_fields": 9,
+      "student_existing_metadata_fields": 10,
+      "independent_of_filters_page_enrollment_counts_and_course_publication": true,
+      "current_active_verified_coach_shared_account_lock_retained": true,
+      "meeting_and_recording_URLs_not_in_home": true,
+      "internal_link": "selected teaching cohort, sessions tab and live-session anchor",
+      "shared_component": "NextLiveSessionCard.vue; existing student API and selectors retained",
+      "zero_no_sample": true,
+      "attendance_not_created_by_home_or_link": true
+    },
+    "validation": {
+      "initial_helper_fatal_before_tests": "session() collided with Laravel TestCase; renamed scheduledClass and preserved initial log",
+      "valid_red": {
+        "tests": 12,
+        "passed": 1,
+        "failed": 11,
+        "assertions": 92
+      },
+      "SQLite_related": {
+        "passed": 91,
+        "assertions": 935
+      },
+      "PG_related": {
+        "passed": 91,
+        "assertions": 935
+      },
+      "PG_actual_races": {
+        "passed": 7,
+        "assertions": 70,
+        "six_existing_extended": true,
+        "new_real_unpublish_case": 1,
+        "actual_backend_lock_wait_observed": true
+      },
+      "PG_distinct": {
+        "passed": 98,
+        "assertions": 1005
+      },
+      "native_fixture": {
+        "result": "passed",
+        "synthetic_users": 7,
+        "actual_free_enrollments": 2,
+        "actual_submission_stores": 4,
+        "actual_initial_revision_request": 1,
+        "actual_free_consultation": 1,
+        "initial_audits": 12,
+        "initial_notifications": 3,
+        "actual_live_session_saves": 3,
+        "independent_hashes": 34,
+        "private_files": 11
+      },
+      "native_browser": {
+        "result": "passed",
+        "unpublished": true,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "old_classes_preserved": 3,
+        "old_audits_preserved": 12,
+        "new_audits": 1,
+        "attendance_rows": 0,
+        "response_rows": 4,
+        "review_rows": 1,
+        "notifications": 3,
+        "readonly": false,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "coach_metadata_fields": 9,
+        "student_metadata_fields": 10,
+        "actual_class_unpublish_this_run": true,
+        "actual_coach_Link_and_selected_cohort_checked_this_run": true,
+        "student_internal_Link_regression": true,
+        "other_coach_only_own_class": true,
+        "zero_coach_no_sample": true,
+        "foreign_roles403": 3,
+        "tehran_dates_in_new_york_browser": true,
+        "script_rendered_as_text": true
+      },
+      "native_completed_readonly": {
+        "result": "passed",
+        "unpublished": true,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "old_classes_preserved": 3,
+        "old_audits_preserved": 12,
+        "new_audits": 1,
+        "attendance_rows": 0,
+        "response_rows": 4,
+        "review_rows": 1,
+        "notifications": 3,
+        "readonly": true,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "coach_metadata_fields": 9,
+        "student_metadata_fields": 10,
+        "actual_class_unpublish_this_run": false,
+        "actual_coach_Link_and_selected_cohort_checked_this_run": false,
+        "student_internal_Link_regression": true,
+        "other_coach_only_own_class": true,
+        "zero_coach_no_sample": true,
+        "foreign_roles403": 3,
+        "tehran_dates_in_new_york_browser": true,
+        "script_rendered_as_text": true
+      },
+      "native_first_failure": "320px teaching class-row overflow, actual width321 with edit button outside viewport; failed before edit/save; same fixture reused without reset after scoped flex wrapping and breakable title fix",
+      "native_no_repeat_business_mutation": true,
+      "final_screenshots_inspected": 4,
+      "initial_failure_screenshot_inspected": 1,
+      "pint": true,
+      "PHP_syntax_files": 4,
+      "prettier": true,
+      "browser_syntax": true,
+      "diff_check": true,
+      "dates": 6,
+      "initial_build_seconds": 1.55,
+      "accepted_build_seconds": 1.8,
+      "current_full_suite_claimed": false,
+      "last_full_suite_phase": 133
+    },
+    "resources": {
+      "PG_restore_base": 136,
+      "PG_restore_reserve_MiB": 72,
+      "PG_wal_segment_MiB": 1,
+      "PG_start_options": "max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+      "PG_final_files": 1851,
+      "PG_final_raw_bytes": 45474100,
+      "PG_archive_bytes": 1506204,
+      "all_PG_bytes_sizes_modes_verified_before_canonical_retirement": true,
+      "PG_independent_verify_passed": true,
+      "Node_host_entries": 8606,
+      "Node_all_original_archive_entries_verified": 8620,
+      "Node_original_bytes_modes_links_and_package_lock_preserved": true,
+      "Node_full_install_not_claimed": true,
+      "Node_only_7_musl_entries_and_7_UMD_CJS_debug_maps_omitted_from_host": true,
+      "Node_initial_proof": "/tmp/kardorost-phase137-native-node-host-manifest.json",
+      "Node_mobilefix_proof": "/tmp/kardorost-phase137-mobilefix-native-node-host-manifest.json",
+      "Node_initial_space_guard_before_extraction_failed": true,
+      "git_keep_unreachable_repack": {
+        "result": "passed",
+        "command": [
+          "git",
+          "repack",
+          "-a",
+          "-d",
+          "--keep-unreachable"
+        ],
+        "object_count": 4307,
+        "object_inventory_sha256": "6463a127174955f0b75bdabf2189e81c4f9075605ce9bb54ac9627b3eabaa42e",
+        "all_reachable_and_unreachable_names_types_sizes_preserved": true,
+        "all_refs_HEAD_branch_status_index_tracked_and_untracked_hashes_modes_identical": true,
+        "before_after_snapshot_sha256": "b56bb33839d6d844f866512c10f0f524edfeb485659c7083063b594da0554a67",
+        "tracked_untracked_files": 982,
+        "git_fsck_full_passed": true,
+        "fsck_log": "/tmp/kardorost-phase137-git-fsck.log",
+        "free_before": 125026304,
+        "free_after": 127643648
+      },
+      "owned_browser_fixture_archive": {
+        "result": "passed",
+        "files": {
+          "kardorost-phase126-file-browser.sqlite": {
+            "path": "/tmp/kardorost-phase126-file-browser.sqlite",
+            "bytes": 1277952,
+            "mode": 384,
+            "sha256": "d70b165e65efc6ef09c4705fe82264548870c93246cdc1aba3547849aac3a58f"
+          },
+          "kardorost-phase128-consultation-browser.sqlite": {
+            "path": "/tmp/kardorost-phase128-consultation-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "0920133456bfeedf5a595e301782177a7c956e006d4705dc64b667ff7d9ee4b1"
+          },
+          "kardorost-phase136-coach-review-browser.sqlite": {
+            "path": "/tmp/kardorost-phase136-coach-review-browser.sqlite",
+            "bytes": 1269760,
+            "mode": 384,
+            "sha256": "95dd059e40dfe7f181cd66fe007bf1af42772c60a0105c4d64a611231c88cf03"
+          },
+          "kardorost-phase136final-coach-review-browser.sqlite": {
+            "path": "/tmp/kardorost-phase136final-coach-review-browser.sqlite",
+            "bytes": 1282048,
+            "mode": 384,
+            "sha256": "0e7ba981fa6257ed2328c54de3459066f62e50d7798131bef04efd3defd18d2a"
+          }
+        },
+        "archive": "/tmp/kardorost-phase137-owned-browser-fixtures.tar.xz",
+        "archive_sha256": "448e99f48b3c80f9d9283aff50748e74366bd486142687b54a92841fb869f10b",
+        "archive_bytes": 37748,
+        "only_stopped_owned_ports": [
+          8075,
+          8076,
+          8091
+        ],
+        "all_bytes_sizes_modes_verified_before_source_retirement": true,
+        "restore": "Extract only listed members to their original /tmp paths, preserve modes, verify SHA before restarting the explicitly owned port; configs and logs are retained; active support Chrome is untouched"
+      },
+      "archive_includes_preserved_136_initial_partial_not_reset_or_completed": true,
+      "browser_port": 8092,
+      "native_database": "/tmp/kardorost-phase137-coach-class-browser.sqlite"
+    },
+    "merge": {
+      "pending": true
+    }
+  },
+  "coach_next_live_class_complete": true,
+  "coach_next_live_class_production_acceptance_complete": false
 }

@@ -6,7 +6,8 @@ import Icon from "../Components/Icon.vue";
 import Pagination from "../Components/Pagination.vue";
 import Empty from "../Components/Empty.vue";
 import NextConsultationCard from "../Components/NextConsultationCard.vue";
-import { dateTime, providers } from "../dates";
+import NextLiveSessionCard from "../Components/NextLiveSessionCard.vue";
+import { dateTime } from "../dates";
 const props = defineProps({
     role: String,
     enrollments: Array,
@@ -191,45 +192,11 @@ const steps = [
                     :participant-name="next_consultation.coach_name"
                     data-student-next-consultation
                 />
-                <section
+                <NextLiveSessionCard
                     v-if="next_session"
-                    class="glass panel-card"
+                    :session="next_session"
                     data-student-next-session
-                >
-                    <div class="section-heading">
-                        <h2>نزدیک‌ترین کلاس شما</h2>
-                    </div>
-                    <div class="simple-row">
-                        <span class="row-icon teal"><Icon name="Video" /></span>
-                        <div class="next-action-details">
-                            <strong data-next-session-title>{{
-                                next_session.title
-                            }}</strong>
-                            <small
-                                >{{ next_session.course_title }} ·
-                                {{ next_session.cohort_title }}</small
-                            >
-                            <small
-                                >{{ dateTime(next_session.starts_at) }} تا
-                                {{ dateTime(next_session.ends_at) }}</small
-                            >
-                            <small
-                                >{{ providers[next_session.provider] }} ·
-                                {{
-                                    next_session.ongoing
-                                        ? "در حال برگزاری"
-                                        : "در برنامهٔ شما"
-                                }}</small
-                            >
-                        </div>
-                    </div>
-                    <Link
-                        :href="next_session.url"
-                        class="btn secondary"
-                        data-next-session-link
-                        >مشاهده کلاس<Icon name="ArrowLeft" :size="17"
-                    /></Link>
-                </section>
+                />
                 <section
                     v-if="assignment_deadline"
                     class="glass panel-card"
@@ -447,6 +414,12 @@ const steps = [
                 </div></section
         ></template>
         <template v-else>
+            <div v-if="next_session" class="student-upcoming">
+                <NextLiveSessionCard
+                    :session="next_session"
+                    data-coach-next-session
+                />
+            </div>
             <div v-if="next_submission_review" class="student-upcoming">
                 <article
                     class="glass next-review"

@@ -28,7 +28,7 @@ const props = defineProps({
 const tab = ref(props.initial_tab || "lessons");
 onMounted(async () => {
     await nextTick();
-    if (/^#submission-[0-9]+$/.test(window.location.hash))
+    if (/^#(?:submission|live)-[0-9]+$/.test(window.location.hash))
         document
             .getElementById(window.location.hash.slice(1))
             ?.scrollIntoView({ block: "center" });
@@ -469,7 +469,12 @@ const assignmentOf = (id) => props.assignments.find((a) => a.id === id);
                 title="جلسه‌ای ثبت نشده است"
                 text="زمان کلاس و لینک گوگل میت، اسکای‌روم یا زوم را وارد کنید."
             />
-            <div v-for="s in sessions" :key="s.id" class="simple-row">
+            <div
+                v-for="s in sessions"
+                :key="s.id"
+                :id="'live-' + s.id"
+                class="simple-row teaching-session"
+            >
                 <Icon name="Video" />
                 <div class="grow">
                     <strong>{{ s.title }}</strong
@@ -694,5 +699,17 @@ const assignmentOf = (id) => props.assignments.find((a) => a.id === id);
 <style scoped>
 .teaching-assignment strong {
     overflow-wrap: anywhere;
+}
+.teaching-session {
+    flex-wrap: wrap;
+}
+.teaching-session > .grow {
+    min-width: 0;
+    flex: 1 1 170px;
+    overflow-wrap: anywhere;
+}
+.teaching-session > :deep(svg),
+.teaching-session > .badge {
+    flex-shrink: 0;
 }
 </style>
