@@ -1,5 +1,5 @@
 {
-  "phase": "password-input-boundaries",
+  "phase": "single-use-verified-phone-completion",
   "completed": [
     "phone-verification",
     "password-login",
@@ -516,7 +516,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 127
+      "phase": 135
     },
     "production_build": true,
     "operational_javascript": {
@@ -1378,7 +1378,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase134_verified_PR_merge_pending_then_test_single_use_verified_phone_flow_finalization; phase96_PR92_capacity_blocked",
+    "current_work": "phase135_single_use_verified_phone_completion_validated_PR_pending_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -6335,8 +6335,213 @@
       "Node_original_archive_and_lock_unchanged": true,
       "Node_full_install_not_claimed": true,
       "Node_host_proof": "/tmp/kardorost-phase134-native-node-host-manifest.json"
+    },
+    "merge": {
+      "pr": 130,
+      "head": "1991335800a9894013ce654be77b7670033a73d0",
+      "sha": "a44da06aee9b827a1071f22370a522b4f5f536c5",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "password_input_boundaries_complete": true,
-  "password_input_boundaries_production_acceptance_complete": false
+  "password_input_boundaries_production_acceptance_complete": false,
+  "phase135_in_progress": {
+    "complete": false,
+    "base_merge": "a44da06aee9b827a1071f22370a522b4f5f536c5",
+    "scope": "test_and_bind_single_use_verified_OTP_challenge_to_account_registration_or_reset_finalization",
+    "full_suite_baseline": 133,
+    "latest_pg_manifest": "/tmp/kardorost-phase135-native-postgres-manifest.json",
+    "PG_start_options": "max_wal_size=8MB min_wal_size=2MB checkpoint_timeout=30s; segment1MiB",
+    "PG_restore_reserve_MiB": 72,
+    "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
+    "Node_host_omits_only_7_musl_entries_and_7_unused_UMD_CJS_debug_maps_all_original_bytes_preserved": true,
+    "pending": [
+      "docs_PR_merge"
+    ],
+    "implementation_and_validation_complete": true
+  },
+  "phase135_verified_phone_completion": {
+    "complete": true,
+    "production_acceptance": false,
+    "base_merge": "a44da06aee9b827a1071f22370a522b4f5f536c5",
+    "schema_migrations": 68,
+    "definition": {
+      "verification_time_and_completion_time_separate_from_invalidation": true,
+      "no_legacy_verification_backfill": true,
+      "legacy_pending_verified_flows_require_new_code": true,
+      "lock_order": [
+        "OTP_challenge_exclusive",
+        "target_user_exclusive_for_reset"
+      ],
+      "bound_identity": [
+        "challenge_id",
+        "phone",
+        "purpose"
+      ],
+      "code_window_minutes": 2,
+      "verified_password_window_minutes": 10,
+      "exact_expiry_rejected": true,
+      "verified_password_step_survives_code_expiry_within_ten_minutes": true,
+      "same_proof_one_completion": true,
+      "distinct_reset_proofs_remain_separately_usable_once": true,
+      "account_role_audit_completion_and_reset_database_session_deletion_same_transaction": true,
+      "registration_unique_race_uses_framework_savepoint_and_returns_validation": true,
+      "session_cookie_delivery_after_commit_not_atomic_with_database": true
+    },
+    "validation": {
+      "initial_valid_red": {
+        "tests": 14,
+        "passed": 1,
+        "failed": 13,
+        "assertions": 50
+      },
+      "sqlite": {
+        "tests": 131,
+        "passed": 126,
+        "skipped_PG_only": 5,
+        "assertions": 987
+      },
+      "postgres_related": {
+        "passed": 126,
+        "assertions": 987
+      },
+      "postgres_actual_races": {
+        "passed": 5,
+        "assertions": 61,
+        "observed_backend_lock_wait": true,
+        "cases": [
+          "same_registration_proof",
+          "same_reset_proof",
+          "distinct_reset_proofs",
+          "distinct_registration_proofs_unique_phone",
+          "actual_admin_deactivation_before_reset"
+        ]
+      },
+      "postgres_distinct": {
+        "passed": 131,
+        "assertions": 1048
+      },
+      "initial_race_helper_fatal_before_tests": "renamed helper colliding with final PHPUnit output() method; initial log preserved; corrected five cases passed",
+      "legacy_migration_preserves_unverified_consumed_rows": true,
+      "native_browser": {
+        "result": "passed",
+        "registered": true,
+        "reset_complete": true,
+        "proofs": 2,
+        "completed_proofs": 2,
+        "audits": 2,
+        "independent_hashes": 33,
+        "private_files": 11,
+        "target_sessions": 2,
+        "foreign_sessions": 1,
+        "readonly": false,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "software_SMS_only": true,
+        "real_HTTP_registration_and_reset": true,
+        "concurrency_proven_by_PG_process_tests_not_serial_PHP_server": true
+      },
+      "native_completed_readonly": {
+        "result": "passed",
+        "registered": true,
+        "reset_complete": true,
+        "proofs": 2,
+        "completed_proofs": 2,
+        "audits": 2,
+        "independent_hashes": 33,
+        "private_files": 11,
+        "target_sessions": 3,
+        "foreign_sessions": 1,
+        "readonly": true,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "software_SMS_only": true,
+        "real_HTTP_registration_and_reset": false,
+        "concurrency_proven_by_PG_process_tests_not_serial_PHP_server": true
+      },
+      "native_no_repeat_credential_or_audit_write_in_readonly": true,
+      "screenshots_inspected": 2,
+      "pint": true,
+      "PHP_syntax_files": 8,
+      "browser_syntax": true,
+      "prettier": true,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.44,
+      "full_suite_last_completed_phase": 133,
+      "current_full_suite_claimed": false
+    },
+    "resources": {
+      "PG_restore_base": 134,
+      "PG_reserve_MiB": 72,
+      "PG_version": "17.11",
+      "PG_wal_segment_MiB": 1,
+      "PG_start_options": "max_wal_size=8MB min_wal_size=2MB checkpoint_timeout=30s",
+      "PG_final_files": 1852,
+      "PG_final_raw_bytes": 45617663,
+      "PG_archive_bytes": 1503948,
+      "all_PG_bytes_sizes_modes_verified_before_source_retirement": true,
+      "PG_independent_verify_passed": true,
+      "Node_host_entries": 8606,
+      "Node_original_archive_entries_verified": 8620,
+      "all_original_Node_bytes_modes_and_lock_preserved": true,
+      "Node_full_install_not_claimed": true,
+      "Node_omitted_only_7_musl_entries_and_7_UMD_CJS_debug_maps": true,
+      "Node_host_proof": "/tmp/kardorost-phase135-native-node-host-manifest.json",
+      "initial_Node_space_guard_failed_before_extraction_known_cache_moved_to_owned_preserved_path": true,
+      "completed_browser_fixture_preservation": {
+        "result": "passed",
+        "files": {
+          "kardorost-phase132-account-browser.sqlite": {
+            "path": "/tmp/kardorost-phase132-account-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "36012d785eacc4fc4ab09f1548e302b4693253ef2f8b43f1fd5136a3a23a8148"
+          },
+          "kardorost-phase132final-account-browser.sqlite": {
+            "path": "/tmp/kardorost-phase132final-account-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "b051438302f19c7c3b8cf99b18fada5e1c3e0bb4d72dd13257a1aebf20dc45d1"
+          },
+          "kardorost-phase134-account-browser.sqlite": {
+            "path": "/tmp/kardorost-phase134-account-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "bad7b202d6db93c72fcc4ea13bbc307fe2484963dd3880353d3856a2f3125943"
+          }
+        },
+        "archive": "/tmp/kardorost-phase135-completed-browser-fixtures.tar.xz",
+        "archive_sha256": "37e49464e5bc0cfedbc99e6a837b21ea3fbcc08ff2cdd19f5e73c55595db3f0d",
+        "archive_bytes": 21548,
+        "only_stopped_owned_ports": [
+          8080,
+          8081,
+          8082
+        ],
+        "all_bytes_sizes_modes_verified_before_source_retirement": true,
+        "restore": "Extract only listed members to their original /tmp paths, preserve modes, verify SHA before restarting the explicitly owned port; configs and logs are retained; active support Chrome is untouched"
+      },
+      "completed_fixture_initial_ownership_guards_failed_before_stopping_or_archiving": "cwd permission unavailable; six exact previously identified own PHP processes then verified by UID/argv and explicit PID whitelist; no unknown listener or system service stopped",
+      "browser_port": 8090,
+      "private_runtime_config_and_software_OTP_log_not_committed": true
+    },
+    "merge": {
+      "pending": true
+    }
+  },
+  "verified_phone_single_use_completion_complete": true,
+  "verified_phone_single_use_completion_production_acceptance_complete": false
 }

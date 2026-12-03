@@ -26,14 +26,15 @@ class OtpService
     {
         return DB::transaction(function () use ($id, $phone, $purpose, $code) {
             $challenge = OtpChallenge::whereKey($id)->lockForUpdate()->first();
-            if (! $challenge || $challenge->phone !== $phone || $challenge->purpose !== $purpose || $challenge->consumed_at || $challenge->expires_at->isPast() || $challenge->attempts >= 5) {
+            if (! $challenge || $challenge->phone !== $phone || $challenge->purpose !== $purpose || $challenge->consumed_at || ! $challenge->expires_at->isFuture() || $challenge->attempts >= 5) {
                 return false;
             }
             $challenge->increment('attempts');
             if (! Hash::check($code, $challenge->code_hash)) {
                 return false;
             }
-            $challenge->update(['consumed_at' => now()]);
+            $verifiedAt = now();
+            $challenge->update(['consumed_at' => $verifiedAt, 'verified_at' => $verifiedAt]);
 
             return true;
         });

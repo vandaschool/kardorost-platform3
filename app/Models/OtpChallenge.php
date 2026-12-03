@@ -15,6 +15,6 @@ class OtpChallenge extends Model
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime', 'consumed_at' => 'datetime'];
+        return ['expires_at' => 'datetime', 'consumed_at' => 'datetime', 'verified_at' => 'datetime', 'completed_at' => 'datetime'];
     }
 }
