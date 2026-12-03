@@ -151,3 +151,17 @@ function begin() {
         </form>
     </article>
 </template>
+
+<style scoped>
+.receipt-review-card .section-heading > div {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.receipt-review-card .section-heading .caption {
+    white-space: normal;
+}
+.receipt-review-card .section-heading .badge {
+    flex-shrink: 0;
+}
+</style>

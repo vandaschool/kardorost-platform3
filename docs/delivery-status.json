@@ -1,5 +1,5 @@
 {
-  "phase": "full-current-php-regression",
+  "phase": "receipt-file-current-authorization",
   "completed": [
     "phone-verification",
     "password-login",
@@ -495,7 +495,8 @@
     "current_active_verified_full_admin_home_aggregate_authorization",
     "fresh_active_self_profile_password_recheck_atomic_database_security_change_and_current_session_rotation",
     "full_current_2823_case_SQLite_and_PG_regression_with_exact_case_partition_and_unchanged_sources_phase133",
-    "shared_safe_text_password_input_boundaries_before_hash_with_bcrypt_byte_limit_and_no_legacy_bulk_rehash"
+    "shared_safe_text_password_input_boundaries_before_hash_with_bcrypt_byte_limit_and_no_legacy_bulk_rehash",
+    "receipt-file-current-authorization"
   ],
   "tests": {
     "postgresql": {
@@ -516,7 +517,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 138
+      "phase": 139
     },
     "production_build": true,
     "operational_javascript": {
@@ -990,6 +991,30 @@
       "passed": 61,
       "assertions": 470,
       "actual_races_included": 9
+    },
+    "receipt_file_current_authorization_sqlite": {
+      "tests": 147,
+      "passed": 135,
+      "skipped": 12,
+      "assertions": 795,
+      "phase": 139
+    },
+    "receipt_file_current_authorization_postgresql": {
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "assertions": 891,
+      "real_lock_races": 12,
+      "race_assertions": 96,
+      "phase": 139,
+      "batches": 13
+    },
+    "receipt_file_current_authorization_build": {
+      "passed": true,
+      "seconds": 1.55,
+      "phase": 139,
+      "initial_seconds": 1.13,
+      "student_fix_seconds": 1.37
     }
   },
   "browser_qa": true,
@@ -1301,7 +1326,8 @@
     "phase87_native8042_four_fake_users_two_articles_one_page_two_retained_aliases_actual_UI_lifecycle_private_draft_source_history_canonical_shadow_even_private_relative302_untrustedHost_query_omission_nonadmin403_zero_external_320to1440_completed_readonly_replay",
     "phase88_production_schema57_single_alias_actual_UI_lifecycle_no_republish_all7old_snapshots_unchanged8equal_on_independent_restore_11source11off11on_browsergroups_real_HB_false_to_true_sixhealthy",
     "phase89_native8043_four_fake_users_two_articles_three_main_versions_frozen_cancelled_schedule_old_tags_pub1_pub2_preserved_private_final_category_overlength_rejected_without_write_exact_filter_plainHTML_noindex_canonical_three_nonadmin403_320to1440_heading_bounds_completed_readonly_replay",
-    "phase93_native8045_four_synthetic_users_empty_CMS_explicit_author1pub_article3pub_link_removed_relinked_cancelled_schedule_private_drafts_visibility_fallback_actual_UI_initial_card_overflow_fixed_completed_readonly_replay_no_reset_three_rolesGETPOST403_widths320to1440_external0"
+    "phase93_native8045_four_synthetic_users_empty_CMS_explicit_author1pub_article3pub_link_removed_relinked_cancelled_schedule_private_drafts_visibility_fallback_actual_UI_initial_card_overflow_fixed_completed_readonly_replay_no_reset_three_rolesGETPOST403_widths320to1440_external0",
+    "phase139final_native8094_actual_personal_and_organization_pending_receipt_services_exact_private_SHA_headers_current_selected_org_wrong_org403_33whole_hashes_5audit_prefix_2legitimate_invoice_view_audits_11learning_22receipt_files_no_captured_funds_3scoped_mobile_fixes_pages_320to1440"
   ],
   "consultation_payments_complete": true,
   "consultation_package_quotas_complete": true,
@@ -1378,7 +1404,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase138_corrected_full_current_regression_validated_PR_pending_phase96_PR92_capacity_blocked",
+    "current_work": "phase138_PR134_merged_4b8f7ac_phase139_receipt_file_current_authorization_in_progress_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -4167,7 +4193,7 @@
       "live_acceptance": false
     }
   },
-  "current_full_php_suite_verified": true,
+  "current_full_php_suite_verified": false,
   "current_full_php_suite_production_acceptance_complete": false,
   "phase120_current_operational_report_authorization": {
     "complete": true,
@@ -7079,7 +7105,7 @@
   "coach_next_live_class_complete": true,
   "coach_next_live_class_production_acceptance_complete": false,
   "phase138_in_progress": {
-    "complete": false,
+    "complete": true,
     "base_merge": "488a57fb5dc308d789e3ac84fea332fe6a72107e",
     "scope": "complete current PHP suite after password boundaries, single-use phone proof schema68, coach review/class actions and shared student class card; exact discovery/source hashes and full SQLite before bounded PG; no live acceptance claim",
     "schema_migrations": 68,
@@ -7090,9 +7116,7 @@
     "latest_node_host_helper": "/tmp/kardorost-phase137-mobilefix-native-node-host.py",
     "preserved_native_fixture": "/tmp/kardorost-phase137-coach-class-browser.sqlite",
     "native_completed_readonly_helper": "tests/browser/coach-next-live-session.mjs",
-    "pending": [
-      "docs_PR_merge"
-    ],
+    "pending": [],
     "discovery": {
       "classes": 164,
       "cases": 2915,
@@ -7494,6 +7518,303 @@
       "only_old_known_PHP_ports8061_to8074_stopped_in_two_checked_groups": true,
       "all_archive_bytes_and_modes_verified_before_source_retirement_configs_and_logs_retained": true,
       "active_support_Chrome_and_current_8092_untouched": true
+    },
+    "merge": {
+      "pending": false,
+      "pr": 134,
+      "head": "2c328de86130c8a7cd0f9022deb1e8cdd7cc5715",
+      "sha": "4b8f7aca86bb892b531ff7f93f376018528358ce",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
+    }
+  },
+  "phase139_in_progress": {
+    "complete": true,
+    "base_merge": "4b8f7aca86bb892b531ff7f93f376018528358ce",
+    "scope": "reproduce and harden private receipt file current actor/owner/selected active organization manager authorization and prepared open stream; preserve existing historical and phone-verification policies; no receipt or monetary mutation",
+    "schema_migrations": 68,
+    "last_full_suite_baseline": 138,
+    "latest_pg_manifest": "/tmp/kardorost-phase138-native-postgres-manifest.json",
+    "PG_restore_reserve_MiB": 72,
+    "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+    "latest_node_host_helper": "/tmp/kardorost-phase138-native-node-host-retry.py",
+    "pending": [
+      "PR_merge"
+    ],
+    "red_reproduction": {
+      "tests": 26,
+      "passed": 8,
+      "failed": 18,
+      "assertions": 91,
+      "log": "/tmp/kardorost-phase139-sqlite-red.log",
+      "semantic_failures_only": true
+    },
+    "implementation": {
+      "current_actor_active_required": true,
+      "existing_phone_verification_policy_preserved": true,
+      "historical_receipt_statuses_preserved": true,
+      "organization_lock_order": [
+        "selected organization",
+        "invoice",
+        "actor",
+        "payment",
+        "receipt"
+      ],
+      "personal_and_admin_lock_order": [
+        "actor",
+        "payment",
+        "receipt"
+      ],
+      "current_payment_receipt_binding_rechecked": true,
+      "prepared_open_handle_no_callback_path_reopen": true,
+      "no_DB_query_in_stream_body_tested": true,
+      "no_database_IO_atomicity_or_recall_or_external_inplace_immutability_claim": true
+    },
+    "sqlite": {
+      "tests": 147,
+      "passed": 135,
+      "skipped": 12,
+      "assertions": 795,
+      "log": "/tmp/kardorost-phase139-final-sqlite-related.log"
+    },
+    "postgresql": {
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "assertions": 891,
+      "real_lock_races": 12,
+      "real_lock_race_assertions": 96,
+      "batches": 13,
+      "log": "/tmp/kardorost-phase139-final-pg-related-run.log",
+      "initial_two_teardown_failures_retained": true,
+      "final_all_cases_restarted": true
+    },
+    "runtime": {
+      "PG_manifest": "/tmp/kardorost-phase139-native-postgres-manifest.json",
+      "PG_files": 1870,
+      "PG_raw_bytes": 46257288,
+      "PG_archive_bytes": 1500040,
+      "PG_all_bytes_modes_verified_before_retirement": true,
+      "Node_host_entries": 8606,
+      "Node_original_entries": 8620,
+      "Node_proofs": [
+        "/tmp/kardorost-phase139-native-node-host-manifest.json",
+        "/tmp/kardorost-phase139-mobilefix-native-node-host-manifest.json",
+        "/tmp/kardorost-phase139-adminfix-native-node-host-manifest.json"
+      ],
+      "all_original_Node_bytes_retained": true,
+      "no_new_dependencies": true,
+      "completed_coach_fixture_archive": "/tmp/kardorost-phase139-completed-coach-browser-fixture-proof.json",
+      "initial_partial_receipt_fixture_archive": "/tmp/kardorost-phase139-initial-partial-receipt-browser-fixture-proof.json",
+      "archival_all_SHA_sizes_modes_before_canonical_retirement": true,
+      "stopped_only_known_own_PHP_ports": [
+        8092,
+        8093
+      ],
+      "active_support_Chrome_and_final_8094_untouched": true,
+      "git_repack_proof": "/tmp/kardorost-phase139-git-repack-proof.json"
+    },
+    "browser_in_progress": {
+      "final_fixture": "/tmp/kardorost-phase139final-receipt-browser.sqlite",
+      "final_config_private": "/tmp/kardorost-phase139final-browser-config.json",
+      "port": 8094,
+      "actual_receipt_service_submissions_per_fixture": 2,
+      "two_separate_fixtures_not_a_repeat_upload_into_completed_fixture": true,
+      "both_fixtures_pending_only_no_captured_funds": true,
+      "initial_fixture_student_login_rehashed_cost4_to12_due_to_server_configuration_mismatch": true,
+      "initial_full_user_hash_preservation_failed_not_claimed": true,
+      "final_server_matches_BCRYPT_ROUNDS4": true,
+      "initial_finance_student_320px_overflow_reproduced_and_scoped_fix": true,
+      "final_admin_receipt_caption_320px_overflow_reproduced_and_scoped_fix": true,
+      "final_browser_acceptance_pending": false
+    },
+    "browser": {
+      "result": "passed",
+      "port": 8094,
+      "log": "/tmp/kardorost-phase139final-acceptance-browser-positive.log",
+      "fixture": "/tmp/kardorost-phase139final-receipt-browser.sqlite",
+      "independent_whole_table_hashes": 33,
+      "initial_audit_prefix_count": 5,
+      "initial_audit_prefix_hash_verified": true,
+      "invoice_view_audits_total": 2,
+      "exactly_one_per_completed_page_visit": true,
+      "receipt_file_GET_no_audit": true,
+      "learning_files": 11,
+      "receipt_files": 22,
+      "pending_receipts": 2,
+      "pending_review_payments": 2,
+      "allocations": 0,
+      "captured_payments": 0,
+      "enrollment": "pending_payment",
+      "actual_receipt_services": 2,
+      "notifications": 1,
+      "attendance_rows": 0,
+      "private_public_paths_status": 403,
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "browser_timezone": "America/New_York",
+      "foreign_roles_and_wrong_selected_organization_status": 403,
+      "external_requests": 0,
+      "script_executed": false,
+      "screenshots_seen": 3,
+      "screenshots": [
+        "/tmp/kardorost-phase139final-acceptance-receipt-student-mobile.png",
+        "/tmp/kardorost-phase139final-acceptance-receipt-admin-mobile.png",
+        "/tmp/kardorost-phase139final-acceptance-receipt-organization-mobile.png"
+      ],
+      "first_student_and_admin_overflow_reproductions_and_logs_retained": true,
+      "full_audit_unchanged_and_no_page_write_not_claimed": true
+    },
+    "merge": {
+      "pending": true
+    }
+  },
+  "receipt_file_current_authorization_complete": true,
+  "phase139_private_receipt_current_authorization": {
+    "complete": true,
+    "base_merge": "4b8f7aca86bb892b531ff7f93f376018528358ce",
+    "scope": "reproduce and harden private receipt file current actor/owner/selected active organization manager authorization and prepared open stream; preserve existing historical and phone-verification policies; no receipt or monetary mutation",
+    "schema_migrations": 68,
+    "last_full_suite_baseline": 138,
+    "latest_pg_manifest": "/tmp/kardorost-phase138-native-postgres-manifest.json",
+    "PG_restore_reserve_MiB": 72,
+    "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+    "latest_node_host_helper": "/tmp/kardorost-phase138-native-node-host-retry.py",
+    "pending": [
+      "PR_merge"
+    ],
+    "red_reproduction": {
+      "tests": 26,
+      "passed": 8,
+      "failed": 18,
+      "assertions": 91,
+      "log": "/tmp/kardorost-phase139-sqlite-red.log",
+      "semantic_failures_only": true
+    },
+    "implementation": {
+      "current_actor_active_required": true,
+      "existing_phone_verification_policy_preserved": true,
+      "historical_receipt_statuses_preserved": true,
+      "organization_lock_order": [
+        "selected organization",
+        "invoice",
+        "actor",
+        "payment",
+        "receipt"
+      ],
+      "personal_and_admin_lock_order": [
+        "actor",
+        "payment",
+        "receipt"
+      ],
+      "current_payment_receipt_binding_rechecked": true,
+      "prepared_open_handle_no_callback_path_reopen": true,
+      "no_DB_query_in_stream_body_tested": true,
+      "no_database_IO_atomicity_or_recall_or_external_inplace_immutability_claim": true
+    },
+    "sqlite": {
+      "tests": 147,
+      "passed": 135,
+      "skipped": 12,
+      "assertions": 795,
+      "log": "/tmp/kardorost-phase139-final-sqlite-related.log"
+    },
+    "postgresql": {
+      "tests": 147,
+      "passed": 147,
+      "skipped": 0,
+      "assertions": 891,
+      "real_lock_races": 12,
+      "real_lock_race_assertions": 96,
+      "batches": 13,
+      "log": "/tmp/kardorost-phase139-final-pg-related-run.log",
+      "initial_two_teardown_failures_retained": true,
+      "final_all_cases_restarted": true
+    },
+    "runtime": {
+      "PG_manifest": "/tmp/kardorost-phase139-native-postgres-manifest.json",
+      "PG_files": 1870,
+      "PG_raw_bytes": 46257288,
+      "PG_archive_bytes": 1500040,
+      "PG_all_bytes_modes_verified_before_retirement": true,
+      "Node_host_entries": 8606,
+      "Node_original_entries": 8620,
+      "Node_proofs": [
+        "/tmp/kardorost-phase139-native-node-host-manifest.json",
+        "/tmp/kardorost-phase139-mobilefix-native-node-host-manifest.json",
+        "/tmp/kardorost-phase139-adminfix-native-node-host-manifest.json"
+      ],
+      "all_original_Node_bytes_retained": true,
+      "no_new_dependencies": true,
+      "completed_coach_fixture_archive": "/tmp/kardorost-phase139-completed-coach-browser-fixture-proof.json",
+      "initial_partial_receipt_fixture_archive": "/tmp/kardorost-phase139-initial-partial-receipt-browser-fixture-proof.json",
+      "archival_all_SHA_sizes_modes_before_canonical_retirement": true,
+      "stopped_only_known_own_PHP_ports": [
+        8092,
+        8093
+      ],
+      "active_support_Chrome_and_final_8094_untouched": true,
+      "git_repack_proof": "/tmp/kardorost-phase139-git-repack-proof.json"
+    },
+    "browser_in_progress": {
+      "final_fixture": "/tmp/kardorost-phase139final-receipt-browser.sqlite",
+      "final_config_private": "/tmp/kardorost-phase139final-browser-config.json",
+      "port": 8094,
+      "actual_receipt_service_submissions_per_fixture": 2,
+      "two_separate_fixtures_not_a_repeat_upload_into_completed_fixture": true,
+      "both_fixtures_pending_only_no_captured_funds": true,
+      "initial_fixture_student_login_rehashed_cost4_to12_due_to_server_configuration_mismatch": true,
+      "initial_full_user_hash_preservation_failed_not_claimed": true,
+      "final_server_matches_BCRYPT_ROUNDS4": true,
+      "initial_finance_student_320px_overflow_reproduced_and_scoped_fix": true,
+      "final_admin_receipt_caption_320px_overflow_reproduced_and_scoped_fix": true,
+      "final_browser_acceptance_pending": false
+    },
+    "browser": {
+      "result": "passed",
+      "port": 8094,
+      "log": "/tmp/kardorost-phase139final-acceptance-browser-positive.log",
+      "fixture": "/tmp/kardorost-phase139final-receipt-browser.sqlite",
+      "independent_whole_table_hashes": 33,
+      "initial_audit_prefix_count": 5,
+      "initial_audit_prefix_hash_verified": true,
+      "invoice_view_audits_total": 2,
+      "exactly_one_per_completed_page_visit": true,
+      "receipt_file_GET_no_audit": true,
+      "learning_files": 11,
+      "receipt_files": 22,
+      "pending_receipts": 2,
+      "pending_review_payments": 2,
+      "allocations": 0,
+      "captured_payments": 0,
+      "enrollment": "pending_payment",
+      "actual_receipt_services": 2,
+      "notifications": 1,
+      "attendance_rows": 0,
+      "private_public_paths_status": 403,
+      "widths": [
+        320,
+        390,
+        768,
+        1440
+      ],
+      "browser_timezone": "America/New_York",
+      "foreign_roles_and_wrong_selected_organization_status": 403,
+      "external_requests": 0,
+      "script_executed": false,
+      "screenshots_seen": 3,
+      "screenshots": [
+        "/tmp/kardorost-phase139final-acceptance-receipt-student-mobile.png",
+        "/tmp/kardorost-phase139final-acceptance-receipt-admin-mobile.png",
+        "/tmp/kardorost-phase139final-acceptance-receipt-organization-mobile.png"
+      ],
+      "first_student_and_admin_overflow_reproductions_and_logs_retained": true,
+      "full_audit_unchanged_and_no_page_write_not_claimed": true
     },
     "merge": {
       "pending": true
