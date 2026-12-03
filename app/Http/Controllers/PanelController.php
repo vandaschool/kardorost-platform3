@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\CoachNextConsultation;
+use App\Services\CoachNextLiveSession;
 use App\Services\CoachNextSubmissionReview;
 use App\Services\CourseCoachAssignments;
 use App\Services\LearningProgress;
@@ -82,7 +83,7 @@ class PanelController extends Controller
                 $appends = array_filter($filters, fn ($value, $key) => $value !== '' && ($key !== 'publication' || $value !== 'all'), ARRAY_FILTER_USE_BOTH);
                 $page = $query->orderByDesc('id')->paginate(20, ['id', 'title', 'stage', 'is_published'])->appends($appends);
 
-                return Inertia::render('Dashboard', ['role' => 'coach', 'next_submission_review' => app(CoachNextSubmissionReview::class)->preview($actor), 'next_consultation' => app(CoachNextConsultation::class)->preview($actor), 'enrollments' => [], 'courses' => $page->getCollection()->map(fn ($course) => $course->toArray())->all(), 'stats' => ['courses' => Course::where('coach_id', $actor->id)->count()], 'filters' => $filters,
+                return Inertia::render('Dashboard', ['role' => 'coach', 'next_session' => app(CoachNextLiveSession::class)->preview($actor), 'next_submission_review' => app(CoachNextSubmissionReview::class)->preview($actor), 'next_consultation' => app(CoachNextConsultation::class)->preview($actor), 'enrollments' => [], 'courses' => $page->getCollection()->map(fn ($course) => $course->toArray())->all(), 'stats' => ['courses' => Course::where('coach_id', $actor->id)->count()], 'filters' => $filters,
                     'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'first_page_url' => $page->url(1), 'prev_page_url' => $page->previousPageUrl(), 'next_page_url' => $page->nextPageUrl()]]);
             }, 3);
         }
