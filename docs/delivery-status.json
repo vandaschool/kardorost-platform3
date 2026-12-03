@@ -1,5 +1,5 @@
 {
-  "phase": "coach-next-live-class",
+  "phase": "full-current-php-regression",
   "completed": [
     "phone-verification",
     "password-login",
@@ -499,24 +499,24 @@
   ],
   "tests": {
     "postgresql": {
-      "tests": 2823,
-      "passed": 2823,
+      "tests": 2915,
+      "passed": 2915,
       "skipped": 0,
-      "assertions": 19775,
-      "phase": 133,
-      "batches": 224,
+      "assertions": 20552,
+      "phase": 138,
+      "batches": 313,
       "not_single_process": true
     },
     "sqlite": {
-      "tests": 2823,
-      "passed": 2141,
-      "skipped": 682,
-      "assertions": 15986,
-      "phase": 133
+      "tests": 2915,
+      "passed": 2226,
+      "skipped": 689,
+      "assertions": 16645,
+      "phase": 138
     },
     "javascript": {
       "passed": 6,
-      "phase": 137
+      "phase": 138
     },
     "production_build": true,
     "operational_javascript": {
@@ -547,7 +547,7 @@
       "probe_fixture_rows_rolled_back": true,
       "before_backup_and_after_restore_workers_stopped": true
     },
-    "full_php_suite_last_completed_phase": 133,
+    "full_php_suite_last_completed_phase": 138,
     "rich_content_related_sqlite": {
       "passed": 93,
       "assertions": 509
@@ -1378,7 +1378,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase137_coach_next_live_class_validated_PR_pending_phase96_PR92_capacity_blocked",
+    "current_work": "phase138_corrected_full_current_regression_validated_PR_pending_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -4167,7 +4167,7 @@
       "live_acceptance": false
     }
   },
-  "current_full_php_suite_verified": false,
+  "current_full_php_suite_verified": true,
   "current_full_php_suite_production_acceptance_complete": false,
   "phase120_current_operational_report_authorization": {
     "complete": true,
@@ -6763,7 +6763,7 @@
   "coach_next_submission_review_complete": true,
   "coach_next_submission_review_production_acceptance_complete": false,
   "phase137_in_progress": {
-    "complete": false,
+    "complete": true,
     "base_merge": "50ee40c311bf48279b1c2048d6f5867179c57975",
     "scope": "nearest published ongoing or future class in currently assigned coach courses, minimal metadata and internal selected teaching cohort/sessions anchor; reuse student class card without leaking provider URLs or creating attendance",
     "definition": "ends_at>=now and ends_at>=starts_at as existing student class preview; order starts_at/id; independent of filters/page, enrollment counts or course publication; published session required; no fake zero state",
@@ -6773,9 +6773,7 @@
     "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
     "latest_node_host_helper": "/tmp/kardorost-phase136-native-node-host.py",
     "current_full_suite_baseline": 133,
-    "pending": [
-      "docs_PR_merge"
-    ],
+    "pending": [],
     "implementation_complete": true,
     "validated_red": {
       "tests": 12,
@@ -7069,9 +7067,436 @@
       "native_database": "/tmp/kardorost-phase137-coach-class-browser.sqlite"
     },
     "merge": {
-      "pending": true
+      "pending": false,
+      "pr": 133,
+      "head": "becc39643caaa9160ba06d5c638b97755ab9ad9c",
+      "sha": "488a57fb5dc308d789e3ac84fea332fe6a72107e",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "coach_next_live_class_complete": true,
-  "coach_next_live_class_production_acceptance_complete": false
+  "coach_next_live_class_production_acceptance_complete": false,
+  "phase138_in_progress": {
+    "complete": false,
+    "base_merge": "488a57fb5dc308d789e3ac84fea332fe6a72107e",
+    "scope": "complete current PHP suite after password boundaries, single-use phone proof schema68, coach review/class actions and shared student class card; exact discovery/source hashes and full SQLite before bounded PG; no live acceptance claim",
+    "schema_migrations": 68,
+    "last_full_suite_baseline": 133,
+    "latest_pg_manifest": "/tmp/kardorost-phase138-native-postgres-manifest.json",
+    "PG_restore_reserve_MiB": 72,
+    "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+    "latest_node_host_helper": "/tmp/kardorost-phase137-mobilefix-native-node-host.py",
+    "preserved_native_fixture": "/tmp/kardorost-phase137-coach-class-browser.sqlite",
+    "native_completed_readonly_helper": "tests/browser/coach-next-live-session.mjs",
+    "pending": [
+      "docs_PR_merge"
+    ],
+    "discovery": {
+      "classes": 164,
+      "cases": 2915,
+      "code_hashes": 952,
+      "head": "488a57fb5dc308d789e3ac84fea332fe6a72107e",
+      "manifest": "/tmp/kardorost-phase138-validation-initial-source-manifest.json"
+    },
+    "SQLite_running_original_pid": 3181525,
+    "SQLite_progress": "/tmp/kardorost-phase138-sqlite-progress.json",
+    "SQLite_log": "/tmp/kardorost-phase138-full-sqlite-initial.log",
+    "SQLite_runner": "/tmp/kardorost-phase138-sqlite-full-runner.py",
+    "PG_plan": {
+      "path": "/tmp/kardorost-phase138-pg-suite-plan.json",
+      "batches": 313,
+      "max_DDL_cases": 4,
+      "cases": 2915
+    },
+    "PG_runner": "/tmp/kardorost-phase138-pg-suite-runner.py",
+    "PG_progress": "/tmp/kardorost-phase138-pg-suite-progress.json",
+    "PG_independent_verifier": "/tmp/kardorost-phase138-verify-full-coverage.py",
+    "full_PG_not_started_must_wait_for_successful_complete_SQLite": false,
+    "resource_archive_proof": "/tmp/kardorost-phase138-owned-browser-fixtures-proof.json",
+    "archived_owned_SQLite_files": 8,
+    "archived_raw_bytes": 10174464,
+    "archive_bytes": 44692,
+    "stopped_only_known_old_PHP_ports": [
+      8067,
+      8068,
+      8069,
+      8070,
+      8071,
+      8072,
+      8073,
+      8074
+    ],
+    "archive_all_bytes_modes_verified_before_canonical_retirement": true,
+    "archive_initial_child_exit_guard_failure": "first attempt stopped only old own ports8067/8068/8069 then child exited before argument-hash guard; no archive or DB file retirement then; source preserved; verified closed ports and remaining exact ten own PIDs, stopped child-first; all eight ports independently checked closed after verified archival",
+    "SQLite_complete": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 2915,
+      "passed": 2226,
+      "assertions": 16645,
+      "duration_ms": 387686,
+      "skipped": 689
+    },
+    "SQLite_source_hashes_unchanged": true,
+    "SQLite_coverage_proof": "/tmp/kardorost-phase138-full-sqlite-coverage-proof.json",
+    "full_PG_started_after_successful_SQLite": true,
+    "PG_current_status": "corrected_full_run_complete",
+    "PG_checkpoint_at_document_update": {
+      "next_batch": 141,
+      "total_batches": 313,
+      "tests": 871,
+      "passed": 871,
+      "skipped": 0,
+      "assertions": 5790
+    },
+    "PG_progress_is_authoritative_for_later_batches": "/tmp/kardorost-phase138-pg-suite-progress.json",
+    "PG_full_command_log": "/tmp/kardorost-phase138-pg-suite-run.log",
+    "native_before_full_PG": "/tmp/kardorost-phase138-native-before-full-PG.json",
+    "next_independent_candidate_after_merge_only": {
+      "scope": "receipt private file current authorization and prepared stream",
+      "status": "read_only_observation_not_implemented_or_reproduced",
+      "source": "app/Http/Controllers/ReceiptController.php::file currently checks request actor/selected organization then delegates lazy Storage download",
+      "constraints": "reproduce stale actor/owner/selected active organization manager changes first; preserve existing phone-verification and historical receipt policies; no financial mutation; audit lock order against BillingService and OrganizationBilling before code changes",
+      "observed_parent_order": "OrganizationBilling organization -> invoice -> optional actor -> payment -> receipt; BillingService cohort -> enrollment -> installment -> sorted actor/owner/coach users -> payment; avoid inverse resource/account locks",
+      "do_not_edit_application_or_tests_while_full138_source_is_frozen": true
+    },
+    "initial_PG_run_failed_preserved": {
+      "batch": 142,
+      "successful_cases_before_failed_batch": 871,
+      "class": "CoachProfilePhotoConcurrencyTest",
+      "cause": "test coordinator locked photo before users while real review/withdrawal lock users first; FK withdrawn_by created inverse dependency; actual production methods share canonical user-first order",
+      "failed_batch": {
+        "tests": 4,
+        "passed": 3,
+        "errors": 1,
+        "assertions": 13
+      },
+      "counted_as_complete_current_suite": false,
+      "progress": "/tmp/kardorost-phase138-pg-suite-progress.json",
+      "log": "/tmp/kardorost-phase138-pg-full-initial/142-CoachProfilePhotoConcurrencyTest.log"
+    },
+    "photo_test_only_fix": {
+      "file": "tests/Feature/CoachProfilePhotoConcurrencyTest.php",
+      "commit": "8c092f440719da410ee9873a0e4d28d3a0a7737e",
+      "real_withdrawal_and_sorted_account_locks": true,
+      "actual_backend_lock_wait_asserted": true,
+      "targeted_PG_passed": 10,
+      "assertions": 75,
+      "original_test_bytes_preserved": "/tmp/kardorost-phase138-photo-concurrency-original.php",
+      "application_schema_and_other_source_unchanged": true
+    },
+    "corrected_discovery": {
+      "classes": 164,
+      "cases": 2915,
+      "code_hashes": 952,
+      "head": "8c092f440719da410ee9873a0e4d28d3a0a7737e",
+      "manifest": "/tmp/kardorost-phase138-corrected-validation-initial-source-manifest.json"
+    },
+    "corrected_SQLite_running": "/tmp/kardorost-phase138-corrected-sqlite-progress.json",
+    "corrected_SQLite_log": "/tmp/kardorost-phase138-corrected-full-sqlite-initial.log",
+    "corrected_SQLite_runner": "/tmp/kardorost-phase138-corrected-sqlite-full-runner.py",
+    "corrected_PG_plan": {
+      "path": "/tmp/kardorost-phase138-corrected-pg-suite-plan.json",
+      "batches": 313,
+      "max_DDL_cases": 4,
+      "cases": 2915
+    },
+    "corrected_PG_runner": "/tmp/kardorost-phase138-corrected-pg-suite-runner.py",
+    "corrected_PG_progress": "/tmp/kardorost-phase138-corrected-pg-suite-progress.json",
+    "corrected_independent_verifier": "/tmp/kardorost-phase138-corrected-verify-full-coverage.py",
+    "no_mixed_initial_prefix_coverage_full_restart_after_test_change": true,
+    "owned_PG55432_currently_running_idle_after_targeted_test_and_maintenance": true,
+    "corrected_PG_must_wait_for_successful_corrected_SQLite": false,
+    "corrected_SQLite_original_pid": 3191834,
+    "native_after_initial_failed_PG": "/tmp/kardorost-phase138-native-after-initial-failed-PG.json",
+    "native_business_state_after_initial_failed_PG_exactly_matches_before": true,
+    "final_SQLite_and_PG_will_be_complete_fresh_runs_on_corrected_manifest_not_mixed_initial_prefix": true,
+    "corrected_SQLite_complete": {
+      "tool": "phpunit",
+      "result": "passed",
+      "tests": 2915,
+      "passed": 2226,
+      "assertions": 16645,
+      "duration_ms": 382198,
+      "skipped": 689
+    },
+    "corrected_SQLite_coverage_proof": "/tmp/kardorost-phase138-corrected-full-sqlite-coverage-proof.json",
+    "corrected_SQLite_source_hashes_unchanged": true,
+    "corrected_PG_started_only_after_successful_corrected_SQLite": true,
+    "corrected_PG_checkpoint_at_document_update": {
+      "status": "complete",
+      "next_batch": 313,
+      "total_batches": 313,
+      "tests": 2915,
+      "passed": 2915,
+      "skipped": 0,
+      "assertions": 20552
+    },
+    "corrected_PG_command_log": "/tmp/kardorost-phase138-corrected-pg-suite-run.log",
+    "corrected_PG_original_runner_pid": 3193574,
+    "corrected_PG_minimum_free_bytes_at_document_update": 82558976,
+    "resume_guard": "Inspect authoritative corrected progress and this exact PID before any rerun. The failed original run remains preserved and must not be resumed or counted toward corrected full coverage.",
+    "implementation_and_validation_complete": true
+  },
+  "phase138_full_current_regression": {
+    "complete": true,
+    "production_acceptance": false,
+    "base_merge": "488a57fb5dc308d789e3ac84fea332fe6a72107e",
+    "corrected_source_head": "8c092f440719da410ee9873a0e4d28d3a0a7737e",
+    "schema_migrations": 68,
+    "application_schema_and_dependencies_changed": false,
+    "only_test_harness_change": "tests/Feature/CoachProfilePhotoConcurrencyTest.php: canonical sorted accounts before photo, real owner withdrawal, actual child backend lock wait; legacy photo-first/FK coordinator could deadlock; no application defect or production fix claimed",
+    "initial_attempt": {
+      "SQLite": {
+        "passed": 2226,
+        "skipped": 689,
+        "assertions": 16645,
+        "seconds": 387.686
+      },
+      "PG_successful_cases_before_failed_batch": 871,
+      "failed_batch": 142,
+      "failed_class": "CoachProfilePhotoConcurrencyTest.php",
+      "failed_batch_tests": 4,
+      "failed_batch_passed": 3,
+      "failed_batch_errors": 1,
+      "cause": "photo-first coordinator and withdrawn_by FK conflict with application account-first review; observed deadlock, not counted as complete",
+      "old_source_and_logs_preserved": true,
+      "original_test_bytes": "/tmp/kardorost-phase138-photo-concurrency-original.php",
+      "old_manifest": "/tmp/kardorost-phase138-validation-initial-source-manifest.json",
+      "old_PG_progress": "/tmp/kardorost-phase138-pg-suite-progress.json",
+      "targeted_corrected_photo_PG": {
+        "passed": 10,
+        "assertions": 75
+      },
+      "both_full_runs_restarted_from_first_case_after_test_change_no_mixed_prefix": true
+    },
+    "validation": {
+      "classes": 164,
+      "cases": 2915,
+      "initial_corrected_code_hashes": 952,
+      "source_manifest": "/tmp/kardorost-phase138-corrected-validation-initial-source-manifest.json",
+      "SQLite": {
+        "tool": "phpunit",
+        "result": "passed",
+        "tests": 2915,
+        "passed": 2226,
+        "assertions": 16645,
+        "duration_ms": 382198,
+        "skipped": 689
+      },
+      "SQLite_seconds": 382.198,
+      "SQLite_one_process_current_corrected_source": true,
+      "SQLite_proof": "/tmp/kardorost-phase138-corrected-full-sqlite-coverage-proof.json",
+      "PG": {
+        "tests": 2915,
+        "passed": 2915,
+        "skipped": 0,
+        "assertions": 20552,
+        "total_batches": 313
+      },
+      "PG_max_DDL_cases": 4,
+      "PG_sum_batch_seconds": 1241.73,
+      "PG_minimum_free_after_maintenance": 78659584,
+      "PG_not_single_process": true,
+      "PG_proof": "/tmp/kardorost-phase138-corrected-full-pg-coverage-proof.json",
+      "PG_independent_verifier": "/tmp/kardorost-phase138-corrected-verify-full-coverage.py",
+      "all_current_case_ids_partitioned_exactly_once": true,
+      "all_actual_log_summaries_and_checkpoint_vacuum_sequences_independently_verified": true,
+      "all_corrected_initial_application_test_support_and_dependency_hashes_unchanged": true,
+      "no_untracked_source_outside_discovery": true,
+      "native_after_original_failed_and_corrected_full_PG_exactly_matches_before_without_login_or_mutation": true,
+      "native_post_full_PG_proof": "/tmp/kardorost-phase138-native-after-corrected-full-PG.json",
+      "native_readonly": {
+        "result": "passed",
+        "unpublished": true,
+        "independent_hashes": 34,
+        "private_files": 11,
+        "old_classes_preserved": 3,
+        "old_audits_preserved": 12,
+        "new_audits": 1,
+        "attendance_rows": 0,
+        "response_rows": 4,
+        "review_rows": 1,
+        "notifications": 3,
+        "readonly": true,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "coach_metadata_fields": 9,
+        "student_metadata_fields": 10,
+        "actual_class_unpublish_this_run": false,
+        "actual_coach_Link_and_selected_cohort_checked_this_run": false,
+        "student_internal_Link_regression": true,
+        "other_coach_only_own_class": true,
+        "zero_coach_no_sample": true,
+        "foreign_roles403": 3,
+        "tehran_dates_in_new_york_browser": true,
+        "script_rendered_as_text": true
+      },
+      "screenshots_inspected": 2,
+      "native_no_repeated_class_review_or_audit_mutation": true,
+      "pint": true,
+      "PHP_syntax_files": 1,
+      "diff_check": true,
+      "dates": 6,
+      "build_seconds": 1.7
+    },
+    "resources": {
+      "PG_restore_base": 137,
+      "PG_restore_reserve_MiB": 72,
+      "PG_wal_segment_MiB": 1,
+      "PG_start_options": "max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+      "PG_final_files": 1859,
+      "PG_final_raw_bytes": 45910999,
+      "PG_archive_bytes": 1488728,
+      "all_PG_bytes_sizes_modes_verified_before_canonical_retirement": true,
+      "PG_independent_verify_passed": true,
+      "only_owned_PG55432_stopped": true,
+      "Node_initial_space_guard_failed_before_extraction_at_free122441728_required125288448": true,
+      "Node_known_own_cache_preserved": "/workspace/work/phase138-second-pre-build-prettier-cache",
+      "Node_host_entries": 8606,
+      "Node_all_original_entries_verified": 8620,
+      "Node_original_archive_modes_bytes_links_and_lock_preserved": true,
+      "Node_only_7_musl_and_7_unused_UMD_CJS_debug_maps_omitted_from_host_original_bytes_retained": true,
+      "Node_full_install_not_claimed": true,
+      "Node_host_proof": "/tmp/kardorost-phase138-native-node-host-manifest.json",
+      "archived_old_owned_browser_fixtures_first": {
+        "result": "passed",
+        "previous_attempt_stopped_only_8067_8068_8069_before_child_exit_race_guard_no_archive_or_file_retirement_then": true,
+        "correction": "Verified three ports closed and remaining ten exact own PHP PIDs before child-first stop; no unknown listener stopped",
+        "files": {
+          "kardorost-phase118-repeat-browser.sqlite": {
+            "path": "/tmp/kardorost-phase118-repeat-browser.sqlite",
+            "bytes": 1298432,
+            "mode": 384,
+            "sha256": "9482b720dacf00a8d2802cd6c696ad801f4bb5136feed857424fcac538095be4"
+          },
+          "kardorost-phase120-operational-report-browser.sqlite": {
+            "path": "/tmp/kardorost-phase120-operational-report-browser.sqlite",
+            "bytes": 1282048,
+            "mode": 384,
+            "sha256": "951b9c0e91c0d8557fd839ffffd49b1189d126091c97b1b727eea5195f3e93a8"
+          },
+          "kardorost-phase121-admin-users-browser.sqlite": {
+            "path": "/tmp/kardorost-phase121-admin-users-browser.sqlite",
+            "bytes": 1273856,
+            "mode": 384,
+            "sha256": "8e84d7cafa44adef7155e158d573dec478c20cf335189ae7608860571e60fb8e"
+          },
+          "kardorost-phase122-next-session-browser.sqlite": {
+            "path": "/tmp/kardorost-phase122-next-session-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "88f790aa579292eca32d87e15653154975760472b42b6ef6dc753fa565b85cdc"
+          },
+          "kardorost-phase123-assignment-deadline-browser.sqlite": {
+            "path": "/tmp/kardorost-phase123-assignment-deadline-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "0d0b6df4204c9986a46611e89bbda57c2f0b9d5fbd7ce3ccbb347350dcee5c5d"
+          },
+          "kardorost-phase124-submission-browser.sqlite": {
+            "path": "/tmp/kardorost-phase124-submission-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "b8e5e4063345378b1e23d38dbf5cd8e291e1701e3e1ea2cd165c9f716783286d"
+          },
+          "kardorost-phase124final-submission-browser.sqlite": {
+            "path": "/tmp/kardorost-phase124final-submission-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "916b4eb4722fb79fde2125bf34faa226bb0c4a78fe6b145ed2017d7cef7738df"
+          },
+          "kardorost-phase125-review-browser.sqlite": {
+            "path": "/tmp/kardorost-phase125-review-browser.sqlite",
+            "bytes": 1273856,
+            "mode": 384,
+            "sha256": "72c11c9179a149f0d34ddd2c6d92d7fc77c6ca57d96c3323a8b968a74b0233a3"
+          }
+        },
+        "archive": "/tmp/kardorost-phase138-owned-browser-fixtures.tar.xz",
+        "archive_sha256": "44f84e96e8b7426f07603f937b27e92eb22916e1d904f94fbeb2d807fc7e3b03",
+        "archive_bytes": 44692,
+        "only_stopped_owned_ports": [
+          8067,
+          8068,
+          8069,
+          8070,
+          8071,
+          8072,
+          8073,
+          8074
+        ],
+        "all_bytes_sizes_modes_verified_before_source_retirement": true,
+        "restore": "Extract only listed members to their original /tmp paths, preserve modes, verify SHA before restarting the explicitly owned port; configs and logs are retained; active support Chrome is untouched"
+      },
+      "archived_old_owned_browser_fixtures_additional": {
+        "result": "passed",
+        "child_first_stop_and_process_exit_race_guard": true,
+        "files": {
+          "kardorost-phase112-admin-directory-browser.sqlite": {
+            "path": "/tmp/kardorost-phase112-admin-directory-browser.sqlite",
+            "bytes": 1282048,
+            "mode": 384,
+            "sha256": "8f2cf65404a51b0086085bc7f2357aae19d1cbbf0bea3cb23d4bdf917f09a4b3"
+          },
+          "kardorost-phase113-student-home-browser.sqlite": {
+            "path": "/tmp/kardorost-phase113-student-home-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "723f45cd5e538500ce3a5ad0d81a945fc1377843f7f3e949084fa20d20797ef6"
+          },
+          "kardorost-phase114-student-learning-browser.sqlite": {
+            "path": "/tmp/kardorost-phase114-student-learning-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "084d21393273773be735f237f51e696bc0e9bb8b528e68298ad450c11dec884a"
+          },
+          "kardorost-phase115-coach-directory-browser.sqlite": {
+            "path": "/tmp/kardorost-phase115-coach-directory-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "d4931951838aecc68ab0f44a5b581c5d19ec44b3ed8966174a5d392907fd1e03"
+          },
+          "kardorost-phase116-member-directory-browser.sqlite": {
+            "path": "/tmp/kardorost-phase116-member-directory-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "339c590d6d7cd8d3bab42430e1c45f57df283f2c356d5991d5dc5f2f7d0d831f"
+          },
+          "kardorost-phase117-member-directory-browser.sqlite": {
+            "path": "/tmp/kardorost-phase117-member-directory-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "6a9bfb02cbd10692c161add3ce5ecd1a257e4a9f41aec67b07ec4f43b322b943"
+          }
+        },
+        "archive": "/tmp/kardorost-phase138-additional-owned-browser-fixtures.tar.xz",
+        "archive_sha256": "96d82fd9a27cd49b646d99111f045aef55c228fb360ccf98d73f90d51e197f3e",
+        "archive_bytes": 42740,
+        "only_stopped_owned_ports": [
+          8061,
+          8062,
+          8063,
+          8064,
+          8065,
+          8066
+        ],
+        "all_bytes_sizes_modes_verified_before_source_retirement": true,
+        "restore": "Extract only listed members to their original /tmp paths, preserve modes, verify SHA before restarting the explicitly owned port; configs and logs are retained; active support Chrome is untouched"
+      },
+      "only_old_known_PHP_ports8061_to8074_stopped_in_two_checked_groups": true,
+      "all_archive_bytes_and_modes_verified_before_source_retirement_configs_and_logs_retained": true,
+      "active_support_Chrome_and_current_8092_untouched": true
+    },
+    "merge": {
+      "pending": true
+    }
+  }
 }
