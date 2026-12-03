@@ -2,15 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\SubmissionController;
+use App\Models\Assignment;
+use App\Models\AuditEvent;
+use App\Models\Cohort;
 use App\Models\Consultation;
 use App\Models\ConsultationSlot;
 use App\Models\Course;
 use App\Models\CourseCoachState;
+use App\Models\Enrollment;
 use App\Models\Role;
+use App\Models\Submission;
 use App\Models\User;
 use App\Services\ConsultationService;
 use App\Services\CourseCoachAssignments;
+use App\Services\LearningAccess;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
@@ -26,6 +34,8 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
 
     private Consultation $consultation;
 
+    private Submission $submission;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,13 +47,17 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
         $this->course = Course::factory()->create(['coach_id' => $this->coach->id]);
         $student = User::factory()->create();
         $student->roles()->attach(Role::where('key', 'student')->value('id'));
+        $cohort = Cohort::factory()->create(['course_id' => $this->course->id]);
+        $enrollment = Enrollment::factory()->create(['user_id' => $student->id, 'course_id' => $this->course->id, 'cohort_id' => $cohort->id]);
+        $assignment = Assignment::factory()->create(['cohort_id' => $cohort->id]);
+        $this->submission = Submission::factory()->create(['enrollment_id' => $enrollment->id, 'assignment_id' => $assignment->id]);
         $this->consultation = app(ConsultationService::class)->book($student, ConsultationSlot::factory()->create(['coach_id' => $this->coach->id]), 'SOFTWARE-ONLY-COACH-HOME-130');
     }
 
     private function snapshot(): array
     {
         $out = [];
-        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'consultation_slots', 'consultations', 'consultation_requests', 'consultation_grants', 'consultation_grant_uses', 'package_purchases', 'notifications', 'enrollments', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress'] as $table) {
+        foreach (['users', 'role_user', 'courses', 'cohorts', 'organizations', 'organization_user', 'course_coach_states', 'course_creation_requests', 'organization_creation_requests', 'audit_events', 'consultation_slots', 'consultations', 'consultation_requests', 'consultation_grants', 'consultation_grant_uses', 'package_purchases', 'notifications', 'enrollments', 'installments', 'payments', 'payment_allocations', 'organization_licenses', 'organization_seats', 'lesson_progress', 'assignments', 'submissions', 'submission_reviews'] as $table) {
             $rows = DB::table($table)->get()->map(fn ($row) => json_encode($row, JSON_THROW_ON_ERROR))->all();
             sort($rows);
             $out[$table] = hash('sha256', json_encode($rows, JSON_THROW_ON_ERROR));
@@ -55,7 +69,7 @@ class CoachCourseCurrentAuthorizationConcurrencyTest extends TestCase
     private function process(): Process
     {
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/coach','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'coach')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'courses'=>$data['props']['courses'],'total'=>$data['props']['pagination']['total'],'next_consultation'=>$data['props']['next_consultation']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();$actor=\App\Models\User::findOrFail((int)$argv[1]);$actor->load('roles');$request=\Illuminate\Http\Request::create('/coach','GET');$request->headers->set('X-Inertia','true');$app->instance('request',$request);$app->make('url')->setRequest($request);$request->setUserResolver(fn()=>$actor);echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$waiting=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$waiting){if(!$waiting&&str_contains($sql,'"users"')&&str_contains($sql,'for share')){$waiting=true;echo "WAIT\n";flush();}});try{$result=app(\App\Http\Controllers\PanelController::class)->dashboard($request,'coach')->toResponse($request);$data=json_decode($result->getContent(),true,flags:JSON_THROW_ON_ERROR);echo 'OK:'.json_encode(['stats'=>$data['props']['stats'],'courses'=>$data['props']['courses'],'total'=>$data['props']['pagination']['total'],'next_consultation'=>$data['props']['next_consultation'],'next_submission_review'=>$data['props']['next_submission_review']],JSON_THROW_ON_ERROR);}catch(\Symfony\Component\HttpKernel\Exception\HttpException $error){echo 'HTTP:'.$error->getStatusCode();}
 CODE;
 
         return new Process([PHP_BINARY, '-r', $code, (string) $this->coach->id], base_path(), null, null, 20);
@@ -146,7 +160,8 @@ CODE;
         $data = json_decode(substr($out, 3), true);
         $this->assertSame($this->consultation->id, $data['next_consultation']['id']);
         $this->assertCount(7, $data['next_consultation']);
-        unset($data['next_consultation']);
+        $this->assertNull($data['next_submission_review']);
+        unset($data['next_consultation'], $data['next_submission_review']);
         $this->assertSame(['stats' => ['courses' => 0], 'courses' => [], 'total' => 0], $data);
         $this->assertSame($other->id, $this->course->fresh()->coach_id);
         $this->assertSame(1, CourseCoachState::sole()->revision);
@@ -172,9 +187,50 @@ CODE;
         $out = $this->processOutput($process);
         $this->assertStringStartsWith('OK:', $out);
         $data = json_decode(substr($out, 3), true);
+        $this->assertSame($this->submission->id, $data['next_submission_review']['id']);
+        $this->assertCount(8, $data['next_submission_review']);
         $this->assertNull($data['next_consultation']);
         $this->assertSame(1, $data['stats']['courses']);
         $this->assertSame($this->course->id, $data['courses'][0]['id']);
+        $this->assertSame($before, $this->snapshot());
+    }
+
+    public function test_waiting_coach_home_hides_a_real_reviewed_submission_without_repeating_the_review(): void
+    {
+        $process = $this->process();
+        $submission = $this->submission;
+        $enrollment = $submission->enrollment;
+        $assignment = $submission->assignment;
+        DB::beginTransaction();
+        try {
+            Course::whereKey($this->course->id)->sharedLock()->firstOrFail();
+            Cohort::whereKey($assignment->cohort_id)->sharedLock()->firstOrFail();
+            Enrollment::whereKey($enrollment->id)->lockForUpdate()->firstOrFail();
+            Assignment::whereKey($assignment->id)->lockForUpdate()->firstOrFail();
+            Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
+            User::whereKey($this->coach->id)->lockForUpdate()->firstOrFail();
+            $this->waitOnAccount($process);
+            $request = Request::create('/submissions/'.$submission->id.'/review', 'PATCH', ['status' => 'reviewed', 'score' => 0, 'feedback' => 'SOFTWARE-ONLY-REVIEW136', 'expected_review_version' => 0]);
+            $request->setUserResolver(fn () => $this->coach);
+            $request->setLaravelSession(app('session.store'));
+            app(SubmissionController::class)->review($request, $submission, app(LearningAccess::class));
+            $before = $this->snapshot();
+            DB::commit();
+        } finally {
+            if (DB::transactionLevel()) {
+                DB::rollBack();
+            }
+        }
+        $out = $this->processOutput($process);
+        $this->assertStringStartsWith('OK:', $out);
+        $data = json_decode(substr($out, 3), true);
+        $this->assertNull($data['next_submission_review']);
+        $this->assertSame($this->consultation->id, $data['next_consultation']['id']);
+        $this->assertSame(0, $submission->fresh()->score);
+        $this->assertSame('reviewed', $submission->fresh()->status);
+        $this->assertSame(1, $submission->fresh()->review_version);
+        $this->assertDatabaseCount('submission_reviews', 1);
+        $this->assertSame(1, AuditEvent::where('action', 'assignment.reviewed')->count());
         $this->assertSame($before, $this->snapshot());
     }
 

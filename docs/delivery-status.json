@@ -1,5 +1,5 @@
 {
-  "phase": "single-use-verified-phone-completion",
+  "phase": "coach-next-submission-review",
   "completed": [
     "phone-verification",
     "password-login",
@@ -516,7 +516,7 @@
     },
     "javascript": {
       "passed": 6,
-      "phase": 135
+      "phase": 136
     },
     "production_build": true,
     "operational_javascript": {
@@ -1378,7 +1378,7 @@
   "continuous_delivery": {
     "requested": true,
     "mode": "continue_after_each_verified_merge_without_user_prompt",
-    "current_work": "phase135_single_use_verified_phone_completion_validated_PR_pending_phase96_PR92_capacity_blocked",
+    "current_work": "phase136_coach_next_submission_review_validated_PR_pending_phase96_PR92_capacity_blocked",
     "next_groups": [
       "finish_phase96_series_container_acceptance_after_safe_capacity_resolution_no_duplicate_cleanup_permission_requests",
       "career_and_assessment_extensions_without_invented_instruments",
@@ -6348,7 +6348,7 @@
   "password_input_boundaries_complete": true,
   "password_input_boundaries_production_acceptance_complete": false,
   "phase135_in_progress": {
-    "complete": false,
+    "complete": true,
     "base_merge": "a44da06aee9b827a1071f22370a522b4f5f536c5",
     "scope": "test_and_bind_single_use_verified_OTP_challenge_to_account_registration_or_reset_finalization",
     "full_suite_baseline": 133,
@@ -6357,9 +6357,7 @@
     "PG_restore_reserve_MiB": 72,
     "latest_complete_node_manifest": "/tmp/kardorost-phase119-native-node-manifest.json",
     "Node_host_omits_only_7_musl_entries_and_7_unused_UMD_CJS_debug_maps_all_original_bytes_preserved": true,
-    "pending": [
-      "docs_PR_merge"
-    ],
+    "pending": [],
     "implementation_and_validation_complete": true
   },
   "phase135_verified_phone_completion": {
@@ -6539,9 +6537,225 @@
       "private_runtime_config_and_software_OTP_log_not_committed": true
     },
     "merge": {
-      "pending": true
+      "pending": false,
+      "pr": 131,
+      "head": "1ff2e7d44dd24d1286b253af64e83c59f4da4752",
+      "sha": "094146fe0b00f92096d5aceaf5ca523fa04f1381",
+      "merge_state": "CLEAN",
+      "status_contexts": 0,
+      "live_acceptance": false
     }
   },
   "verified_phone_single_use_completion_complete": true,
-  "verified_phone_single_use_completion_production_acceptance_complete": false
+  "verified_phone_single_use_completion_production_acceptance_complete": false,
+  "phase136_in_progress": {
+    "complete": false,
+    "base_merge": "094146fe0b00f92096d5aceaf5ca523fa04f1381",
+    "scope": "oldest_latest_submitted_assignment_response_preview_on_current_coach_home_and_internal_teaching_assignment_anchor",
+    "definition": "only current assigned courses, active enrollment, matching assignment/cohort/course chain, latest version with submitted status; oldest created_at/id; minimal metadata, no response/file/grade/feedback; independent of course filters; closed/draft assignment and unpublished course do not revoke existing coach review rights",
+    "pending": [
+      "docs_PR_merge"
+    ],
+    "latest_pg_manifest": "/tmp/kardorost-phase136-native-postgres-manifest.json",
+    "PG_restore_reserve_MiB": 72,
+    "PG_start_options": "segment1MiB max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+    "latest_node_host_helper": "/tmp/kardorost-phase135-native-node-host-retry.py",
+    "current_full_suite_baseline": 133,
+    "implementation_and_validation_complete": true
+  },
+  "phase136_coach_next_submission_review": {
+    "complete": true,
+    "production_acceptance": false,
+    "base_merge": "094146fe0b00f92096d5aceaf5ca523fa04f1381",
+    "schema_migrations": 68,
+    "definition": {
+      "eligible": "current coach assignment, active enrollment, matching course/cohort/assignment/enrollment chain, latest version with submitted status",
+      "order": [
+        "submission_created_at_ASC",
+        "submission_id_ASC"
+      ],
+      "metadata_fields": 8,
+      "response_feedback_score_and_file_not_in_home": true,
+      "independent_of_course_directory_filters_and_pages": true,
+      "closed_draft_unreleased_assignment_and_unpublished_course_do_not_revoke_existing_review_right": true,
+      "inactive_student_existing_review_right_preserved": true,
+      "fresh_coach_account_shared_lock_retained": true,
+      "internal_link": "selected teaching course/cohort, assignments tab and submission anchor",
+      "no_fabricated_zero_state": true
+    },
+    "validation": {
+      "valid_red": {
+        "tests": 15,
+        "passed": 3,
+        "failed": 12,
+        "assertions": 94
+      },
+      "SQLite_related": {
+        "passed": 84,
+        "assertions": 752
+      },
+      "PG_related": {
+        "passed": 84,
+        "assertions": 752
+      },
+      "PG_actual_races": {
+        "passed": 6,
+        "assertions": 55,
+        "existing_five_extended": true,
+        "new_real_zero_score_review_case": 1,
+        "actual_backend_lock_wait_observed": true
+      },
+      "PG_distinct": {
+        "passed": 90,
+        "assertions": 807
+      },
+      "native_fixture": {
+        "result": "passed",
+        "synthetic_users": 7,
+        "actual_free_enrollments": 2,
+        "actual_submission_stores": 4,
+        "actual_initial_revision_request": 1,
+        "actual_free_consultation": 1,
+        "initial_audits": 9,
+        "initial_notifications": 3,
+        "independent_hashes": 32,
+        "private_files": 11
+      },
+      "native_browser": {
+        "result": "passed",
+        "reviewed": true,
+        "independent_hashes": 32,
+        "private_files": 11,
+        "old_responses_preserved": 4,
+        "old_reviews_preserved": 1,
+        "old_audits_preserved": 9,
+        "old_notifications_preserved": 3,
+        "new_audits": 1,
+        "new_reviews": 1,
+        "new_notifications": 1,
+        "readonly": false,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "metadata_fields": 8,
+        "actual_review_this_run": true,
+        "actual_internal_Link_and_selected_cohort_checked_this_run": true,
+        "other_coach_only_own_response": true,
+        "zero_coach_no_sample": true,
+        "foreign_roles403": 3,
+        "tehran_dates_in_new_york_browser": true,
+        "script_rendered_as_text": true
+      },
+      "native_completed_readonly": {
+        "result": "passed",
+        "reviewed": true,
+        "independent_hashes": 32,
+        "private_files": 11,
+        "old_responses_preserved": 4,
+        "old_reviews_preserved": 1,
+        "old_audits_preserved": 9,
+        "old_notifications_preserved": 3,
+        "new_audits": 1,
+        "new_reviews": 1,
+        "new_notifications": 1,
+        "readonly": true,
+        "widths": [
+          320,
+          390,
+          768,
+          1440
+        ],
+        "external_requests": 0,
+        "metadata_fields": 8,
+        "actual_review_this_run": false,
+        "actual_internal_Link_and_selected_cohort_checked_this_run": false,
+        "other_coach_only_own_response": true,
+        "zero_coach_no_sample": true,
+        "foreign_roles403": 3,
+        "tehran_dates_in_new_york_browser": true,
+        "script_rendered_as_text": true
+      },
+      "screenshots_inspected": 3,
+      "pint": true,
+      "PHP_syntax_files": 5,
+      "browser_syntax": true,
+      "prettier_UI_and_browser": true,
+      "diff_check": true,
+      "dates": 6,
+      "initial_build_seconds": 1.48,
+      "accepted_build_seconds": 1.56,
+      "current_full_suite_claimed": false,
+      "last_full_suite_phase": 133,
+      "initial_partial_fixture_preserved": "initial mutable Carbon supplied to strictly typed CarbonImmutable consultation fixture method; failed after 4 real software submission stores and 1 initial revision request; source/log/SQLite preserved and never reset; no final config existed; independent fresh phase136final fixture corrected date type and passed; PHP script exit zero alone was not treated as fixture success"
+    },
+    "resources": {
+      "PG_restore_base": 135,
+      "PG_restore_reserve_MiB": 72,
+      "PG_wal_segment_MiB": 1,
+      "PG_start_options": "max_wal_size8MB min_wal_size2MB checkpoint_timeout30s",
+      "PG_final_files": 1851,
+      "PG_final_raw_bytes": 45498676,
+      "PG_archive_bytes": 1508600,
+      "all_PG_bytes_sizes_modes_verified_before_source_retirement": true,
+      "PG_independent_verify_passed": true,
+      "Node_host_entries": 8606,
+      "Node_all_original_archive_entries_verified": 8620,
+      "Node_original_bytes_modes_links_and_package_lock_preserved": true,
+      "Node_full_install_not_claimed": true,
+      "Node_only_7_musl_entries_and_7_UMD_CJS_debug_maps_omitted_from_host": true,
+      "Node_proof": "/tmp/kardorost-phase136-native-node-host-manifest.json",
+      "completed_browser_fixtures": {
+        "result": "passed",
+        "files": {
+          "kardorost-phase129-next-consultation-browser.sqlite": {
+            "path": "/tmp/kardorost-phase129-next-consultation-browser.sqlite",
+            "bytes": 1290240,
+            "mode": 384,
+            "sha256": "5b4ae509cc578319dcbcdd66d6ab81ca30a05006fa215da2b17ae37d3e801d2b"
+          },
+          "kardorost-phase130-coach-next-consultation-browser.sqlite": {
+            "path": "/tmp/kardorost-phase130-coach-next-consultation-browser.sqlite",
+            "bytes": 1286144,
+            "mode": 384,
+            "sha256": "3096ac9ae0f93c30afbb9e2ee064f4efb5b6451e42bf53bb522d54156d988bef"
+          },
+          "kardorost-phase131-admin-home-browser.sqlite": {
+            "path": "/tmp/kardorost-phase131-admin-home-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "1914cc335a50870ba984d4722e9e5cc08491337085ed08a574bffbf6127d39f1"
+          },
+          "kardorost-phase135-auth-browser.sqlite": {
+            "path": "/tmp/kardorost-phase135-auth-browser.sqlite",
+            "bytes": 1261568,
+            "mode": 384,
+            "sha256": "3054151eb1f1223ba92f441c12363d05f29edb9f6b1af92f6900a079abedbdb4"
+          }
+        },
+        "archive": "/tmp/kardorost-phase136-completed-browser-fixtures.tar.xz",
+        "archive_sha256": "28a1e8a581167ed21a6c0100187fd3700848903b9e1070deb97cc9117aa47be0",
+        "archive_bytes": 31892,
+        "only_stopped_owned_ports": [
+          8077,
+          8078,
+          8079,
+          8090
+        ],
+        "all_bytes_sizes_modes_verified_before_source_retirement": true,
+        "restore": "Extract only listed members to their original /tmp paths, preserve modes, verify SHA before restarting the explicitly owned port; configs and logs are retained; active support Chrome is untouched"
+      },
+      "browser_port": 8091,
+      "native_final_database": "/tmp/kardorost-phase136final-coach-review-browser.sqlite",
+      "failed_partial_database_preserved": "/tmp/kardorost-phase136-coach-review-browser.sqlite"
+    },
+    "merge": {
+      "pending": true
+    }
+  },
+  "coach_next_submission_review_complete": true,
+  "coach_next_submission_review_production_acceptance_complete": false
 }
