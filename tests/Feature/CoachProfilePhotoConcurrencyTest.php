@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditEvent;
 use App\Models\CoachProfile;
 use App\Models\CoachProfilePhoto;
 use App\Models\Role;
@@ -89,7 +90,7 @@ class CoachProfilePhotoConcurrencyTest extends TestCase
     private function process(string $action, string $barrier, ?CoachProfilePhoto $photo = null, ?CoachProfile $profile = null, ?string $key = null): Process
     {
         $code = <<<'CODE'
-require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();config(['filesystems.disks.learning.root'=>$argv[4]]);$owner=\App\Models\User::findOrFail((int)$argv[1]);$admin=\App\Models\User::findOrFail((int)$argv[2]);$photo=$argv[3]?\App\Models\CoachProfilePhoto::findOrFail((int)$argv[3]):null;$profile=$argv[8]?\App\Models\CoachProfile::findOrFail((int)$argv[8]):null;$action=$argv[6];$barrier=$argv[7];$checked=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$checked,$barrier){if(!$checked&&str_contains($sql,'"'.$barrier.'"')&&(str_contains($sql,'for update')||str_contains($sql,'for share'))){$checked=true;echo "CHECKED\n";flush();}});try{$service=app(\App\Services\CoachProfilePhotos::class);if($action==='upload'){$p=$service->upload($owner,['title'=>'Software-only79','consent'=>true,'request_key'=>$argv[9]],new \Illuminate\Http\UploadedFile($argv[5],'software-photo79.png',null,null,true));echo 'UPLOADED:'.$p->id;}elseif($action==='withdraw'||$action==='admin_withdraw'){$service->withdraw($action==='withdraw'?$owner:$admin,$photo,1,$action==='withdraw'?null:'Software review79');echo 'WITHDRAWN';}elseif($action==='review'){app(\App\Services\CoachProfiles::class)->review($admin,$profile,2,'publish',null);echo 'PUBLISHED';}else{$prepared=$service->publicFile($profile->slug,$photo->public_key,$service->metadata($photo)['sha256']);fclose($prepared['stream']);echo 'PUBLIC';}}catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){echo 'HTTP:'.$e->getStatusCode();}catch(\Illuminate\Validation\ValidationException){echo 'INVALID';}
+require 'vendor/autoload.php';$app=require 'bootstrap/app.php';$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();config(['filesystems.disks.learning.root'=>$argv[4]]);$owner=\App\Models\User::findOrFail((int)$argv[1]);$admin=\App\Models\User::findOrFail((int)$argv[2]);$photo=$argv[3]?\App\Models\CoachProfilePhoto::findOrFail((int)$argv[3]):null;$profile=$argv[8]?\App\Models\CoachProfile::findOrFail((int)$argv[8]):null;$action=$argv[6];$barrier=$argv[7];echo 'BACKEND:'.(int)\Illuminate\Support\Facades\DB::selectOne('select pg_backend_pid() as id')->id."\n";flush();$checked=false;\Illuminate\Support\Facades\DB::connection()->beforeExecuting(function($sql)use(&$checked,$barrier){if(!$checked&&str_contains($sql,'"'.$barrier.'"')&&(str_contains($sql,'for update')||str_contains($sql,'for share'))){$checked=true;echo "CHECKED\n";flush();}});try{$service=app(\App\Services\CoachProfilePhotos::class);if($action==='upload'){$p=$service->upload($owner,['title'=>'Software-only79','consent'=>true,'request_key'=>$argv[9]],new \Illuminate\Http\UploadedFile($argv[5],'software-photo79.png',null,null,true));echo 'UPLOADED:'.$p->id;}elseif($action==='withdraw'||$action==='admin_withdraw'){$service->withdraw($action==='withdraw'?$owner:$admin,$photo,1,$action==='withdraw'?null:'Software review79');echo 'WITHDRAWN';}elseif($action==='review'){app(\App\Services\CoachProfiles::class)->review($admin,$profile,2,'publish',null);echo 'PUBLISHED';}else{$prepared=$service->publicFile($profile->slug,$photo->public_key,$service->metadata($photo)['sha256']);fclose($prepared['stream']);echo 'PUBLIC';}}catch(\Symfony\Component\HttpKernel\Exception\HttpException $e){echo 'HTTP:'.$e->getStatusCode();}catch(\Illuminate\Validation\ValidationException){echo 'INVALID';}
 CODE;
 
         return new Process([PHP_BINARY, '-r', $code, (string) $this->owner->id, (string) $this->admin->id, (string) ($photo?->id ?? ''), Storage::disk('learning')->path(''), $this->file->getRealPath(), $action, $barrier, (string) ($profile?->id ?? ''), $key ?? (string) Str::uuid()], base_path(), null, null, 20);
@@ -99,6 +100,18 @@ CODE;
     {
         $process->start();
         $this->assertTrue($process->waitUntil(fn ($type, $output) => str_contains($output, 'CHECKED')), $process->getErrorOutput());
+        preg_match('/BACKEND:(\d+)/', $process->getOutput(), $backend);
+        $this->assertNotEmpty($backend);
+        $blocked = false;
+        for ($attempt = 0; $attempt < 100; $attempt++) {
+            DB::select('select pg_stat_clear_snapshot()');
+            $blocked = (bool) DB::selectOne("select exists(select 1 from pg_stat_activity where pid = ? and wait_event_type = 'Lock') as waiting", [(int) $backend[1]])->waiting;
+            if ($blocked) {
+                break;
+            }
+            usleep(10000);
+        }
+        $this->assertTrue($blocked, 'The child backend must actually wait on the account lock held by this coordinator.');
     }
 
     private function finish(Process $process): string
@@ -107,7 +120,7 @@ CODE;
             $process->wait();
             $this->assertTrue($process->isSuccessful(), $process->getErrorOutput());
 
-            return trim(str_replace('CHECKED', '', $process->getOutput()));
+            return trim(preg_replace('/^(?:CHECKED|BACKEND:\d+)\R/m', '', $process->getOutput()));
         } finally {
             if ($process->isRunning()) {
                 $process->stop();
@@ -167,22 +180,24 @@ CODE;
         Storage::disk('learning')->assertExists($photo->file_path);
     }
 
-    public function test_withdrawal_committed_while_review_waits_on_photo_prevents_publication(): void
+    public function test_withdrawal_committed_while_review_waits_on_accounts_prevents_publication(): void
     {
         $photo = $this->photo();
         $profile = $this->submitted($photo);
-        $process = $this->process('review', 'coach_profile_photos', $photo, $profile);
+        $process = $this->process('review', 'users', $photo, $profile);
         $expected = null;
         DB::transaction(function () use ($photo, $process, &$expected): void {
+            User::whereIn('id', [$this->owner->id, $this->admin->id])->orderBy('id')->lockForUpdate()->get();
             CoachProfilePhoto::whereKey($photo->id)->lockForUpdate()->firstOrFail();
             $this->checked($process);
-            $stamp = now()->startOfSecond();
-            $photo->update(['withdrawn_at' => $stamp, 'withdrawn_by' => $this->owner->id, 'revision' => 2, 'withdrawal' => ['photo_id' => $photo->id, 'user_id' => $photo->user_id, 'actor_id' => $this->owner->id, 'revision' => 2, 'at' => $stamp->toISOString(), 'reason' => 'Committed earlier withdrawal79']]);
+            app(CoachProfilePhotos::class)->withdraw($this->owner, $photo, 1, null);
             $expected = $this->fingerprint();
         });
         $this->assertSame('INVALID', $this->finish($process));
         $this->assertSame($expected, $this->fingerprint());
         $this->assertDatabaseCount('coach_profile_publications', 0);
+        $this->assertNotNull($photo->fresh()->withdrawn_at);
+        $this->assertSame(1, AuditEvent::where('action', 'coach_profile_photo.withdrawn')->count());
     }
 
     public function test_public_read_rechecks_owner_role_after_shared_account_lock_wait(): void
