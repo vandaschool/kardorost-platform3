@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditEvent;
+use App\Models\Organization;
+use App\Models\OrganizationInvoice;
 use App\Models\Payment;
 use App\Models\Refund;
-use App\Services\OrganizationBilling;
+use App\Models\User;
 use App\Services\RefundService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,18 +78,56 @@ class RefundController extends Controller
 
     public function file(Request $r, Refund $refund): StreamedResponse
     {
-        if (! $r->user()->hasRole('admin')) {
-            if ($refund->payment->organization_invoice_id) {
-                $organization = app(OrganizationController::class)->selected($r);
-                abort_unless($organization && $organization->id === $refund->payment->organizationInvoice->organization_id, 403);
-                app(OrganizationBilling::class)->manager($r->user(), $refund->payment->organizationInvoice);
-            } else {
-                abort_unless($refund->payment->user_id === $r->user()->id, 403);
-            }
-        }
-        abort_unless($refund->status === 'completed' && $refund->file_path && Storage::disk('refunds')->exists($refund->file_path), 404);
-        AuditEvent::create(['actor_id' => $r->user()->id, 'action' => 'refund.proof_downloaded', 'subject_type' => 'refund', 'subject_id' => $refund->id]);
+        $paymentId = $refund->payment_id;
+        $invoiceId = Payment::whereKey($paymentId)->value('organization_invoice_id');
+        $organizationPath = $invoiceId && ! $r->user()->hasRole('admin');
+        $selected = $organizationPath ? app(OrganizationController::class)->selected($r) : null;
+        $stream = null;
 
-        return Storage::disk('refunds')->download($refund->file_path, $refund->file_name, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        try {
+            return DB::transaction(function () use ($r, $refund, $paymentId, $invoiceId, $organizationPath, $selected, &$stream): StreamedResponse {
+                // Match refund and membership mutations: organization, invoice, account, payment, refund.
+                $organization = $organizationPath && $selected ? Organization::whereKey($selected->id)->sharedLock()->first() : null;
+                $invoice = $organizationPath ? OrganizationInvoice::whereKey($invoiceId)->sharedLock()->first() : null;
+                $actor = User::whereKey($r->user()->id)->sharedLock()->first();
+                abort_unless($actor && $actor->is_active, 403);
+                $payment = Payment::whereKey($paymentId)->sharedLock()->firstOrFail();
+                $current = Refund::whereKey($refund->id)->sharedLock()->firstOrFail();
+                abort_unless($current->payment_id === $payment->id && $payment->organization_invoice_id === $invoiceId, 404);
+
+                if ($organizationPath) {
+                    abort_unless($organization && $organization->status === 'active' && $invoice && $invoice->organization_id === $organization->id && $actor->hasRole('org_admin') && $organization->members()->where('users.id', $actor->id)->wherePivot('kind', 'manager')->exists(), 403);
+                } else {
+                    abort_unless($actor->hasRole('admin') || (! $invoiceId && $payment->user_id === $actor->id), 403);
+                }
+
+                $disk = Storage::disk('refunds');
+                abort_unless($current->status === 'completed' && $current->file_path && $disk->exists($current->file_path), 404);
+                $response = $disk->download($current->file_path, $current->file_name, [
+                    'Cache-Control' => 'private, no-store',
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Referrer-Policy' => 'no-referrer',
+                    'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+                ]);
+                $stream = $disk->readStream($current->file_path);
+                abort_unless(is_resource($stream), 404);
+                $response->setCallback(static function () use ($stream): void {
+                    try {
+                        fpassthru($stream);
+                    } finally {
+                        fclose($stream);
+                    }
+                });
+
+                AuditEvent::create(['actor_id' => $actor->id, 'action' => 'refund.proof_downloaded', 'subject_type' => 'refund', 'subject_id' => $current->id]);
+
+                return $response;
+            });
+        } catch (\Throwable $error) {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+            throw $error;
+        }
     }
 }
