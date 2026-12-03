@@ -17,6 +17,7 @@ const props = defineProps({
     next_session: Object,
     next_consultation: Object,
     assignment_deadline: Object,
+    next_submission_review: Object,
 });
 const coachFilters = useForm({ ...props.filters });
 const coachFiltered = computed(() =>
@@ -446,6 +447,36 @@ const steps = [
                 </div></section
         ></template>
         <template v-else>
+            <div v-if="next_submission_review" class="student-upcoming">
+                <article
+                    class="glass next-review"
+                    data-coach-next-submission-review
+                >
+                    <span class="eyebrow"
+                        ><Icon name="FileText" :size="18" />پاسخ منتظر
+                        بررسی</span
+                    >
+                    <h2>{{ next_submission_review.title }}</h2>
+                    <p class="muted caption">
+                        {{ next_submission_review.course_title }} ·
+                        {{ next_submission_review.cohort_title }}
+                    </p>
+                    <p>
+                        {{ next_submission_review.student_name }} · پاسخ
+                        {{ fa(next_submission_review.version) }}
+                    </p>
+                    <p class="muted caption">
+                        ثبت پاسخ:
+                        {{ dateTime(next_submission_review.submitted_at) }}
+                    </p>
+                    <Link
+                        :href="next_submission_review.url"
+                        class="btn secondary"
+                        data-coach-next-submission-link
+                        >بررسی پاسخ<Icon name="ArrowLeft" :size="18"
+                    /></Link>
+                </article>
+            </div>
             <div v-if="next_consultation" class="student-upcoming">
                 <NextConsultationCard
                     :consultation="next_consultation"
@@ -650,5 +681,22 @@ const steps = [
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
+}
+
+.next-review {
+    min-width: 0;
+    padding: 1.5rem;
+    overflow-wrap: anywhere;
+}
+.next-review h2 {
+    margin: 0.75rem 0;
+}
+.next-review .eyebrow {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.next-review .eyebrow :deep(svg) {
+    flex-shrink: 0;
 }
 </style>

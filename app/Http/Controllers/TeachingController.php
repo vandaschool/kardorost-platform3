@@ -31,7 +31,7 @@ class TeachingController extends Controller
         $access->manage($request->user(), $course);
         $sections = CourseSection::where('course_id', $course->id)->with('lessons')->orderBy('position')->orderBy('id')->get();
         $cohorts = $course->cohorts()->orderBy('id')->get();
-        $data = $request->validate(['cohort' => 'nullable|integer|min:1']);
+        $data = $request->validate(['cohort' => 'nullable|integer|min:1', 'tab' => 'nullable|in:lessons,sessions,assignments,members']);
         $cohort = isset($data['cohort']) ? $cohorts->firstWhere('id', (int) $data['cohort']) : $cohorts->first();
         abort_if(isset($data['cohort']) && ! $cohort, 404);
         $enrollments = $cohort ? Enrollment::where('cohort_id', $cohort->id)->where('status', 'active')->with('user')->get() : collect();
@@ -41,7 +41,7 @@ class TeachingController extends Controller
         $sessions = $cohort ? LiveSession::where('cohort_id', $cohort->id)->orderBy('starts_at')->get() : collect();
 
         return Inertia::render('Teaching', [
-            'course' => $course->only('id', 'title'), 'role' => $request->user()->hasRole('admin') ? 'admin' : 'coach', 'sections' => $sections, 'cohorts' => $cohorts, 'cohort' => $cohort,
+            'initial_tab' => $data['tab'] ?? 'lessons', 'course' => $course->only('id', 'title'), 'role' => $request->user()->hasRole('admin') ? 'admin' : 'coach', 'sections' => $sections, 'cohorts' => $cohorts, 'cohort' => $cohort,
             'sessions' => $sessions->map(fn ($s) => [...$s->toArray(), 'meeting_url' => $s->meeting_url, 'recording_url' => $s->recording_url]), 'assignments' => $assignments,
             'members' => $enrollments->map(fn ($e) => ['enrollment_id' => $e->id, 'name' => $e->user->name, 'progress' => $progress->summary($e), 'certificate_status' => app(Certification::class)->status($e)]),
             'submissions' => $latest->map(fn ($s) => [...app(LearningController::class)->submissionData($s), 'assignment_id' => $s->assignment_id, 'enrollment_id' => $s->enrollment_id, 'attempt_history' => $allSubmissions->filter(fn ($old) => $old->assignment_id === $s->assignment_id && $old->enrollment_id === $s->enrollment_id && $old->version < $s->version)->map(fn ($old) => app(LearningController::class)->submissionData($old))->values()]),

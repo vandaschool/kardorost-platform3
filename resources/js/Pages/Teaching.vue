@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, nextTick } from "vue";
 import { Head, Link, router, useForm } from "@inertiajs/vue3";
 import Shell from "../Layouts/Shell.vue";
 import Icon from "../Components/Icon.vue";
@@ -13,6 +13,7 @@ import {
     attendanceStatuses,
 } from "../dates";
 const props = defineProps({
+    initial_tab: String,
     course: Object,
     role: String,
     sections: Array,
@@ -24,7 +25,14 @@ const props = defineProps({
     submissions: Array,
     attendances: Array,
 });
-const tab = ref("lessons");
+const tab = ref(props.initial_tab || "lessons");
+onMounted(async () => {
+    await nextTick();
+    if (/^#submission-[0-9]+$/.test(window.location.hash))
+        document
+            .getElementById(window.location.hash.slice(1))
+            ?.scrollIntoView({ block: "center" });
+});
 const lessonId = ref(null);
 const sessionId = ref(null);
 const assignmentId = ref(null);
@@ -606,6 +614,7 @@ const assignmentOf = (id) => props.assignments.find((a) => a.id === id);
             <ReviewForm
                 v-for="s in submissions"
                 :key="s.id"
+                :id="'submission-' + s.id"
                 :submission="s"
                 :assignment="assignmentOf(s.assignment_id)"
                 :member-name="nameOf(s.enrollment_id)"
