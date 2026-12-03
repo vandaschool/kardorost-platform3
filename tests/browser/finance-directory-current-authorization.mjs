@@ -1,0 +1,415 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
+const base = process.env.BROWSER_BASE_URL;
+const password = process.env.BROWSER_PASSWORD;
+const fixturePort = "8094";
+const fixtureDatabase = "/tmp/kardorost-phase139final-receipt-browser.sqlite";
+const fixtureConfig = "/tmp/kardorost-phase139final-browser-config.json";
+
+assert(
+    base &&
+        password &&
+        process.env.BROWSER_STUDENT_PHONE &&
+        process.env.BROWSER_COACH_PHONE &&
+        process.env.BROWSER_ADMIN_PHONE,
+    "Supply isolated browser fixture credentials and BROWSER_BASE_URL.",
+);
+assert(
+    ["127.0.0.1", "localhost"].includes(new URL(base).hostname),
+    "This workflow only mutates a local fixture.",
+);
+assert(
+    new URL(base).port === fixturePort &&
+        process.env.DB_DATABASE === fixtureDatabase &&
+        process.env.BROWSER_PHP_BINARY,
+    "Owned phase139final receipt fixture only",
+);
+const target = await (
+    await fetch(
+        "http://127.0.0.1:9222/json/new?" + encodeURIComponent(base + "/login"),
+        { method: "PUT" },
+    )
+).json();
+const socket = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve) =>
+    socket.addEventListener("open", resolve, { once: true }),
+);
+let id = 0;
+const pending = new Map();
+const exceptions = [];
+const activeRequests = new Set();
+let loginRetryAfter = 0;
+const externalRequests = [];
+socket.addEventListener("message", (event) => {
+    const m = JSON.parse(event.data);
+    if (
+        m.method === "Network.requestWillBeSent" &&
+        /^https?:/.test(m.params.request.url) &&
+        new URL(m.params.request.url).origin !== new URL(base).origin
+    )
+        externalRequests.push(m.params.request.url);
+    if (
+        m.method === "Network.responseReceived" &&
+        m.params.response.status === 429 &&
+        new URL(m.params.response.url).pathname === "/login"
+    ) {
+        const entry = Object.entries(m.params.response.headers).find(
+            ([name]) => name.toLowerCase() === "retry-after",
+        );
+        const seconds = Number(entry?.[1]);
+        if (Number.isInteger(seconds) && seconds > 0 && seconds <= 60)
+            loginRetryAfter = seconds;
+    }
+
+    if (
+        m.method === "Network.requestWillBeSent" &&
+        ["XHR", "Fetch"].includes(m.params.type)
+    )
+        activeRequests.add(m.params.requestId);
+    if (["Network.loadingFinished", "Network.loadingFailed"].includes(m.method))
+        activeRequests.delete(m.params.requestId);
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
+        exceptions.push(
+            "console: " +
+                m.params.args
+                    .map((a) => a.description || a.value || "")
+                    .join(" "),
+        );
+    if (m.method === "Runtime.exceptionThrown")
+        exceptions.push(m.params.exceptionDetails.text);
+    if (m.id) {
+        const p = pending.get(m.id);
+        if (m.error) p.reject(m.error);
+        else p.resolve(m.result);
+        pending.delete(m.id);
+    }
+});
+function send(method, params = {}) {
+    return new Promise((resolve, reject) => {
+        const n = ++id;
+        pending.set(n, { resolve, reject });
+        socket.send(JSON.stringify({ id: n, method, params }));
+    });
+}
+await send("Runtime.enable");
+await send("Page.enable");
+await send("Network.enable");
+async function evaluate(expression) {
+    const r = await send("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+    });
+    if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails));
+    return r.result.value;
+}
+async function until(expression) {
+    for (let i = 0; i < 100; i++) {
+        if (await evaluate(expression)) return;
+        await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error(
+        "Timed out: " +
+            expression +
+            "\n" +
+            (await evaluate("document.body.innerText")),
+    );
+}
+async function goto(path) {
+    await networkIdle();
+    await evaluate("document.documentElement.dataset.qaNavigation='previous'");
+    if (await evaluate(`location.href===${JSON.stringify(base + path)}`)) {
+        await send("Page.reload", { ignoreCache: true });
+    } else {
+        await send("Page.navigate", { url: base + path });
+    }
+    await until(
+        `location.pathname===${JSON.stringify(path.split("?")[0])} && !!document.querySelector('main') && document.documentElement.dataset.qaNavigation!=='previous' && document.readyState==='complete'`,
+    );
+    await networkIdle();
+}
+
+async function fill(selector, value) {
+    await evaluate(
+        `(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)throw Error('Missing input');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));})()`,
+    );
+}
+async function submit(selector) {
+    lease();
+    await evaluate(
+        `document.querySelector(${JSON.stringify(selector)}).requestSubmit()`,
+    );
+}
+async function networkIdle() {
+    let stable = 0;
+    for (let index = 0; index < 100; index++) {
+        stable = activeRequests.size === 0 ? stable + 1 : 0;
+        if (stable >= 3) return;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(
+        "Previous navigation did not finish before switching fixture accounts",
+    );
+}
+async function login(
+    role,
+    phone = process.env["BROWSER_" + role.toUpperCase() + "_PHONE"],
+) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+        await networkIdle();
+        await send("Page.navigate", { url: "about:blank" });
+        await until("location.href==='about:blank'");
+        await send("Network.clearBrowserCookies");
+        await send("Page.navigate", { url: base + "/login" });
+        await until("!!document.querySelector('input[name=password]')");
+        await networkIdle();
+        await fill("[name=phone]", phone);
+        await fill("[name=password]", password);
+        loginRetryAfter = 0;
+        await submit("form");
+        for (let index = 0; index < 100; index++) {
+            if (
+                await evaluate(
+                    `location.pathname==='/${role === "org_admin" ? "organization" : role}'`,
+                )
+            )
+                return;
+            if (loginRetryAfter > 0) break;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        assert(
+            loginRetryAfter > 0,
+            "Fixture login must either finish or return an actual bounded Retry-After.",
+        );
+        await networkIdle();
+        console.log(
+            "Honoring actual login Retry-After: " +
+                loginRetryAfter +
+                " seconds.",
+        );
+        const deadline = Date.now() + loginRetryAfter * 1000 + 250;
+        while (Date.now() < deadline)
+            await new Promise((resolve) =>
+                setTimeout(resolve, Math.min(20000, deadline - Date.now())),
+            );
+    }
+    throw new Error(
+        "Fixture login remained rate limited after three bounded attempts.",
+    );
+}
+
+function lease() {
+    assert(
+        process.env.KARDOROST_LEASE_OWNER,
+        "Supply the active delivery lease owner.",
+    );
+    execFileSync(
+        "python3",
+        [
+            "/workspace/work/kardorost-autonomy-lease.py",
+            "touch",
+            process.env.KARDOROST_LEASE_OWNER,
+        ],
+        { stdio: "pipe" },
+    );
+}
+
+async function props() {
+    return evaluate(
+        "JSON.parse(document.querySelector('script[data-page]').textContent).props",
+    );
+}
+async function status(path) {
+    return evaluate(
+        `fetch(${JSON.stringify(path)},{headers:{Accept:'text/html'}}).then(async r=>{await r.text();return r.status;})`,
+    );
+}
+async function responsive(focus, name) {
+    for (const width of [320, 390, 768, 1440]) {
+        await send("Emulation.setDeviceMetricsOverride", {
+            width,
+            height: 900,
+            deviceScaleFactor: 1,
+            mobile: width < 768,
+        });
+        await evaluate(
+            "Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const geometry = await evaluate(
+            "({width:innerWidth,scroll:document.documentElement.scrollWidth,wide:Array.from(document.querySelectorAll('main *')).map(el=>({tag:el.tagName,css:el.className,left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,width:el.getBoundingClientRect().width})).filter(x=>x.left < -1 || x.right > 321).slice(0,20)})",
+        );
+        if (geometry.width !== width) {
+            console.log(
+                JSON.stringify(
+                    await evaluate(
+                        "({root:Array.from(document.querySelectorAll('body,#app,main,.sidebar,.topbar,.app-layout,.main-content')).map(el=>({tag:el.tagName,css:el.className,rect:JSON.stringify(el.getBoundingClientRect()),scroll:el.scrollWidth,client:el.clientWidth,transform:getComputedStyle(el).transform})),screen:screen.width,viewport:visualViewport.width})",
+                    ),
+                ),
+            );
+            lease();
+            const diagnostic = await send("Page.captureScreenshot", {
+                format: "png",
+            });
+            await writeFile(
+                `/tmp/kardorost-phase140-geometry-${crypto.randomUUID()}.png`,
+                Buffer.from(diagnostic.data, "base64"),
+                { flag: "wx" },
+            );
+        }
+        assert.equal(geometry.width, width, JSON.stringify(geometry));
+        await evaluate(
+            "Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))",
+        );
+        assert(
+            await evaluate(
+                "document.documentElement.scrollWidth<=innerWidth+1",
+            ),
+            "No overflow " + width,
+        );
+        assert(
+            await evaluate(
+                "Array.from(document.querySelectorAll('.financial-enrollment h2, .payment-history-row h3, .payment-history-row .caption, .receipt-review-card h3, .receipt-review-card .caption')).every(el=>{const r=document.createRange();r.selectNodeContents(el);return Array.from(r.getClientRects()).every(v=>v.left>=-1&&v.right<=innerWidth+1)})",
+            ),
+            "All action and assignment titles readable " + width,
+        );
+        if (width === 390) {
+            await evaluate(
+                `document.querySelector(${JSON.stringify(focus)})?.scrollIntoView({block:'center'})`,
+            );
+            await evaluate(
+                "Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))",
+            );
+            lease();
+            const shot = await send("Page.captureScreenshot", {
+                format: "png",
+            });
+            await writeFile(
+                `/tmp/kardorost-phase140-${process.env.BROWSER_CAPTURE_PREFIX || ""}${name}-mobile.png`,
+                Buffer.from(shot.data, "base64"),
+                { flag: "wx" },
+            );
+        }
+    }
+}
+
+const fixture = JSON.parse(readFileSync(fixtureConfig, "utf8"));
+assert(password === fixture.password);
+function verify() {
+    return JSON.parse(
+        execFileSync(
+            process.env.BROWSER_PHP_BINARY,
+            ["/tmp/kardorost-phase140-browser-verify.php"],
+            { cwd: process.cwd(), env: process.env, encoding: "utf8" },
+        ),
+    );
+}
+async function pageData() {
+    const p = await props();
+    assert.equal(await evaluate("document.documentElement.dir"), "rtl");
+    assert.equal(await evaluate("!!window.receiptInjected"), false);
+    return p;
+}
+let initial;
+try {
+    initial = verify();
+    await send("Emulation.setTimezoneOverride", {
+        timezoneId: "America/New_York",
+    });
+    await login("student");
+    await goto("/finance");
+    let p = await pageData();
+    assert.equal(p.enrollments.length, 1);
+    assert.equal(p.enrollments[0].status, "pending_payment");
+    assert.equal(p.enrollments[0].summary.paid, 0);
+    assert.equal(p.payments.total, 1);
+    assert.equal(p.payments.data[0].receipt.id, fixture.personal);
+    assert.equal(p.payments.data[0].organization_invoice_id, null);
+    await responsive("main", "personal-finance");
+    await login("admin");
+    await goto("/admin/finance?tab=receipts");
+    p = await pageData();
+    assert.equal(p.tab, "receipts");
+    assert.equal(p.rows.total, 2);
+    assert.deepEqual(p.stats, {
+        allocated: 0,
+        unallocated: 0,
+        pending_receipts: 2,
+    });
+    const expectedDate = new Intl.DateTimeFormat("fa-IR", {
+        dateStyle: "medium",
+        timeZone: "Asia/Tehran",
+    }).format(new Date(fixture.transfer_date + "T12:00:00+03:30"));
+    assert(
+        await evaluate(
+            `Array.from(document.querySelectorAll('.receipt-facts dd')).some(x=>x.textContent===${JSON.stringify(expectedDate)})`,
+        ),
+    );
+    await responsive("main", "admin-receipts");
+    for (const tab of ["payments", "debts"]) {
+        const path = "/admin/finance?tab=" + tab;
+        assert(
+            await evaluate(
+                `!!document.querySelector('a[href=${JSON.stringify(path)}]')`,
+            ),
+        );
+        await evaluate(
+            `document.querySelector('a[href=${JSON.stringify(path)}]').click()`,
+        );
+        await until(`location.search===${JSON.stringify("?tab=" + tab)}`);
+        await networkIdle();
+        await goto(path);
+        p = await pageData();
+        assert.equal(p.tab, tab);
+        assert.equal(p.rows.total, tab === "payments" ? 2 : 0);
+        assert.deepEqual(p.stats, {
+            allocated: 0,
+            unallocated: 0,
+            pending_receipts: 2,
+        });
+        await responsive("main", "admin-" + tab);
+    }
+    await goto("/admin/finance?tab=receipts&status=rejected");
+    p = await pageData();
+    assert.equal(p.rows.total, 0);
+    assert.equal(p.status, "rejected");
+    assert.equal(p.stats.pending_receipts, 2);
+    for (const [role, phone] of [
+        ["coach", undefined],
+        ["org_admin", undefined],
+        ["student", "989121234694"],
+    ]) {
+        await login(role, phone);
+        await goto("/finance");
+        p = await pageData();
+        assert.equal(p.payments.total, 0);
+        assert.equal(p.enrollments.length, 0);
+        for (const tab of ["receipts", "payments", "debts"])
+            assert.equal(await status("/admin/finance?tab=" + tab), 403);
+    }
+    await networkIdle();
+    assert.deepEqual(verify(), initial);
+    assert.deepEqual(externalRequests, []);
+    assert.deepEqual(exceptions, []);
+    console.log(
+        JSON.stringify({
+            result: "passed",
+            retained_phase139_final_fixture: true,
+            no_new_receipt_or_invoice_or_grade_or_view_audit: true,
+            personal_owner_scope_and_zero_other_roles: true,
+            all_admin_tabs_filter_and_existing_stats: true,
+            three_foreign_roles_admin403: true,
+            real_tab_links: true,
+            widths: [320, 390, 768, 1440],
+            tehran_date_under_NewYork_timezone: true,
+            script_execution: false,
+            external_requests: 0,
+            ...initial,
+        }),
+    );
+} finally {
+    await fetch("http://127.0.0.1:9222/json/close/" + target.id);
+    socket.close();
+}

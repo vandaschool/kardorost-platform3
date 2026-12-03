@@ -235,3 +235,17 @@ const filterStates = () =>
             ><Pagination :page="rows" /></section
     ></Shell>
 </template>
+
+<style scoped>
+.payment-history-row .section-heading > div {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.payment-history-row .section-heading .caption {
+    white-space: normal;
+}
+.payment-history-row .section-heading .badge {
+    flex-shrink: 0;
+}
+</style>
