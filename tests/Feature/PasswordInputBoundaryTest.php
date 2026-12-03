@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\AuditEvent;
+use App\Models\OtpChallenge;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\OtpService;
 use App\Services\PasswordRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +50,12 @@ class PasswordInputBoundaryTest extends TestCase
 
     private function flow(string $operation, User $user): array
     {
-        return ['mode' => $operation === 'register' ? 'register' : 'forgot-password', 'phone' => $operation === 'register' ? '989121230002' : $user->phone, 'verified_until' => time() + 600];
+        $phone = $operation === 'register' ? '989121230002' : $user->phone;
+        $mode = $operation === 'register' ? 'register' : 'forgot-password';
+        $challenge = OtpChallenge::create(['phone' => $phone, 'purpose' => $mode, 'code_hash' => Hash::make('54321'), 'expires_at' => now()->addMinutes(2)]);
+        $this->assertTrue(app(OtpService::class)->consume($challenge->id, $phone, $mode, '54321'));
+
+        return ['id' => $challenge->id, 'mode' => $mode, 'phone' => $phone, 'verified_until' => now()->addMinutes(10)->timestamp];
     }
 
     public static function rejectedNewPasswords(): array
@@ -68,12 +75,12 @@ class PasswordInputBoundaryTest extends TestCase
     public function test_rejected_new_secret_changes_no_account_audit_or_database_session_and_preserves_phone_proof(string $operation, mixed $password): void
     {
         $user = $this->account();
+        $flow = $operation === 'change' ? null : $this->flow($operation, $user);
         $before = $this->snapshot();
         $data = ['name' => 'حساب صرفاً آزمایشی۱۳۴', 'password' => $password, 'password_confirmation' => $password];
         if ($operation === 'change') {
             $response = $this->actingAs($user)->patchJson('/account/password', [...$data, 'current_password' => str_repeat('x', 72)]);
         } else {
-            $flow = $this->flow($operation, $user);
             $response = $this->withSession(['verification' => $flow])->postJson('/auth/complete', $data);
         }
         $response->assertUnprocessable()->assertJsonValidationErrors('password');
@@ -141,7 +148,10 @@ class PasswordInputBoundaryTest extends TestCase
             'register' => 'account.registered','reset' => 'password.reset','change' => 'password.changed'
         }, AuditEvent::sole()->action);
         $this->assertSame($target->id, AuditEvent::sole()->actor_id);
-        $this->assertDatabaseCount('otp_challenges', 0);
+        $this->assertDatabaseCount('otp_challenges', $operation === 'change' ? 0 : 1);
+        if ($operation !== 'change') {
+            $this->assertNotNull(OtpChallenge::findOrFail($flow['id'])->completed_at);
+        }
         if ($operation !== 'change') {
             $response->assertSessionMissing('verification');
         }Http::assertNothingSent();

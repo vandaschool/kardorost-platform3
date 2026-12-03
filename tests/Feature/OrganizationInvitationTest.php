@@ -6,11 +6,14 @@ use App\Models\AuditEvent;
 use App\Models\Organization;
 use App\Models\OrganizationInvitation;
 use App\Models\OrganizationInvitationImport;
+use App\Models\OtpChallenge;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OrganizationMembership;
+use App\Services\OtpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -97,7 +100,9 @@ class OrganizationInvitationTest extends TestCase
     public function test_invitation_created_before_registration_becomes_visible_after_normal_verified_signup(): void
     {
         $invitation = $this->invite('09121234567');
-        $this->withSession(['verification' => ['phone' => $invitation->phone, 'mode' => 'register', 'verified_until' => time() + 600]])->post('/auth/complete', ['name' => 'عضو ثبت‌نام تازه', 'password' => 'Fresh-Only-2026', 'password_confirmation' => 'Fresh-Only-2026'])->assertRedirect('/panel');
+        $challenge = OtpChallenge::create(['phone' => $invitation->phone, 'purpose' => 'register', 'code_hash' => Hash::make('54321'), 'expires_at' => now()->addMinutes(2)]);
+        $this->assertTrue(app(OtpService::class)->consume($challenge->id, $invitation->phone, 'register', '54321'));
+        $this->withSession(['verification' => ['id' => $challenge->id, 'phone' => $invitation->phone, 'mode' => 'register', 'verified_until' => now()->addMinutes(10)->timestamp]])->post('/auth/complete', ['name' => 'عضو ثبت‌نام تازه', 'password' => 'Fresh-Only-2026', 'password_confirmation' => 'Fresh-Only-2026'])->assertRedirect('/panel');
         $this->get('/organization-invitations')->assertInertia(fn (Assert $page) => $page->where('organizationInvitationCount', 1)->where('invitations.data.0.id', $invitation->id));
         $this->assertSame(1, $this->organization->members()->count());
     }

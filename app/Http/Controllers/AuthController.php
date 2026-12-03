@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditEvent;
+use App\Models\OtpChallenge;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OtpService;
@@ -24,7 +25,7 @@ class AuthController extends Controller
         abort_unless(in_array($mode, ['login', 'register', 'forgot-password']), 404);
         $flow = $request->session()->get('verification');
 
-        return Inertia::render('Auth', ['mode' => $mode, 'step' => $flow && $flow['mode'] === $mode ? ($flow['verified_until'] > time() ? 'password' : 'code') : 'phone', 'phone' => $flow && $flow['mode'] === $mode ? $flow['phone'] : null]);
+        return Inertia::render('Auth', ['mode' => $mode, 'step' => $flow && $flow['mode'] === $mode ? ($flow['verified_until'] > now()->timestamp ? 'password' : 'code') : 'phone', 'phone' => $flow && $flow['mode'] === $mode ? $flow['phone'] : null]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -76,7 +77,7 @@ class AuthController extends Controller
         if (! $flow || ! $flow['id'] || ! $otp->consume($flow['id'], $flow['phone'], $flow['mode'], $data['code'])) {
             throw ValidationException::withMessages(['code' => 'کد نادرست یا منقضی است. دوباره تلاش کنید.']);
         }
-        $flow['verified_until'] = time() + 600;
+        $flow['verified_until'] = OtpChallenge::findOrFail($flow['id'])->verified_at->addMinutes(10)->timestamp;
         $request->session()->put('verification', $flow);
 
         return redirect()->route($flow['mode']);
@@ -85,22 +86,34 @@ class AuthController extends Controller
     public function complete(Request $request): RedirectResponse
     {
         $flow = $request->session()->get('verification');
-        if (! $flow || $flow['verified_until'] < time()) {
+        if (! is_array($flow) || ! is_int($flow['id'] ?? null) || ! is_string($flow['phone'] ?? null)
+            || ! in_array($flow['mode'] ?? null, ['register', 'forgot-password'], true)
+            || ! is_int($flow['verified_until'] ?? null) || $flow['verified_until'] <= now()->timestamp) {
             throw ValidationException::withMessages(['phone' => 'تأیید شماره منقضی شده است. دوباره شروع کنید.']);
         }
         $data = $request->validate(['name' => ($flow['mode'] === 'register' ? 'required' : 'nullable').'|string|max:100', 'password' => PasswordRules::replacement()]);
         $user = DB::transaction(function () use ($flow, $data) {
+            $challenge = OtpChallenge::whereKey($flow['id'])->lockForUpdate()->first();
+            if (! $challenge || $challenge->phone !== $flow['phone'] || $challenge->purpose !== $flow['mode']
+                || ! $challenge->consumed_at || ! $challenge->verified_at || $challenge->completed_at
+                || ! $challenge->verified_at->copy()->addMinutes(10)->isFuture() || $flow['verified_until'] <= now()->timestamp) {
+                throw ValidationException::withMessages(['phone' => 'تأیید شماره منقضی شده است. دوباره شروع کنید.']);
+            }
             if ($flow['mode'] === 'register') {
-                if (User::where('phone', $flow['phone'])->exists()) {
+                $user = User::firstOrCreate(['phone' => $flow['phone']], ['name' => $data['name'], 'password' => $data['password'], 'phone_verified_at' => now()]);
+                if (! $user->wasRecentlyCreated) {
                     throw ValidationException::withMessages(['phone' => 'این شماره قبلاً ثبت شده است.']);
                 }
-                $user = User::create(['name' => $data['name'], 'phone' => $flow['phone'], 'password' => $data['password'], 'phone_verified_at' => now()]);
                 $user->roles()->attach(Role::where('key', 'student')->value('id'));
             } else {
-                $user = User::where('phone', $flow['phone'])->where('is_active', true)->lockForUpdate()->firstOrFail();
+                $user = User::where('phone', $flow['phone'])->where('is_active', true)->lockForUpdate()->first();
+                if (! $user) {
+                    throw ValidationException::withMessages(['phone' => 'تأیید شماره معتبر نیست. دوباره شروع کنید.']);
+                }
                 $user->forceFill(['password' => $data['password'], 'remember_token' => null])->save();
                 DB::table('sessions')->where('user_id', $user->id)->delete();
             }
+            $challenge->update(['completed_at' => now()]);
             AuditEvent::create(['actor_id' => $user->id, 'action' => $flow['mode'] === 'register' ? 'account.registered' : 'password.reset']);
 
             return $user;
