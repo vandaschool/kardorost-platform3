@@ -21,18 +21,23 @@ class RefundController extends Controller
 {
     public function index(Request $r, RefundService $service): Response
     {
-        $d = $r->validate(['view' => 'nullable|in:admin', 'payment' => 'nullable|integer|min:1', 'status' => 'nullable|in:all,requested,approved,rejected,completed']);
-        $admin = ($d['view'] ?? null) === 'admin';
-        if ($admin) {
-            abort_unless($r->user()->hasRole('admin'), 403);
-        }
-        $payments = Payment::with(['refund', 'enrollment.course', 'consultation.slot.coach', 'organizationInvoice', 'packagePurchase', 'user:id,name'])->when(! $admin, fn ($q) => $q->whereNull('organization_invoice_id')->where('user_id', $r->user()->id));
-        $selected = isset($d['payment']) ? (clone $payments)->findOrFail($d['payment']) : null;
-        $status = $d['status'] ?? ($admin ? 'requested' : 'all');
-        $rows = Refund::with(['events', 'payment.user:id,name', 'payment.enrollment.course', 'payment.consultation.slot.coach', 'payment.organizationInvoice', 'payment.packagePurchase'])->when(! $admin, fn ($q) => $q->whereHas('payment', fn ($p) => $p->whereNull('organization_invoice_id')->where('user_id', $r->user()->id)))->when($status !== 'all', fn ($q) => $q->where('status', $status))->when($selected, fn ($q) => $q->where('payment_id', $selected->id))->latest()->paginate(12)->withQueryString()->through(fn ($f) => $this->data($f, $admin));
-        $candidates = (clone $payments)->whereNotNull('captured_at')->whereIn('status', ['paid', 'review_required'])->where(fn ($q) => $q->whereDoesntHave('refund')->orWhereHas('refund', fn ($f) => $f->where('status', 'rejected')))->when($selected, fn ($q) => $q->whereKey($selected->id))->latest()->paginate(12, ['*'], 'payments_page')->withQueryString()->through(fn ($p) => ['id' => $p->id, 'title' => $this->title($p), 'amount' => $p->amount, 'eligible' => $service->eligible($p), 'version' => $p->refund?->version ?? 0]);
+        return DB::transaction(function () use ($r, $service): Response {
+            $actor = User::whereKey($r->user()?->id)->sharedLock()->first();
+            abort_unless($actor?->is_active, 403);
 
-        return Inertia::render('Refunds', ['admin' => $admin, 'status' => $status, 'rows' => $rows, 'candidates' => $admin ? null : $candidates, 'selected_payment' => $selected?->id]);
+            $d = $r->validate(['view' => 'nullable|in:admin', 'payment' => 'nullable|integer|min:1', 'status' => 'nullable|in:all,requested,approved,rejected,completed']);
+            $admin = ($d['view'] ?? null) === 'admin';
+            if ($admin) {
+                abort_unless($actor->hasRole('admin'), 403);
+            }
+            $payments = Payment::with(['refund', 'enrollment.course', 'consultation.slot.coach', 'organizationInvoice', 'packagePurchase', 'user:id,name'])->when(! $admin, fn ($q) => $q->whereNull('organization_invoice_id')->where('user_id', $actor->id));
+            $selected = isset($d['payment']) ? (clone $payments)->findOrFail($d['payment']) : null;
+            $status = $d['status'] ?? ($admin ? 'requested' : 'all');
+            $rows = Refund::with(['events', 'payment.user:id,name', 'payment.enrollment.course', 'payment.consultation.slot.coach', 'payment.organizationInvoice', 'payment.packagePurchase'])->when(! $admin, fn ($q) => $q->whereHas('payment', fn ($p) => $p->whereNull('organization_invoice_id')->where('user_id', $actor->id)))->when($status !== 'all', fn ($q) => $q->where('status', $status))->when($selected, fn ($q) => $q->where('payment_id', $selected->id))->latest()->paginate(12)->withQueryString()->through(fn ($f) => $this->data($f, $admin));
+            $candidates = (clone $payments)->whereNotNull('captured_at')->whereIn('status', ['paid', 'review_required'])->where(fn ($q) => $q->whereDoesntHave('refund')->orWhereHas('refund', fn ($f) => $f->where('status', 'rejected')))->when($selected, fn ($q) => $q->whereKey($selected->id))->latest()->paginate(12, ['*'], 'payments_page')->withQueryString()->through(fn ($p) => ['id' => $p->id, 'title' => $this->title($p), 'amount' => $p->amount, 'eligible' => $service->eligible($p), 'version' => $p->refund?->version ?? 0]);
+
+            return Inertia::render('Refunds', ['admin' => $admin, 'status' => $status, 'rows' => $rows, 'candidates' => $admin ? null : $candidates, 'selected_payment' => $selected?->id]);
+        });
     }
 
     private function title(Payment $p): string
